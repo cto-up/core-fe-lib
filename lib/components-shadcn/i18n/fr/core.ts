@@ -402,6 +402,14 @@ export default {
       interests: "Centres d'intérêt",
       skills: "Compétences",
       socialNetworks: "Réseaux sociaux",
+      timeZone: "Fuseau horaire",
+    },
+    timeZone: {
+      automatic: "Automatique",
+      change: "Modifier",
+      search: "Rechercher un fuseau horaire…",
+      empty: "Aucun fuseau horaire trouvé.",
+      saved: "Fuseau horaire enregistré",
     },
   },
   actions: {

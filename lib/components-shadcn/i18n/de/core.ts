@@ -277,6 +277,14 @@ export default {
       interests: "Interessen",
       skills: "Fähigkeiten",
       socialNetworks: "Soziale Netzwerke",
+      timeZone: "Zeitzone",
+    },
+    timeZone: {
+      automatic: "Automatisch",
+      change: "Ändern",
+      search: "Zeitzonen suchen…",
+      empty: "Keine Zeitzone gefunden.",
+      saved: "Zeitzone gespeichert",
     },
   },
   actions: {

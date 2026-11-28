@@ -275,6 +275,14 @@ export default {
       interests: "Interessi",
       skills: "Competenze",
       socialNetworks: "Reti sociali",
+      timeZone: "Fuso orario",
+    },
+    timeZone: {
+      automatic: "Automatico",
+      change: "Cambia",
+      search: "Cerca fusi orari…",
+      empty: "Nessun fuso orario trovato.",
+      saved: "Fuso orario salvato",
     },
   },
   actions: {

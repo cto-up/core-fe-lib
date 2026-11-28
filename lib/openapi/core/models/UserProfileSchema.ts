@@ -15,6 +15,14 @@ export type UserProfileSchema = {
     function?: string;
     company?: string;
     /**
+     * IANA time zone name; set through /api/v1/me/time-zone, ignored by profile saves
+     */
+    readonly timeZone?: string;
+    /**
+     * Whether the browser's zone replaces timeZone; absent means automatic
+     */
+    readonly timeZoneAutomatic?: boolean;
+    /**
      * Whether the current tenant is a reseller (read-only, derived from auth claims)
      */
     is_reseller?: boolean;

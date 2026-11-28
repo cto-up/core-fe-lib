@@ -8,12 +8,62 @@ import type { AccountDeletionRequest } from '../models/AccountDeletionRequest';
 import type { LeaveTenantPreview } from '../models/LeaveTenantPreview';
 import type { LeaveTenantRequest } from '../models/LeaveTenantRequest';
 import type { LeaveTenantResult } from '../models/LeaveTenantResult';
+import type { MeTimeZone } from '../models/MeTimeZone';
 import type { TenantMembership } from '../models/TenantMembership';
 import type { UserDataExport } from '../models/UserDataExport';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class MeService {
+    /**
+     * Records the time zone the browser reports. Written only while the user's
+     * zone is automatic (no zone picked on Me → Profile) and only when it differs
+     * from the stored one; otherwise nothing is written. Answers 204 either way.
+     *
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static detectMeTimeZone(
+        requestBody: {
+            /**
+             * IANA time zone name, e.g. Europe/Paris
+             */
+            timeZone: string;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/me/time-zone/detected',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Not an IANA time zone name; nothing is written`,
+            },
+        });
+    }
+    /**
+     * Sets the user's time zone. automatic false keeps timeZone whatever the
+     * browser later reports; automatic true lets detected zones update it again.
+     * timeZone may be omitted with automatic true to keep the stored zone.
+     *
+     * @param requestBody
+     * @returns MeTimeZone The stored time zone
+     * @throws ApiError
+     */
+    public static updateMeTimeZone(
+        requestBody: MeTimeZone,
+    ): CancelablePromise<MeTimeZone> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/me/time-zone',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Not an IANA time zone name, or no zone with automatic false; nothing is written`,
+            },
+        });
+    }
     /**
      * The tenants the caller belongs to
      * Active memberships only. Scoped to the caller from the auth context, never from the path, so one user cannot read another's. Backs the Organizations page, where each row carries its own Leave action.

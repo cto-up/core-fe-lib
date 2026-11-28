@@ -34,6 +34,7 @@ export type { LeaveTenantRequest } from './models/LeaveTenantRequest';
 export { LeaveTenantResult } from './models/LeaveTenantResult';
 export type { MemberAccountDeletionRequest } from './models/MemberAccountDeletionRequest';
 export { MemberActionRefusal } from './models/MemberActionRefusal';
+export type { MeTimeZone } from './models/MeTimeZone';
 export { MFAStatus } from './models/MFAStatus';
 export type { NewAPIToken } from './models/NewAPIToken';
 export type { NewClientApplication } from './models/NewClientApplication';

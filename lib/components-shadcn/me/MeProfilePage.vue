@@ -62,6 +62,53 @@
                   placeholder="Add skills"
                 />
               </div>
+
+              <div class="space-y-2">
+                <Label>{{ t("core.userProfile.fields.timeZone") }}</Label>
+                <div class="flex items-center justify-between gap-2">
+                  <span data-test="time-zone">{{ timeZoneLabel }}</span>
+                  <Popover v-model:open="zonePickerOpen">
+                    <PopoverTrigger as-child>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-test="time-zone-change"
+                      >
+                        {{ t("core.userProfile.timeZone.change") }}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent class="w-72 p-0">
+                      <Command>
+                        <CommandInput
+                          :placeholder="t('core.userProfile.timeZone.search')"
+                        />
+                        <CommandEmpty>
+                          {{ t("core.userProfile.timeZone.empty") }}
+                        </CommandEmpty>
+                        <CommandList>
+                          <CommandGroup>
+                            <CommandItem
+                              :value="t('core.userProfile.timeZone.automatic')"
+                              @select="pickTimeZone()"
+                            >
+                              {{ t("core.userProfile.timeZone.automatic") }}
+                            </CommandItem>
+                            <CommandItem
+                              v-for="zone in zones"
+                              :key="zone"
+                              :value="zone"
+                              @select="pickTimeZone(zone)"
+                            >
+                              {{ zone }}
+                            </CommandItem>
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
             </div>
 
             <div class="space-y-4">
@@ -105,11 +152,14 @@
 <script setup lang="ts">
 import BUploader from "../primitives/BUploader.vue";
 import { required, maxLength } from "@vuelidate/validators";
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { useToast } from "../ui/toast/use-toast";
 import useVuelidate from "@vuelidate/core";
 import { DefaultService } from "../../openapi/core/services/DefaultService";
 import { type UserProfileSchema } from "../../openapi/core/models/UserProfileSchema";
+import { MeService } from "../../openapi/core/services/MeService";
+import { type MeTimeZone } from "../../openapi/core/models/MeTimeZone";
+import { browserTimeZone } from "../composables/useDetectTimeZone";
 import useLoggedUser from "../composables/useLoggedUser";
 import { useI18n } from "vue-i18n";
 import { useUserStore } from "../../stores/user-store";
@@ -119,6 +169,15 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Textarea } from "../ui/textarea";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "../ui/command";
 import MultiSelect from "../ui/multi-select/MultiSelect.vue"; // Assuming a custom MultiSelect component
 import { Save } from "lucide-vue-next";
 
@@ -142,11 +201,23 @@ const { getUserPictureURL } = useLoggedUser();
 
 const loading = ref(false);
 
+const timeZone = ref<MeTimeZone>({ automatic: true });
+const zonePickerOpen = ref(false);
+// Intl.supportedValuesOf is ES2022; consumers may compile against an older lib.
+const zones =
+  (
+    Intl as unknown as { supportedValuesOf?: (key: "timeZone") => string[] }
+  ).supportedValuesOf?.("timeZone") ?? [];
+
 onMounted(() => {
   loading.value = true;
   DefaultService.getMeProfile()
     .then((data) => {
       Object.assign(profile, data);
+      timeZone.value = {
+        timeZone: data.timeZone,
+        automatic: data.timeZoneAutomatic ?? true,
+      };
     })
     .catch((err) => {
       handleError(err);
@@ -162,6 +233,28 @@ const rules = {
 
 const v$ = useVuelidate(rules, profile as UserProfileSchema);
 const { t } = useI18n();
+
+const timeZoneLabel = computed(() => {
+  const { timeZone: zone, automatic } = timeZone.value;
+  if (!automatic) return zone;
+  const label = t("core.userProfile.timeZone.automatic");
+  return zone ? `${label} · ${zone}` : label;
+});
+
+// No zone means Automatic, sent with the browser's zone.
+const pickTimeZone = async (zone?: string) => {
+  try {
+    timeZone.value = await MeService.updateMeTimeZone(
+      zone
+        ? { timeZone: zone, automatic: false }
+        : { timeZone: browserTimeZone(), automatic: true }
+    );
+    zonePickerOpen.value = false;
+    toast({ title: t("core.userProfile.timeZone.saved"), variant: "default" });
+  } catch (err) {
+    handleError(err);
+  }
+};
 
 const onSubmit = async () => {
   const isFormCorrect = await v$.value.$validate();

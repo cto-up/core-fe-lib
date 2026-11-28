@@ -278,6 +278,14 @@ export default {
       interests: "Intereses",
       skills: "Competencias",
       socialNetworks: "Redes sociales",
+      timeZone: "Zona horaria",
+    },
+    timeZone: {
+      automatic: "Automática",
+      change: "Cambiar",
+      search: "Buscar zonas horarias…",
+      empty: "No se encontró ninguna zona horaria.",
+      saved: "Zona horaria guardada",
     },
   },
   actions: {

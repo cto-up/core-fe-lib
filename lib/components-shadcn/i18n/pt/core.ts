@@ -276,6 +276,14 @@ export default {
       interests: "Interesses",
       skills: "Competências",
       socialNetworks: "Redes sociais",
+      timeZone: "Fuso horário",
+    },
+    timeZone: {
+      automatic: "Automático",
+      change: "Alterar",
+      search: "Pesquisar fusos horários…",
+      empty: "Nenhum fuso horário encontrado.",
+      saved: "Fuso horário salvo",
     },
   },
   actions: {
