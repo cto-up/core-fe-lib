@@ -6,6 +6,7 @@ import mfa from "./mfa";
 import layout from "./layout";
 import core from "./core";
 import llm from "./llm";
+import media from "./media";
 
 /**
  * Shared SaaS i18n dictionary (it) for components-shadcn.
@@ -20,4 +21,5 @@ export default {
   layout,
   core,
   llm,
+  media,
 };

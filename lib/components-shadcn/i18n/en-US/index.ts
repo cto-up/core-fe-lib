@@ -7,6 +7,7 @@ import layout from "./layout";
 import core from "./core";
 import support from "./support";
 import llm from "./llm";
+import media from "./media";
 import editor from "./editor";
 import svgDesigner from "./svgDesigner";
 import theme from "./theme";
@@ -28,6 +29,7 @@ export default {
   core,
   support,
   llm,
+  media,
   editor,
   svgDesigner,
   theme,
