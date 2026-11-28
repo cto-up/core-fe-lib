@@ -7,7 +7,10 @@
   finally names them or a device is plugged in.
 -->
 <template>
-  <div class="rounded-2xl border bg-card px-3 py-2.5" data-test="mic-check">
+  <div
+    class="min-w-0 rounded-2xl border bg-card px-3 py-2.5"
+    data-test="mic-check"
+  >
     <div class="flex min-w-0 items-center gap-2">
       <Mic
         class="h-4 w-4 shrink-0"
