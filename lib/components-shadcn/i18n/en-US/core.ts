@@ -208,7 +208,7 @@ export default {
   user: {
     home: {
       title: "Users",
-      createLabel: "Create",
+      createLabel: "Add",
     },
     detail: {
       title: "User",
