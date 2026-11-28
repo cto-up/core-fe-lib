@@ -68,9 +68,14 @@
           : 'flex flex-wrap gap-2'
       "
     >
+      <!-- Not display:contents: the group itself takes the Tab stop. -->
       <RadioGroup
         :model-value="modelValue ?? ''"
-        class="contents"
+        :class="
+          scroll
+            ? 'flex shrink-0 gap-2 sm:min-w-0 sm:shrink sm:flex-wrap'
+            : 'flex flex-wrap gap-2'
+        "
         :aria-label="label"
         :aria-describedby="describedBy"
         @update:model-value="(v) => emit('update:modelValue', String(v))"
