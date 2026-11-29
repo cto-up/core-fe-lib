@@ -111,8 +111,19 @@
             : ''
         "
       >
+        <!-- A page is remounted on every path change, unless its route sets
+          `meta.reuseView`: then going to another of its params (one page of a
+          notebook to the next) keeps it mounted, and the page follows the
+          param itself. -->
         <RouterView v-slot="{ Component, route: viewRoute }">
-          <component :is="Component" :key="viewRoute.path" />
+          <component
+            :is="Component"
+            :key="
+              viewRoute.meta?.reuseView
+                ? viewRoute.matched[viewRoute.matched.length - 1]?.path
+                : viewRoute.path
+            "
+          />
         </RouterView>
       </main>
     </div>
