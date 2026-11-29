@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { Identify } from '../models/Identify';
 import type { SocialSignInResult } from '../models/SocialSignInResult';
+import type { TenantMembership } from '../models/TenantMembership';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -101,6 +102,22 @@ export class AuthService {
                 404: `No pending invitation for this caller and tenant`,
                 410: `The invitation expired`,
                 500: `Internal server error`,
+            },
+        });
+    }
+    /**
+     * The caller's workspaces, on any host
+     * The memberships of the signed-in caller, read on a host with no tenant (office#59). A mobile app signs in before it has a workspace, so it has no tenant host to call /api/v1/users/me/tenants on, and the auth middleware refuses a member on a tenant-less host. Outside the middleware, like /public-api/v1/invitations/accept: the handler verifies the Kratos session itself and returns only that identity's memberships.
+     *
+     * @returns TenantMembership Memberships
+     * @throws ApiError
+     */
+    public static listMyTenantsAnyHost(): CancelablePromise<Array<TenantMembership>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/public-api/v1/me/tenants',
+            errors: {
+                401: `No valid session`,
             },
         });
     }
