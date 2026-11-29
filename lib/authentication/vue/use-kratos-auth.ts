@@ -68,6 +68,22 @@ function sameIdentifier(a?: string | null, b?: string | null): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
+/**
+ * The CSRF token a browser flow carries. An API flow (the native app, office#59)
+ * has none and needs none: it sets no cookie, so there is no request forgery to
+ * guard against. A browser flow without one is broken, and says so.
+ */
+export function flowCsrfToken(flow: KratosFlow, kind: string): string {
+  const node = flow.ui.nodes.find(
+    (n: KratosFlowNode) => n.attributes?.name === "csrf_token"
+  );
+  const token = String(node?.attributes?.value || "");
+  if (!token && flow.type !== "api") {
+    throw new Error(`CSRF token not found in ${kind} flow`);
+  }
+  return token;
+}
+
 export const useKratosAuth = () => {
   const router = useRouter();
   const route = useRoute();
@@ -215,14 +231,7 @@ export const useKratosAuth = () => {
         }
       }
 
-      const csrfNode = flow.ui.nodes.find(
-        (node: KratosFlowNode) => node.attributes?.name === "csrf_token"
-      );
-      const csrfToken = String(csrfNode?.attributes?.value || "");
-
-      if (!csrfToken) {
-        throw new Error("CSRF token not found in login flow");
-      }
+      const csrfToken = flowCsrfToken(flow, "login");
 
       const loginData: PasswordLoginFlowData = {
         method: "password",
@@ -358,14 +367,7 @@ export const useKratosAuth = () => {
 
       const flow = await kratosService.initRegistrationFlow();
 
-      const csrfNode = flow.ui.nodes.find(
-        (node: KratosFlowNode) => node.attributes?.name === "csrf_token"
-      );
-      const csrfToken = String(csrfNode?.attributes?.value || "");
-
-      if (!csrfToken) {
-        throw new Error("CSRF token not found in registration flow");
-      }
+      const csrfToken = flowCsrfToken(flow, "registration");
 
       const traits: { email: string; name?: string; subdomain?: string } = {
         email,
@@ -453,14 +455,7 @@ export const useKratosAuth = () => {
 
       const flow = await kratosService.initRecoveryFlow();
 
-      const csrfNode = flow.ui.nodes.find(
-        (node: KratosFlowNode) => node.attributes?.name === "csrf_token"
-      );
-      const csrfToken = String(csrfNode?.attributes?.value || "");
-
-      if (!csrfToken) {
-        throw new Error("CSRF token not found in recovery flow");
-      }
+      const csrfToken = flowCsrfToken(flow, "recovery");
 
       await kratosService.submitRecoveryFlow(flow.id, {
         email,
