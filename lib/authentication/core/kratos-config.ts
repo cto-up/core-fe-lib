@@ -5,9 +5,22 @@
  * This avoids a hard dependency on app-specific paths like `@/config/kratos`.
  */
 
+/**
+ * Where a native app keeps the Kratos session token. Its presence switches the
+ * Kratos client to API flows: the token comes back in the response body and the
+ * app sends it as X-Session-Token, because a native app has no session cookie.
+ */
+export interface SessionTokenStore {
+  get(): Promise<string | null>;
+  set(token: string): Promise<void>;
+  clear(): Promise<void>;
+}
+
 export interface KratosConfig {
   /** Kratos Public API endpoint (browser-accessible) */
   publicUrl: string;
+  /** Set only in a native app: use Kratos API flows and keep the token here. */
+  sessionToken?: SessionTokenStore;
 }
 
 let _config: KratosConfig | null = null;

@@ -21,7 +21,7 @@ import axios, {
   type AxiosError,
   type AxiosResponse,
 } from "axios";
-import { getKratosConfig } from "./kratos-config";
+import { getKratosConfig, type SessionTokenStore } from "./kratos-config";
 
 /** Extensible traits object for identity */
 type TraitsRecord = Record<string, string | undefined>;
@@ -354,12 +354,19 @@ class KratosService {
   private sessionCache: SessionCacheEntry | null = null;
   private sessionInFlight: Promise<KratosSession | null> | null = null;
 
+  /** Set in a native app: Kratos API flows instead of browser flows. */
+  private readonly tokenSink?: SessionTokenStore;
+  /** The flow kind in a self-service init URL: `browser` or, native, `api`. */
+  private readonly flowKind: "browser" | "api";
+
   constructor() {
-    const baseURL = getKratosConfig().publicUrl;
+    const { publicUrl: baseURL, sessionToken } = getKratosConfig();
+    this.tokenSink = sessionToken;
+    this.flowKind = sessionToken ? "api" : "browser";
 
     this.client = axios.create({
       baseURL: baseURL,
-      withCredentials: true,
+      withCredentials: !sessionToken,
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -521,7 +528,7 @@ class KratosService {
     if (returnTo) params.append("return_to", returnTo);
 
     const response = await this.client.get(
-      `/self-service/login/browser?${params.toString()}`
+      `/self-service/login/${this.flowKind}?${params.toString()}`
     );
 
     console.log("🔐 Login flow initialized:", {
@@ -549,7 +556,7 @@ class KratosService {
     if (returnTo) params.append("return_to", returnTo);
 
     const response = await this.client.get(
-      `/self-service/login/browser?${params.toString()}`
+      `/self-service/login/${this.flowKind}?${params.toString()}`
     );
 
     console.log("🔐 AAL2 upgrade flow initialized:", {
@@ -578,7 +585,26 @@ class KratosService {
       `/self-service/login?flow=${flowId}`,
       data
     );
+    await this.keepSessionToken(response.data);
     return response.data;
+  }
+
+  /**
+   * A native app's API flow returns the session token in the body, either as
+   * `session_token` (login, registration) or as a `set_ory_session_token`
+   * continuation (recovery by code). The browser gets a cookie instead.
+   */
+  private async keepSessionToken(data: unknown): Promise<void> {
+    if (!this.tokenSink || typeof data !== "object" || data === null) return;
+    const body = data as {
+      session_token?: string;
+      continue_with?: { action?: string; ory_session_token?: string }[];
+    };
+    const token =
+      body.session_token ??
+      body.continue_with?.find((c) => c.action === "set_ory_session_token")
+        ?.ory_session_token;
+    if (token) await this.tokenSink.set(token);
   }
 
   /**
@@ -589,7 +615,7 @@ class KratosService {
     if (returnTo) params.append("return_to", returnTo);
 
     const response = await this.client.get(
-      `/self-service/registration/browser?${params.toString()}`
+      `/self-service/registration/${this.flowKind}?${params.toString()}`
     );
     return response.data;
   }
@@ -610,6 +636,7 @@ class KratosService {
       `/self-service/registration?flow=${flowId}`,
       data
     );
+    await this.keepSessionToken(response.data);
     return response.data;
   }
 
@@ -665,7 +692,9 @@ class KratosService {
    * Initialize a recovery (password reset) flow
    */
   async initRecoveryFlow(): Promise<KratosFlow> {
-    const response = await this.client.get("/self-service/recovery/browser");
+    const response = await this.client.get(
+      `/self-service/recovery/${this.flowKind}`
+    );
     return response.data;
   }
 
@@ -687,7 +716,7 @@ class KratosService {
     // landing on a URL without the /kratos prefix and causing a 404.
     // Use fetch with redirect:"manual" to stop at the redirect — the session cookie
     // is set by the response headers before the redirect is followed.
-    if (data.token || data.code) {
+    if (!this.tokenSink && (data.token || data.code)) {
       const url = `${this.client.defaults.baseURL}/self-service/recovery?flow=${flowId}`;
       const resp = await fetch(url, {
         method: "POST",
@@ -724,6 +753,7 @@ class KratosService {
       `/self-service/recovery?flow=${flowId}`,
       data
     );
+    await this.keepSessionToken(response.data);
     return response.data;
   }
 
@@ -731,7 +761,9 @@ class KratosService {
    * Initialize a settings flow (for profile updates)
    */
   async initSettingsFlow(): Promise<KratosFlow> {
-    const response = await this.client.get("/self-service/settings/browser");
+    const response = await this.client.get(
+      `/self-service/settings/${this.flowKind}`
+    );
     return response.data;
   }
 
@@ -754,7 +786,7 @@ class KratosService {
    */
   async initVerificationFlow(): Promise<KratosFlow> {
     const response = await this.client.get(
-      "/self-service/verification/browser"
+      `/self-service/verification/${this.flowKind}`
     );
     return response.data;
   }
@@ -777,6 +809,7 @@ class KratosService {
    * Logout
    */
   async logout(): Promise<void> {
+    if (this.tokenSink) return this.logoutNative(this.tokenSink);
     try {
       const response = await this.client.get("/self-service/logout/browser");
       const logoutToken = response.data.logout_token;
@@ -789,6 +822,25 @@ class KratosService {
       // constructor does not fire — and because it must also drop the cache
       // when the call FAILS: a half-completed logout that left the cookie dead
       // must not keep serving a positive session from memory.
+      this.invalidateSession();
+    }
+  }
+
+  /**
+   * Sign a native app out: Kratos revokes the session server-side, so a copy
+   * of the token is useless afterwards, then the app forgets it. The local
+   * copy goes even when the call fails (offline): signing out never leaves a
+   * session behind on the device.
+   */
+  private async logoutNative(sink: SessionTokenStore): Promise<void> {
+    try {
+      await this.client.delete("/self-service/logout/api", {
+        data: { session_token: await sink.get() },
+      });
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      await sink.clear();
       this.invalidateSession();
     }
   }

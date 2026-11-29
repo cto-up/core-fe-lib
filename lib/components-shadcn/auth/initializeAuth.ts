@@ -18,6 +18,7 @@ import {
   handleAal2Error,
   useAal2Store,
 } from "../../authentication/vue";
+import type { SessionTokenStore } from "../../authentication/core/kratos-config";
 import type { Router } from "vue-router";
 
 export interface InitializeAuthOptions {
@@ -29,6 +30,12 @@ export interface InitializeAuthOptions {
    * declines to redirect rather than guessing, which is the safe direction.
    */
   router?: Router;
+  /**
+   * Set only in a native app (office#59): Kratos API flows, the session token
+   * kept here and sent by the app, no cookies. Kratos is reached on
+   * `/kratos-native`, which strips the Origin an API flow must not carry.
+   */
+  sessionToken?: SessionTokenStore;
 }
 
 /**
@@ -41,23 +48,28 @@ export function initializeAuth(options: InitializeAuthOptions = {}) {
   // If empty, use relative URLs (for Vite proxy in development)
   const baseURL = import.meta.env.VITE_HTTP_API || "";
 
+  const native = Boolean(options.sessionToken);
+
   // Derive Kratos public URL from the same base
-  const kratosPublicUrl = baseURL + "/kratos";
+  const kratosPublicUrl = baseURL + (native ? "/kratos-native" : "/kratos");
 
   // Configure the shared Kratos library
-  configureKratos({ publicUrl: kratosPublicUrl });
+  configureKratos({
+    publicUrl: kratosPublicUrl,
+    sessionToken: options.sessionToken,
+  });
 
   // Set axios baseURL
   axios.defaults.baseURL = baseURL;
 
-  // Enable credentials for session cookies
-  axios.defaults.withCredentials = true;
+  // Session cookies in the browser; a native app sends its token instead.
+  axios.defaults.withCredentials = !native;
 
   // Set OpenAPI BASE to empty since axios will handle the baseURL
   OpenAPI.BASE = "";
 
   // Enable credentials for OpenAPI client
-  OpenAPI.WITH_CREDENTIALS = true;
+  OpenAPI.WITH_CREDENTIALS = !native;
 
   // Request interceptor - Add session token and tenant context
   axios.interceptors.request.use(
@@ -130,6 +142,10 @@ export function initializeAuth(options: InitializeAuthOptions = {}) {
           await kratosService.logout();
         } catch {
           // best-effort logout — proceed to redirect regardless
+        }
+        if (native) {
+          globalThis.location.href = signinPath;
+          return Promise.reject(error);
         }
         const loginUrl = new URL(
           `${kratosPublicUrl}/self-service/login/browser`
