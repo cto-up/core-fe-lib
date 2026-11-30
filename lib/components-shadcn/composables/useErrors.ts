@@ -135,25 +135,41 @@ export function useErrors() {
 
     // A request that never got a response: no HTTP status, and axios' own
     // English `message` ("Network Error") would otherwise become the toast body.
-    // Deploys are one real source — an in-flight request dropped when the server
-    // force-closes connections — so say something a user can act on.
+    // A page fires many requests, so every one of these shares a single
+    // short-lived toast; a user cannot usefully report their own connection.
     if (
       error?.status === undefined &&
       (error?.code === "ERR_NETWORK" ||
         error?.code === "ECONNABORTED" ||
         error?.message === "Network Error")
     ) {
-      // Deliberately `ambiguous`, not `ours`: usually the user's connection,
-      // but a deploy dropping in-flight requests looks identical from here.
-      errorToast(
-        tr("common.errors.network", "Connection problem"),
-        tr(
+      const method = String(
+        error?.request?.method ?? error?.config?.method ?? "GET"
+      ).toUpperCase();
+      if (!navigator.onLine) {
+        // Offline, a failed read is expected and the offline banner says so;
+        // only a lost change needs telling.
+        if (method === "GET") return;
+        toast({
+          title: tr("common.errors.offline", "You're offline"),
+          description: tr(
+            "common.errors.offlineDesc",
+            "Your change was not saved. Try again when you're back online."
+          ),
+          variant: "warning",
+          dedupeKey: "network",
+        });
+        return;
+      }
+      toast({
+        title: tr("common.errors.network", "Connection problem"),
+        description: tr(
           "common.errors.networkDesc",
           "The request did not reach the server. Check your connection and try again."
         ),
-        error,
-        "ambiguous"
-      );
+        variant: "warning",
+        dedupeKey: "network",
+      });
       return;
     }
 

@@ -1,4 +1,5 @@
 export default {
+  offline: "You're offline. Showing what was already loaded.",
   menu: {
     close: "Close",
     install: "Install App",

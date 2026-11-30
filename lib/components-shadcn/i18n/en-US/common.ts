@@ -5,6 +5,9 @@ export default {
     network: "Connection problem",
     networkDesc:
       "The request did not reach the server. Check your connection and try again.",
+    offline: "You're offline",
+    offlineDesc:
+      "Your change was not saved. Try again when you're back online.",
     badRequest: "Bad Request",
     badRequestDesc: "Your request is malformed",
     unauthorized: "Unauthorized",

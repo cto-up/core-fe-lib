@@ -111,6 +111,15 @@
             : ''
         "
       >
+        <div
+          v-if="showOfflineBanner"
+          role="status"
+          class="flex w-full items-center justify-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-sm text-foreground"
+          data-test="shell-offline-banner"
+        >
+          <CloudOff class="h-4 w-4 shrink-0" aria-hidden="true" />
+          {{ t("layout.offline") }}
+        </div>
         <!-- A page is remounted on every path change, unless its route sets
           `meta.reuseView`: then going to another of its params (one page of a
           notebook to the next) keeps it mounted, and the page follows the
@@ -167,6 +176,7 @@ import {
   Database,
   ShieldCheck,
   Building2,
+  CloudOff,
 } from "lucide-vue-next";
 import { useUserStore } from "../../stores/user-store";
 import { useKratosAuth } from "../../authentication/vue";
@@ -175,6 +185,7 @@ import { Role } from "../../openapi/core/models/Role";
 import { useAppStore } from "../stores/app-store";
 import { useAppNav } from "../composables/useAppNav";
 import { useHideOnScroll } from "../composables/useHideOnScroll";
+import { useShellOfflineBanner } from "../composables/useOfflineBanner";
 import { useAppUserMenu } from "../composables/useAppUserMenu";
 import useLoggedUser from "../composables/useLoggedUser";
 import AppMainNavbar from "../primitives/AppMainNavbar.vue";
@@ -292,6 +303,7 @@ const props = withDefaults(
 );
 
 const { t } = useI18n();
+const showOfflineBanner = useShellOfflineBanner();
 const router = useRouter();
 const route = useRoute();
 const userStore = useUserStore();

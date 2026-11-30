@@ -1,4 +1,5 @@
 export default {
+  offline: "Vous êtes hors ligne. Affichage de ce qui était déjà chargé.",
   menu: {
     close: "Fermer",
     install: "Installer l'application",

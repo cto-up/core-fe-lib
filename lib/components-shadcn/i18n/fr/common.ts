@@ -5,6 +5,9 @@ export default {
     network: "Problème de connexion",
     networkDesc:
       "La requête n'a pas atteint le serveur. Vérifiez votre connexion et réessayez.",
+    offline: "Vous êtes hors ligne",
+    offlineDesc:
+      "Votre modification n'a pas été enregistrée. Réessayez une fois la connexion revenue.",
     badRequest: "Requête invalide",
     badRequestDesc: "Votre requête est mal formée",
     unauthorized: "Non autorisé",

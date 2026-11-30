@@ -1,5 +1,6 @@
 import { type CancelablePromise } from "../../openapi/core";
-import { type Ref } from "vue";
+import { watch, type Ref } from "vue";
+import { useOnline } from "@vueuse/core";
 import { useRoute, useRouter } from "vue-router";
 import { useErrors } from "../composables/useErrors";
 
@@ -63,8 +64,10 @@ export default function useListService<T>({
   const route = useRoute();
   const router = useRouter();
   const { handleError } = useErrors();
+  let lastProps: OnRequestProps | null = null;
 
   const onRequest = async (props: OnRequestProps) => {
+    lastProps = props;
     const { page, rowsPerPage, sortBy, descending } = props.pagination;
     loading.value = true;
 
@@ -104,6 +107,12 @@ export default function useListService<T>({
       loading.value = false;
     }
   };
+
+  // A list loaded offline stays empty until reloaded; reload it for the user.
+  const online = useOnline();
+  watch(online, (now, before) => {
+    if (now && !before && lastProps) void onRequest(lastProps);
+  });
 
   return { onRequest };
 }
