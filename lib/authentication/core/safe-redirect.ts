@@ -3,7 +3,8 @@
  * (`from`, `return_to`) that anyone can put in a link.
  *
  * Allowed: an app path (`/x`, never `//x` or `/\x`, which browsers read as
- * another host), or an absolute http(s) URL on the current base domain — the
+ * another host, nor one holding a control character: browsers drop TAB, LF and
+ * CR, so `/<TAB>/x` is `//x`), or an absolute http(s) URL on the current base domain — the
  * auth subdomain hands users back to a tenant subdomain, and the OAuth session
  * gate sends an absolute backend URL — or on the configured API origin.
  * Anything else falls back, so a crafted link cannot land a freshly signed-in
@@ -16,6 +17,8 @@ export function safeRedirectTarget(
   extraOrigins: string[] = apiOrigins()
 ): string {
   if (!target) return fallback;
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001F\u007F]/.test(target)) return fallback;
   if (target.startsWith("/")) {
     return target.startsWith("//") || target.startsWith("/\\")
       ? fallback

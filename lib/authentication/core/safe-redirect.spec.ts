@@ -11,6 +11,21 @@ const api = ["https://api.sparkmeee.io"];
 const safe = (t: string | undefined) => safeRedirectTarget(t, "/", here, api);
 
 describe("a redirect target taken from a link", () => {
+  // Browsers drop TAB, LF and CR from a URL, so "/<TAB>/evil" becomes the
+  // protocol-relative "//evil" (hub#785).
+  it("falls back when a control character could make it another host", () => {
+    for (const t of [
+      "/\t/evil.example",
+      "/\n/evil.example",
+      "/\r/evil.example",
+      "/\t\\evil.example",
+      "\t//evil.example",
+      "/x\u0000y",
+    ]) {
+      expect(safe(t)).toBe("/");
+    }
+  });
+
   it("keeps an app path", () => {
     expect(safe("/lms/courses?x=1#a")).toBe("/lms/courses?x=1#a");
   });
