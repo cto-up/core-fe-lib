@@ -74,7 +74,10 @@
       v-show="!raw"
       :class="
         document
-          ? 'sticky top-0 z-10 mb-2 hidden flex-wrap items-center gap-0.5 rounded-md border bg-background/95 p-0.5 shadow-ambient backdrop-blur group-focus-within/md:flex'
+          ? [
+              'sticky top-0 z-10 mb-2 flex-wrap items-center gap-0.5 rounded-md border bg-background/95 p-0.5 shadow-ambient backdrop-blur group-focus-within/md:flex',
+              tableMenuOpen ? 'flex' : 'hidden',
+            ]
           : 'flex flex-wrap gap-1 p-2 border-b bg-muted/50'
       "
       data-test="md-toolbar"
@@ -94,7 +97,7 @@
       </Button>
       <template v-if="markdown && editor?.isActive('table')">
         <span class="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-        <DropdownMenu :modal="false">
+        <DropdownMenu v-model:open="tableMenuOpen" :modal="false">
           <DropdownMenuTrigger as-child>
             <Button
               size="sm"
@@ -359,6 +362,9 @@ const tableActions = computed(() => {
     },
   ];
 });
+// The menu renders in a portal, outside the editor: while it is open the
+// document toolbar must not hide on focus-within, or the menu loses its anchor.
+const tableMenuOpen = ref(false);
 // Back to the cell once the Table menu has closed and given focus away.
 function refocus() {
   setTimeout(() => {

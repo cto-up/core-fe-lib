@@ -351,6 +351,10 @@ describe("MarkdownEditor", () => {
       return item as unknown as HTMLElement;
     };
     const first = await choose("add-column");
+    // The menu sits in a portal, so focus has left the editor: the document
+    // toolbar stays shown while it is open, or the menu loses its anchor.
+    expect(w.get('[data-test="md-toolbar"]').classes()).toContain("flex");
+    expect(w.get('[data-test="md-toolbar"]').classes()).not.toContain("hidden");
     const labels = [
       ...document.querySelectorAll('[data-test^="md-table-"][role="menuitem"]'),
     ].map((e) => e.textContent?.trim());
