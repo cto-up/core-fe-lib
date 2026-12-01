@@ -27,7 +27,8 @@
    use `max()` — they are negative, so `max` is the branch that pulls a
    shrunken orb LESS far off-screen); the opacity
    step below drops the wash further where the orbs still cover most of the
-   screen. Consumers that set --gradient-orb-* keep full control. */
+   screen. Consumers that set --gradient-orb-* keep full control;
+   --gradient-orb-1/-2 tint the orbs without touching the button gradient. */
 .orb {
   position: absolute;
   border-radius: 9999px;
@@ -42,7 +43,7 @@
   right: max(-120px, -16vw);
   background: radial-gradient(
     circle,
-    hsl(var(--brand-grad-from, var(--primary))) 0%,
+    hsl(var(--gradient-orb-1, var(--brand-grad-from, var(--primary)))) 0%,
     transparent 70%
   );
 }
@@ -54,7 +55,8 @@
   left: max(-160px, -21vw);
   background: radial-gradient(
     circle,
-    hsl(var(--brand-grad-to, var(--info, 199 89% 48%))) 0%,
+    hsl(var(--gradient-orb-2, var(--brand-grad-to, var(--info, 199 89% 48%))))
+      0%,
     transparent 70%
   );
 }
