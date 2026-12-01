@@ -80,6 +80,10 @@
         @update:theme-preference="appStore.setThemePreference($event)"
         @sign-out="signMeOut"
       >
+        <!-- The product's mark beside the sidebar toggle; empty by default. -->
+        <template #left-extras>
+          <slot name="brand" />
+        </template>
         <template #avatar>
           <slot name="avatar">
             <Avatar class="h-8 w-8">
