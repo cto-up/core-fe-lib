@@ -145,6 +145,8 @@ export default {
     webauthnStart: "Vérifier avec votre clé de sécurité",
     webauthnCancelled:
       "La vérification a été annulée. Réessayez quand vous le souhaitez.",
+    securityKeyUnusable:
+      "Votre seul second facteur est une clé de sécurité, et cette application ne peut pas l'utiliser. Ouvrez votre espace de travail dans un navigateur, ajoutez une application d'authentification dans les Paramètres de Sécurité, puis réessayez ici.",
     noMfaRegistered:
       "Vous devez enregistrer un niveau d'authentification plus élevé pour accéder à cette fonctionnalité. Veuillez accéder aux Paramètres de Sécurité pour configurer l'authentification multi-facteurs.",
     goToSecuritySettings: "Ouvrir les Paramètres de Sécurité",

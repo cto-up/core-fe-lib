@@ -90,6 +90,19 @@
           </DialogFooter>
         </template>
 
+        <template v-else-if="aal2State.securityKeyUnusable">
+          <p
+            class="p-4 rounded-md bg-warning/10 border border-warning/30 text-sm text-warning dark:text-warning"
+          >
+            {{ t("mfa.aal2.securityKeyUnusable") }}
+          </p>
+          <DialogFooter class="pt-2">
+            <Button variant="outline" @click="cancelAal2Verification">
+              {{ t("actions.cancel") }}
+            </Button>
+          </DialogFooter>
+        </template>
+
         <!-- Normal MFA verification flow -->
         <template v-else>
           <div class="space-y-4 py-4">

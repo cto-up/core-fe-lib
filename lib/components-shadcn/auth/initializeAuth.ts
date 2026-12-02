@@ -36,6 +36,8 @@ export interface InitializeAuthOptions {
    * `/kratos-native`, which strips the Origin an API flow must not carry.
    */
   sessionToken?: SessionTokenStore;
+  /** Set only in a native app: see `KratosConfig.securitySettingsUrl`. */
+  securitySettingsUrl?: () => string;
 }
 
 /**
@@ -57,6 +59,7 @@ export function initializeAuth(options: InitializeAuthOptions = {}) {
   configureKratos({
     publicUrl: kratosPublicUrl,
     sessionToken: options.sessionToken,
+    securitySettingsUrl: options.securitySettingsUrl,
   });
 
   // Set axios baseURL

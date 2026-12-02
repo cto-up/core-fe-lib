@@ -71,6 +71,14 @@ describe("Kratos client in a native app", () => {
     expect(createConfig.withCredentials).toBe(false);
   });
 
+  it("accepts a second-factor flow with no method, which Kratos sends as null nodes", async () => {
+    const svc = await newService(memoryStore());
+    get.mockResolvedValue({ data: { id: "flow-2", ui: { nodes: null } } });
+    await expect(svc.initAal2UpgradeFlow()).resolves.toMatchObject({
+      id: "flow-2",
+    });
+  });
+
   it("keeps the session token a login returns", async () => {
     const store = memoryStore();
     const svc = await newService(store);

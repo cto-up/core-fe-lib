@@ -71,6 +71,7 @@ export class Aal2Manager {
       lookupCode: "",
       error: "",
       noMfaRegistered: false,
+      securityKeyUnusable: false,
       sessionRefreshRequired: false,
     });
 
@@ -99,12 +100,11 @@ export class Aal2Manager {
       const userEmail = session.identity.traits.email;
       const mfaStatus = await getMfaStatus();
 
-      const availableMethods: Array<"totp" | "webauthn" | "lookup_secret"> = [];
-      if (mfaStatus.totp_enabled) availableMethods.push("totp");
-      if (mfaStatus.webauthn_enabled) availableMethods.push("webauthn");
-      if (mfaStatus.recovery_codes_set) availableMethods.push("lookup_secret");
-
-      if (availableMethods.length === 0) {
+      if (
+        !mfaStatus.totp_enabled &&
+        !mfaStatus.webauthn_enabled &&
+        !mfaStatus.recovery_codes_set
+      ) {
         throw new Error("No MFA methods available for AAL2 verification");
       }
 
@@ -122,7 +122,7 @@ export class Aal2Manager {
       });
 
       let webauthnChallenge: string | undefined;
-      if (availableMethods.includes("webauthn")) {
+      if (mfaStatus.webauthn_enabled) {
         const webauthnNode = flow.ui?.nodes?.find(
           (node: KratosFlowNode) =>
             node.attributes?.name === "webauthn_login_trigger"
@@ -132,11 +132,19 @@ export class Aal2Manager {
         }
       }
 
+      // Kratos puts no WebAuthn challenge in the API flow of a native app
+      // (office#425): a key offered there could never be verified.
+      const availableMethods: Array<"totp" | "webauthn" | "lookup_secret"> = [];
+      if (mfaStatus.totp_enabled) availableMethods.push("totp");
+      if (webauthnChallenge) availableMethods.push("webauthn");
+      if (mfaStatus.recovery_codes_set) availableMethods.push("lookup_secret");
+
       this.store.setState({
         flowId: flow.id,
         csrfToken,
         availableMethods,
-        selectedMethod: availableMethods[0],
+        selectedMethod: availableMethods[0] ?? null,
+        securityKeyUnusable: availableMethods.length === 0,
         totpCode: "",
         lookupCode: "",
         error: "",
@@ -244,6 +252,7 @@ export class Aal2Manager {
       error: "",
       loading: false,
       noMfaRegistered: false,
+      securityKeyUnusable: false,
       sessionRefreshRequired: false,
     });
   }

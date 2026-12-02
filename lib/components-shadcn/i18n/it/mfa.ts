@@ -137,6 +137,8 @@ export default {
       "Usa la tua chiave di sicurezza per verificare la tua identità",
     webauthnProcessing: "Verifica della tua chiave di sicurezza in corso...",
     webauthnReady: "Pronto a verificare con la tua chiave di sicurezza",
+    securityKeyUnusable:
+      "Il tuo unico secondo fattore è una chiave di sicurezza e questa app non può usarla. Apri il tuo spazio di lavoro in un browser, aggiungi un'app di autenticazione nelle Impostazioni di sicurezza e riprova qui.",
     noMfaRegistered:
       "Devi registrare un livello di autenticazione più elevato per accedere a questa funzionalità. Accedi alle Impostazioni di sicurezza per configurare l'autenticazione a più fattori.",
     goToSecuritySettings: "Apri le impostazioni di sicurezza",

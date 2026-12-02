@@ -2,6 +2,8 @@
  * Helper functions for building auth subdomain URLs
  */
 
+import { getKratosConfig } from "./kratos-config";
+
 /**
  * Get the auth subdomain URL for the current environment
  */
@@ -35,4 +37,15 @@ export function buildWebAuthnRegisterUrl(returnTo?: string): string {
   const authOrigin = getAuthOrigin();
   const returnUrl = returnTo || globalThis.location.href;
   return `${authOrigin}/register/webauthn?return_to=${encodeURIComponent(returnUrl)}`;
+}
+
+/**
+ * Where to send the user to set up a security key. A native app's page is on
+ * localhost, which is no origin of the relying party and has no auth host: it
+ * names its security page on the web instead, opened in the phone's browser.
+ */
+export function webAuthnSetupUrl(): string {
+  return (
+    getKratosConfig().securitySettingsUrl?.() ?? buildWebAuthnRegisterUrl()
+  );
 }

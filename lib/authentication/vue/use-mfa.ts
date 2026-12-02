@@ -12,7 +12,7 @@ import {
   extractRecoveryCodes,
   getSecretFromFlow,
 } from "../core/kratos-flow-helpers";
-import { buildWebAuthnRegisterUrl } from "../core/auth-domain";
+import { webAuthnSetupUrl } from "../core/auth-domain";
 
 interface FlowNode extends SettingsFlowNode {
   attributes: {
@@ -500,14 +500,7 @@ export function useMfa() {
   }
 
   async function setupWebAuthn() {
-    const registerUrl = buildWebAuthnRegisterUrl();
-
-    console.log("🔐 Navigating to auth subdomain for WebAuthn registration:", {
-      currentUrl: globalThis.location.href,
-      registerUrl,
-    });
-
-    globalThis.location.href = registerUrl;
+    globalThis.location.href = webAuthnSetupUrl();
   }
 
   interface PublicKeyCredentialCreationOptionsExt extends Omit<

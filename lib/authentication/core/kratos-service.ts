@@ -563,7 +563,7 @@ class KratosService {
       flowId: response.data.id,
       aal: "aal2",
       refresh: true,
-      nodes: response.data.ui.nodes.map((n: KratosFlowNode) => ({
+      nodes: response.data.ui.nodes?.map((n: KratosFlowNode) => ({
         group: n.group,
         type: n.type,
         name: n.attributes?.name,

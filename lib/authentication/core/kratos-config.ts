@@ -21,6 +21,11 @@ export interface KratosConfig {
   publicUrl: string;
   /** Set only in a native app: use Kratos API flows and keep the token here. */
   sessionToken?: SessionTokenStore;
+  /**
+   * Set only in a native app: its security settings page on the web, where a
+   * security key is set up (office#424). Never put the session token in it.
+   */
+  securitySettingsUrl?: () => string;
 }
 
 let _config: KratosConfig | null = null;
