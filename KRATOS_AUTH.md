@@ -239,6 +239,20 @@ failure mode is a few seconds of staleness, not an auth bypass.
 None of these can escalate privilege; each resolves within one TTL, or
 immediately on the next 401.
 
+#### A role change while the app is open
+
+`MainAppLayout` calls `useRoleRefresh()`; an app on that layout has nothing to do.
+
+| Trigger | What happens |
+| --- | --- |
+| The page gets focus or becomes visible | `refreshRoles()` re-reads the session, at most once per 30s |
+| An API call answers 403 | The same; the 403 still reaches its caller at once and is not retried |
+| The roles differ | The user store gets the new ones, and the menu follows |
+| The current page's `meta.requiredPrivilege` is lost, or no role is left | The route is replaced by itself, so the app's own guard moves the user; a toast says why |
+
+> Note: this changes what is shown, never what is allowed. A failed read, an
+> ended session or another account's session changes nothing here.
+
 #### Why this is safe
 
 The cached value feeds exactly two things: the `X-Tenant-ID` header and the

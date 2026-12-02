@@ -6,6 +6,24 @@ import { type KratosSession } from "../core/kratos-service";
 import { useUserStore } from "core-fe-lib/stores/user-store";
 import type { LoggedUser } from "core-fe-lib/models/logged-user";
 
+/** The global roles plus the ones held in the current tenant. */
+export async function rolesFromSession(
+  session: KratosSession
+): Promise<string[]> {
+  const { useTenantStore } = await import("core-fe-lib/stores/tenant-store");
+  const tenantId = useTenantStore().tenant?.tenant_id;
+  const metadata = session.identity.metadata_public;
+  const tenantRoles = tenantId
+    ? metadata?.tenant_memberships?.find(
+        (membership: { tenant_id: string; roles: string[] }) =>
+          membership.tenant_id === tenantId
+      )?.roles
+    : undefined;
+  return [
+    ...new Set([...(metadata?.global_roles ?? []), ...(tenantRoles ?? [])]),
+  ];
+}
+
 export async function updateUserFromSession(
   kratosSession: KratosSession | null
 ) {
@@ -19,28 +37,7 @@ export async function updateUserFromSession(
 
   userStore.setSession(kratosSession);
 
-  const globalRoles =
-    kratosSession.identity.metadata_public?.global_roles || [];
-
-  const tenantMemberships =
-    kratosSession.identity.metadata_public?.tenant_memberships || [];
-
-  const { useTenantStore } = await import("core-fe-lib/stores/tenant-store");
-  const tenantStore = useTenantStore();
-  const currentTenantId = tenantStore.tenant?.tenant_id;
-
-  let tenantRoles: string[] = [];
-  if (currentTenantId && tenantMemberships.length > 0) {
-    const currentTenantMembership = tenantMemberships.find(
-      (membership: { tenant_id: string; roles: string[] }) =>
-        membership.tenant_id === currentTenantId
-    );
-    tenantRoles = currentTenantMembership?.roles || [];
-  } else if (!currentTenantId && tenantMemberships.length > 0) {
-    console.log("ℹ️  Tenant not loaded yet, using global roles only");
-  }
-
-  const roles = [...new Set([...globalRoles, ...tenantRoles])];
+  const roles = await rolesFromSession(kratosSession);
 
   const user: LoggedUser = {
     id: kratosSession.identity.id,
@@ -50,7 +47,7 @@ export async function updateUserFromSession(
     roles: roles,
   } as LoggedUser;
 
-  if (globalRoles.length === 0 && tenantRoles.length === 0) {
+  if (roles.length === 0) {
     console.warn("⚠️  No roles found. User may not have proper permissions.");
   }
 

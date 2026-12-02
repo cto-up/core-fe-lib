@@ -1,5 +1,9 @@
 export default {
   offline: "Vous êtes hors ligne. Affichage de ce qui était déjà chargé.",
+  accessChanged: {
+    title: "Vos accès ont changé",
+    description: "La page où vous étiez ne vous est plus accessible.",
+  },
   menu: {
     close: "Fermer",
     install: "Installer l'application",

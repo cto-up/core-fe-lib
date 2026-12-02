@@ -191,6 +191,7 @@ import { useAppNav } from "../composables/useAppNav";
 import { useHideOnScroll } from "../composables/useHideOnScroll";
 import { useShellOfflineBanner } from "../composables/useOfflineBanner";
 import { useAppUserMenu } from "../composables/useAppUserMenu";
+import { useRoleRefresh } from "../composables/useRoleRefresh";
 import useLoggedUser from "../composables/useLoggedUser";
 import AppMainNavbar from "../primitives/AppMainNavbar.vue";
 import AppMainSidebar from "../primitives/AppMainSidebar.vue";
@@ -529,6 +530,8 @@ const checkMobile = () => {
   isMobile.value = window.innerWidth < 1024;
   if (isMobile.value) appStore.sidebarExpand = false;
 };
+
+useRoleRefresh();
 
 // ── Hide-on-scroll top bar (mobile only) ────────────────────────────────────
 // Reclaim vertical space on phones: hide the bar on scroll down, reveal on

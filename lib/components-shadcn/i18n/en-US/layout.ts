@@ -1,5 +1,9 @@
 export default {
   offline: "You're offline. Showing what was already loaded.",
+  accessChanged: {
+    title: "Your access changed",
+    description: "The page you were on is no longer available to you.",
+  },
   menu: {
     close: "Close",
     install: "Install App",
