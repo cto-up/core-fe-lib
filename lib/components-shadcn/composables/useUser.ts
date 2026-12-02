@@ -289,7 +289,7 @@ export function useUser() {
 
         toast({
           title: t("actions.saved"),
-          description: "User added to tenant successfully",
+          description: "User added to the organization",
           variant: "default",
         });
       } else if (!user.id) {
@@ -397,7 +397,7 @@ export function useUser() {
       userExists.value &&
       !userExists.value.isMemberOfCurrentTenant
     ) {
-      return "Add to Tenant";
+      return "Add to organization";
     }
     return isNew.value
       ? t("actions.create") || "Create User"

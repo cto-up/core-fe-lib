@@ -44,7 +44,7 @@ export default {
     },
     admin: {
       title: "Administração",
-      caption: "Gestão de inquilinos e utilizadores",
+      caption: "Gestão de organizações e utilizadores",
       users: {
         title: "Utilizadores",
         caption: "Gerir utilizadores",
@@ -54,8 +54,8 @@ export default {
         caption: "Tema, etc.",
       },
       tenantConfig: {
-        title: "Configuração do inquilino",
-        caption: "Pares chave-valor do seu inquilino",
+        title: "Configuração da organização",
+        caption: "Pares chave-valor da sua organização",
       },
       clientApps: {
         title: "Aplicações cliente",
@@ -72,14 +72,14 @@ export default {
     },
     superAdmin: {
       title: "Administração global",
-      caption: "Inquilinos e configuração",
+      caption: "Organizações e configuração",
       globalConfig: {
         title: "Configuração global",
         caption: "Gerir definições globais",
       },
       tenants: {
-        title: "Inquilinos",
-        caption: "Gerir inquilinos",
+        title: "Organizações",
+        caption: "Gerir organizações",
       },
     },
     account: {

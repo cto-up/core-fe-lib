@@ -2,12 +2,12 @@ export default {
   error: "Authentication Error",
   noAccess: {
     title: "Access Required",
-    subtitle: "You don't have access to this tenant yet",
+    subtitle: "You don't have access to this organization yet",
     message1:
       "Your account is authenticated, but you need to request access to",
     message2: "to continue.",
     message3:
-      "Please contact your administrator to grant you access to this tenant.",
+      "Please contact your administrator to grant you access to this organization.",
     signedInAs: "Signed in as",
     signOutButton: "Sign Out",
     contactAdminButton: "Contact Administrator",

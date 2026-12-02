@@ -149,21 +149,21 @@ export default {
     actions: {
       delete: {
         label: "Delete",
-        confirm: "Are you sure you want to delete tenant config %{name}?",
+        confirm: "Are you sure you want to delete organization config %{name}?",
       },
     },
   },
   tenant: {
-    name: "Tenant",
+    name: "Organization",
     home: {
-      title: "Tenants",
-      createLabel: "Create Tenant",
+      title: "Organizations",
+      createLabel: "Create Organization",
     },
     detail: {
-      title: "Tenant",
+      title: "Organization",
     },
     fields: {
-      tenantId: "Tenant Id",
+      tenantId: "Organization Id",
       name: "Name",
       subdomain: "Subdomain",
       enableEmailLinkSignIn: "Enable Email Link Sign in",
@@ -173,7 +173,7 @@ export default {
     actions: {
       delete: {
         label: "Delete",
-        confirm: "Are you sure you want to delete tenant %{name}?",
+        confirm: "Are you sure you want to delete organization %{name}?",
       },
     },
     features: {
@@ -221,7 +221,7 @@ export default {
       password: "Password",
       roles: "Roles",
       commercialLevel: "Commercial Level",
-      tenantRoles: "Tenant Roles",
+      tenantRoles: "Organization Roles",
       globalRoles: "Global Roles",
       status: "Status",
       lastActive: "Last active",
@@ -265,9 +265,9 @@ export default {
       delete: {
         confirm: "Are you sure you want to delete user {name}?",
       },
-      removeFromTenant: "Remove from Tenant",
+      removeFromTenant: "Remove from Organization",
       removeFromTenantConfirm:
-        "Remove {name} from this tenant? They lose access here, but their account stays active in other tenants.",
+        "Remove {name} from this organization? They lose access here, but their account stays active in other organizations.",
       checkEmail: "Check",
       checking: "Checking...",
     },
@@ -305,16 +305,17 @@ export default {
       emailPlaceholder: "Enter email to check if user exists",
       userFound: "User Found: {name}",
       userFoundDescription:
-        "This user exists and is a member of {count} tenant(s). Select roles below to add them to this tenant.",
+        "This user exists and is a member of {count} organization(s). Select roles below to add them to this organization.",
       alreadyMember: "Already a Member",
-      alreadyMemberDescription: "This user is already a member of this tenant.",
+      alreadyMemberDescription:
+        "This user is already a member of this organization.",
       editUser: "Edit user",
       userNotFound: "User Not Found",
       userNotFoundDescription:
         "This email is not registered. Fill in the details below to create a new user.",
     },
     roleDescriptions: {
-      admin: "Full tenant access",
+      admin: "Full organization access",
       customerAdmin: "Administrative access",
       user: "Standard user access",
       superAdmin: "Full system access",
@@ -474,7 +475,7 @@ export default {
   activity: {
     title: "Audit log",
     subtitle:
-      "Who did what in this workspace, and how: on the web, with an API key, through MCP or as an automatic job.",
+      "Who did what in this organization, and how: on the web, with an API key, through MCP or as an automatic job.",
     kind: "Kind",
     kindPlaceholder: "Kind, e.g. page",
     action: "Action",

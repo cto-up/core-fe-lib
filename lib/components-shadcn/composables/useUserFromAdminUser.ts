@@ -239,7 +239,7 @@ export function useUser() {
 
         toast({
           title: t("actions.saved"),
-          description: "User added to tenant successfully",
+          description: "User added to the organization",
           variant: "default",
         });
       } else if (!user.id) {
@@ -353,7 +353,7 @@ export function useUser() {
   const getSaveButtonText = () => {
     if (loading.value) return t("actions.saving") || "Saving...";
     if (userExists.value && !userExists.value.isMemberOfTenant) {
-      return "Add to Tenant";
+      return "Add to organization";
     }
     return isNew.value
       ? t("actions.create") || "Create User"

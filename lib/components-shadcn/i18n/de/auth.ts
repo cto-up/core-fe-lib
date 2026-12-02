@@ -2,12 +2,12 @@ export default {
   error: "Authentifizierungsfehler",
   noAccess: {
     title: "Zugriff erforderlich",
-    subtitle: "Sie haben noch keinen Zugriff auf diesen Mandanten",
+    subtitle: "Sie haben noch keinen Zugriff auf diese Organisation",
     message1:
       "Ihr Konto ist authentifiziert, aber Sie müssen Zugriff anfordern auf",
     message2: "um fortzufahren.",
     message3:
-      "Bitte wenden Sie sich an Ihren Administrator, um Ihnen Zugriff auf diesen Mandanten zu gewähren.",
+      "Bitte wenden Sie sich an Ihren Administrator, um Ihnen Zugriff auf diese Organisation zu gewähren.",
     signedInAs: "Angemeldet als",
     signOutButton: "Abmelden",
     contactAdminButton: "Administrator kontaktieren",

@@ -138,7 +138,7 @@ export default {
     webauthnProcessing: "Verificando tu llave de seguridad...",
     webauthnReady: "Listo para verificar con tu llave de seguridad",
     securityKeyUnusable:
-      "Tu único segundo factor es una llave de seguridad y esta aplicación no puede usarla. Abre tu espacio de trabajo en un navegador, añade una aplicación de autenticación en la Configuración de seguridad y vuelve a intentarlo aquí.",
+      "Tu único segundo factor es una llave de seguridad y esta aplicación no puede usarla. Abre tu organización en un navegador, añade una aplicación de autenticación en la Configuración de seguridad y vuelve a intentarlo aquí.",
     noMfaRegistered:
       "Debes registrar un nivel de autenticación más alto para acceder a esta funcionalidad. Por favor, accede a la Configuración de seguridad para configurar la autenticación multifactor.",
     goToSecuritySettings: "Abrir la configuración de seguridad",

@@ -2,12 +2,12 @@ export default {
   error: "Erreur d'Authentification",
   noAccess: {
     title: "Accès Requis",
-    subtitle: "Vous n'avez pas encore accès à ce tenant",
+    subtitle: "Vous n'avez pas encore accès à cette organisation",
     message1:
       "Votre compte est authentifié, mais vous devez demander l'accès à",
     message2: "pour continuer.",
     message3:
-      "Veuillez contacter votre administrateur pour vous accorder l'accès à ce tenant.",
+      "Veuillez contacter votre administrateur pour vous accorder l'accès à cette organisation.",
     signedInAs: "Connecté en tant que",
     signOutButton: "Se déconnecter",
     contactAdminButton: "Contacter l'administrateur",

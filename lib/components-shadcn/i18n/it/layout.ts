@@ -44,7 +44,7 @@ export default {
     },
     admin: {
       title: "Amministrazione",
-      caption: "Gestione tenant e utenti",
+      caption: "Gestione organizzazioni e utenti",
       users: {
         title: "Utenti",
         caption: "Gestisci gli utenti",
@@ -54,8 +54,8 @@ export default {
         caption: "Tema, ecc.",
       },
       tenantConfig: {
-        title: "Configurazione del tenant",
-        caption: "Le chiavi valori del tuo tenant",
+        title: "Configurazione dell'organizzazione",
+        caption: "Le chiavi valori della tua organizzazione",
       },
       clientApps: {
         title: "Applicazioni client",
@@ -72,14 +72,14 @@ export default {
     },
     superAdmin: {
       title: "Amministrazione globale",
-      caption: "Tenant e configurazione",
+      caption: "Organizzazioni e configurazione",
       globalConfig: {
         title: "Configurazione globale",
         caption: "Gestisci i parametri globali",
       },
       tenants: {
-        title: "Tenant",
-        caption: "Gestisci i tenant",
+        title: "Organizzazione",
+        caption: "Gestisci le organizzazioni",
       },
     },
     account: {

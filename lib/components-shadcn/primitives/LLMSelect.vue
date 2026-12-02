@@ -115,7 +115,7 @@
       </SelectContent>
     </Select>
     <!--
-      The list shows only models this workspace holds a credential for, with
+      The list shows only models this organization holds a credential for, with
       one exception: the currently-saved value is always kept, flagged, so a
       key removed after the fact cannot silently rewrite the stored model. That
       exception is why one unusable model can appear while others are absent —

@@ -44,7 +44,7 @@ export default {
     },
     admin: {
       title: "Administration",
-      caption: "Mandanten- & Benutzerverwaltung",
+      caption: "Organisations- & Benutzerverwaltung",
       users: {
         title: "Benutzer",
         caption: "Benutzer verwalten",
@@ -54,8 +54,8 @@ export default {
         caption: "Design usw.",
       },
       tenantConfig: {
-        title: "Mandantenkonfiguration",
-        caption: "Schlüssel-Wert-Paare Ihres Mandanten",
+        title: "Organisationskonfiguration",
+        caption: "Schlüssel-Wert-Paare Ihrer Organisation",
       },
       clientApps: {
         title: "Client-Anwendungen",
@@ -72,14 +72,14 @@ export default {
     },
     superAdmin: {
       title: "Globale Administration",
-      caption: "Mandanten & Konfiguration",
+      caption: "Organisationen & Konfiguration",
       globalConfig: {
         title: "Globale Konfiguration",
         caption: "Globale Einstellungen verwalten",
       },
       tenants: {
-        title: "Mandanten",
-        caption: "Mandanten verwalten",
+        title: "Organisationen",
+        caption: "Organisationen verwalten",
       },
     },
     account: {

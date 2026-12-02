@@ -49,7 +49,7 @@ export default {
     },
     admin: {
       title: "Administration",
-      caption: "Tenant & User Management",
+      caption: "Organization & User Management",
       users: {
         title: "Users",
         caption: "Manage users",
@@ -63,8 +63,8 @@ export default {
         caption: "Retention, rights and legal pages",
       },
       tenantConfig: {
-        title: "Tenant Configuration",
-        caption: "Key-value pairs of your tenant",
+        title: "Organization Configuration",
+        caption: "Key-value pairs of your organization",
       },
       clientApps: {
         title: "Client Applications",
@@ -81,14 +81,14 @@ export default {
     },
     superAdmin: {
       title: "Global Administration",
-      caption: "Tenants & Configuration",
+      caption: "Organizations & Configuration",
       globalConfig: {
         title: "Global Configuration",
         caption: "Manage global settings",
       },
       tenants: {
-        title: "Tenants",
-        caption: "Manage tenants",
+        title: "Organizations",
+        caption: "Manage organizations",
       },
     },
     account: {

@@ -151,21 +151,21 @@ export default {
       delete: {
         label: "Eliminar",
         confirm:
-          "Tem a certeza de que pretende eliminar a configuração do inquilino %{name}?",
+          "Tem a certeza de que pretende eliminar a configuração da organização %{name}?",
       },
     },
   },
   tenant: {
-    name: "Inquilino",
+    name: "Organização",
     home: {
-      title: "Inquilinos",
-      createLabel: "Criar inquilino",
+      title: "Organizações",
+      createLabel: "Criar organização",
     },
     detail: {
-      title: "Inquilino",
+      title: "Organização",
     },
     fields: {
-      tenantId: "ID do inquilino",
+      tenantId: "ID da organização",
       name: "Nome",
       subdomain: "Subdomínio",
       enableEmailLinkSignIn: "Ativar início de sessão por ligação de email",
@@ -175,7 +175,8 @@ export default {
     actions: {
       delete: {
         label: "Eliminar",
-        confirm: "Tem a certeza de que pretende eliminar o inquilino %{name}?",
+        confirm:
+          "Tem a certeza de que pretende eliminar a organização %{name}?",
       },
     },
     features: {
@@ -223,7 +224,7 @@ export default {
       password: "Palavra-passe",
       roles: "Funções",
       commercialLevel: "Nível comercial",
-      tenantRoles: "Funções do inquilino",
+      tenantRoles: "Funções da organização",
       globalRoles: "Funções globais",
     },
     status: {
@@ -241,9 +242,9 @@ export default {
       delete: {
         confirm: "Tem a certeza de que pretende eliminar o utilizador {name}?",
       },
-      removeFromTenant: "Remover do inquilino",
+      removeFromTenant: "Remover da organização",
       removeFromTenantConfirm:
-        "Remover {name} deste inquilino? Perde o acesso aqui, mas a conta continua ativa noutros inquilinos.",
+        "Remover {name} desta organização? Perde o acesso aqui, mas a conta continua ativa noutras organizações.",
       checkEmail: "Verificar",
       checking: "A verificar...",
     },
@@ -252,16 +253,17 @@ export default {
         "Introduza o email para verificar se o utilizador existe",
       userFound: "Utilizador encontrado: {name}",
       userFoundDescription:
-        "Este utilizador existe e é membro de {count} inquilino(s). Selecione as funções abaixo para o adicionar a este inquilino.",
+        "Este utilizador existe e é membro de {count} organização(ões). Selecione as funções abaixo para o adicionar a esta organização.",
       alreadyMember: "Já é membro",
-      alreadyMemberDescription: "Este utilizador já é membro deste inquilino.",
+      alreadyMemberDescription:
+        "Este utilizador já é membro desta organização.",
       editUser: "Editar utilizador",
       userNotFound: "Utilizador não encontrado",
       userNotFoundDescription:
         "Este email não está registado. Preencha os dados abaixo para criar um novo utilizador.",
     },
     roleDescriptions: {
-      admin: "Acesso total ao inquilino",
+      admin: "Acesso total à organização",
       customerAdmin: "Acesso administrativo",
       user: "Acesso de utilizador padrão",
       superAdmin: "Acesso total ao sistema",

@@ -135,13 +135,13 @@ export default {
     },
   },
   tenantConfig: {
-    name: "Configuration Tenant",
+    name: "Configuration de l'organisation",
     home: {
-      title: "Configurations Tenant",
-      createLabel: "Créer une configuration tenant",
+      title: "Configurations de l'organisation",
+      createLabel: "Créer une configuration de l'organisation",
     },
     detail: {
-      title: "Configuration Tenant",
+      title: "Configuration de l'organisation",
     },
     fields: {
       name: "Nom",
@@ -151,21 +151,21 @@ export default {
       delete: {
         label: "Supprimer",
         confirm:
-          "Etes-vous sûr de vouloir supprimer la configuration tenant %{name}?",
+          "Etes-vous sûr de vouloir supprimer la configuration de l'organisation %{name}?",
       },
     },
   },
   tenant: {
-    name: "Tenant",
+    name: "Organisation",
     home: {
-      title: "Tenants",
-      createLabel: "Créer un tenant",
+      title: "Organisations",
+      createLabel: "Créer une organisation",
     },
     detail: {
-      title: "Tenant",
+      title: "Organisation",
     },
     fields: {
-      tenantId: "Tenant Id",
+      tenantId: "Organisation Id",
       name: "Nom",
       subdomain: "Subdomain",
       enableEmailLinkSignIn: "Activer le lien de connexion par Email",
@@ -175,7 +175,7 @@ export default {
     actions: {
       delete: {
         label: "Supprimer",
-        confirm: "Etes-vous sûr de vouloir supprimer le tenant %{name}?",
+        confirm: "Etes-vous sûr de vouloir supprimer l'organisation %{name}?",
       },
     },
     features: {
@@ -223,7 +223,7 @@ export default {
       password: "Mot de passe",
       roles: "Rôles",
       commercialLevel: "Niveau Commercial",
-      tenantRoles: "Rôles du Tenant",
+      tenantRoles: "Rôles de l'organisation",
       globalRoles: "Rôles Globaux",
       status: "Statut",
       lastActive: "Dernière activité",
@@ -267,9 +267,9 @@ export default {
       delete: {
         confirm: "Êtes-vous sûr de vouloir supprimer l'utilisateur {name} ?",
       },
-      removeFromTenant: "Retirer du Tenant",
+      removeFromTenant: "Retirer de l'organisation",
       removeFromTenantConfirm:
-        "Retirer {name} de ce tenant ? Il perd l’accès ici, mais son compte reste actif dans les autres tenants.",
+        "Retirer {name} de cette organisation ? Il perd l’accès ici, mais son compte reste actif dans les autres organisations.",
       checkEmail: "Vérifier",
       checking: "Vérification...",
     },
@@ -309,16 +309,17 @@ export default {
       emailPlaceholder: "Entrez l'email pour vérifier si l'utilisateur existe",
       userFound: "Utilisateur Trouvé : {name}",
       userFoundDescription:
-        "Cet utilisateur existe et est membre de {count} tenant(s). Sélectionnez les rôles ci-dessous pour l'ajouter à ce tenant.",
+        "Cet utilisateur existe et est membre de {count} organisation(s). Sélectionnez les rôles ci-dessous pour l'ajouter à cette organisation.",
       alreadyMember: "Déjà Membre",
-      alreadyMemberDescription: "Cet utilisateur est déjà membre de ce tenant.",
+      alreadyMemberDescription:
+        "Cet utilisateur est déjà membre de cette organisation.",
       editUser: "Modifier l'utilisateur",
       userNotFound: "Utilisateur Non Trouvé",
       userNotFoundDescription:
         "Cet email n'est pas enregistré. Remplissez les détails ci-dessous pour créer un nouvel utilisateur.",
     },
     roleDescriptions: {
-      admin: "Accès complet au tenant",
+      admin: "Accès complet à l'organisation",
       customerAdmin: "Accès administratif",
       user: "Accès utilisateur standard",
       superAdmin: "Accès complet au système",

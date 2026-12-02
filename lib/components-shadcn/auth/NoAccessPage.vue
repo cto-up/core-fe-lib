@@ -137,7 +137,7 @@ const tenantName = computed(
   () =>
     tenantStore.tenant?.profile?.displayName ||
     tenantStore.tenant?.subdomain ||
-    "this tenant"
+    "this organization"
 );
 const contactEmail = computed(() => {
   const profile = tenantStore.tenant?.profile;

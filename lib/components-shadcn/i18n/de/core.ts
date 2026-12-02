@@ -151,21 +151,21 @@ export default {
       delete: {
         label: "Löschen",
         confirm:
-          "Möchten Sie die Mandantenkonfiguration %{name} wirklich löschen?",
+          "Möchten Sie die Organisationskonfiguration %{name} wirklich löschen?",
       },
     },
   },
   tenant: {
-    name: "Mandant",
+    name: "Organisation",
     home: {
-      title: "Mandanten",
-      createLabel: "Mandant erstellen",
+      title: "Organisationen",
+      createLabel: "Organisation erstellen",
     },
     detail: {
-      title: "Mandant",
+      title: "Organisation",
     },
     fields: {
-      tenantId: "Mandanten-ID",
+      tenantId: "Organisations-ID",
       name: "Name",
       subdomain: "Subdomain",
       enableEmailLinkSignIn: "Anmeldung per E-Mail-Link aktivieren",
@@ -175,7 +175,7 @@ export default {
     actions: {
       delete: {
         label: "Löschen",
-        confirm: "Möchten Sie den Mandanten %{name} wirklich löschen?",
+        confirm: "Möchten Sie die Organisation %{name} wirklich löschen?",
       },
     },
     features: {
@@ -223,7 +223,7 @@ export default {
       password: "Passwort",
       roles: "Rollen",
       commercialLevel: "Vertriebsstufe",
-      tenantRoles: "Mandantenrollen",
+      tenantRoles: "Organisationsrollen",
       globalRoles: "Globale Rollen",
     },
     status: {
@@ -241,9 +241,9 @@ export default {
       delete: {
         confirm: "Möchten Sie den Benutzer {name} wirklich löschen?",
       },
-      removeFromTenant: "Aus Mandant entfernen",
+      removeFromTenant: "Aus Organisation entfernen",
       removeFromTenantConfirm:
-        "{name} aus diesem Mandanten entfernen? Der Zugriff hier endet, das Konto bleibt in anderen Mandanten aktiv.",
+        "{name} aus dieser Organisation entfernen? Der Zugriff hier endet, das Konto bleibt in anderen Organisationen aktiv.",
       checkEmail: "Prüfen",
       checking: "Wird geprüft...",
     },
@@ -252,17 +252,17 @@ export default {
         "E-Mail eingeben, um zu prüfen, ob der Benutzer existiert",
       userFound: "Benutzer gefunden: {name}",
       userFoundDescription:
-        "Dieser Benutzer existiert und ist Mitglied von {count} Mandant(en). Wählen Sie unten Rollen aus, um ihn diesem Mandanten hinzuzufügen.",
+        "Dieser Benutzer existiert und ist Mitglied von {count} Organisation(en). Wählen Sie unten Rollen aus, um ihn dieser Organisation hinzuzufügen.",
       alreadyMember: "Bereits Mitglied",
       alreadyMemberDescription:
-        "Dieser Benutzer ist bereits Mitglied dieses Mandanten.",
+        "Dieser Benutzer ist bereits Mitglied dieser Organisation.",
       editUser: "Benutzer bearbeiten",
       userNotFound: "Benutzer nicht gefunden",
       userNotFoundDescription:
         "Diese E-Mail-Adresse ist nicht registriert. Füllen Sie die Angaben unten aus, um einen neuen Benutzer zu erstellen.",
     },
     roleDescriptions: {
-      admin: "Voller Mandantenzugriff",
+      admin: "Voller Organisationszugriff",
       customerAdmin: "Administrativer Zugriff",
       user: "Standardbenutzerzugriff",
       superAdmin: "Voller Systemzugriff",

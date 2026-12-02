@@ -17,7 +17,7 @@ export default {
     technical: "What were you doing, and what happened instead?",
     sales: "Which plan are you considering, and what do you need to know?",
     enterprise:
-      "Tell us about your organisation — how many learners, and what you want to run.",
+      "Tell us about your organization — how many learners, and what you want to run.",
     other: "How can we help?",
   },
   templates: {

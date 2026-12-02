@@ -2,11 +2,11 @@ export default {
   error: "Erro de autenticação",
   noAccess: {
     title: "Acesso necessário",
-    subtitle: "Ainda não tem acesso a este inquilino",
+    subtitle: "Ainda não tem acesso a esta organização",
     message1: "A sua conta está autenticada, mas precisa de pedir acesso a",
     message2: "para continuar.",
     message3:
-      "Contacte o seu administrador para lhe conceder acesso a este inquilino.",
+      "Contacte o seu administrador para lhe conceder acesso a esta organização.",
     signedInAs: "Sessão iniciada como",
     signOutButton: "Terminar sessão",
     contactAdminButton: "Contactar o administrador",

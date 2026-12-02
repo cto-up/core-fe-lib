@@ -142,7 +142,7 @@ export default {
     webauthnProcessing: "Ihr Sicherheitsschlüssel wird verifiziert...",
     webauthnReady: "Bereit zur Verifizierung mit Ihrem Sicherheitsschlüssel",
     securityKeyUnusable:
-      "Ihr einziger zweiter Faktor ist ein Sicherheitsschlüssel, den diese App nicht verwenden kann. Öffnen Sie Ihren Arbeitsbereich in einem Browser, fügen Sie in den Sicherheitseinstellungen eine Authenticator-App hinzu und versuchen Sie es hier erneut.",
+      "Ihr einziger zweiter Faktor ist ein Sicherheitsschlüssel, den diese App nicht verwenden kann. Öffnen Sie Ihre Organisation in einem Browser, fügen Sie in den Sicherheitseinstellungen eine Authenticator-App hinzu und versuchen Sie es hier erneut.",
     noMfaRegistered:
       "Sie müssen eine höhere Authentifizierungsstufe registrieren, um auf diese Funktion zuzugreifen. Bitte gehen Sie zu den Sicherheitseinstellungen, um die Multi-Faktor-Authentifizierung einzurichten.",
     goToSecuritySettings: "Sicherheitseinstellungen öffnen",
