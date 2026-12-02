@@ -17,6 +17,11 @@ export interface HideOnScrollOptions {
    * jitter and iOS rubber-band overscroll so the bar doesn't flicker.
    */
   delta?: number;
+  /**
+   * Which scrollers move the bar. Without it every scroller on the page does,
+   * a dropdown list or a sheet included.
+   */
+  accepts?: (target: EventTarget | null) => boolean;
 }
 
 /**
@@ -33,7 +38,7 @@ export interface HideOnScrollOptions {
  * transform + `motion-reduce` guard) — this only decides shown/hidden.
  */
 export function useHideOnScroll(options: HideOnScrollOptions = {}) {
-  const { disabled, threshold = 72, delta = 6 } = options;
+  const { disabled, threshold = 72, delta = 6, accepts } = options;
 
   /** True when the bar should be translated out of view. */
   const collapsed = ref(false);
@@ -123,7 +128,7 @@ export function useHideOnScroll(options: HideOnScrollOptions = {}) {
 
   const onScroll = (e: Event) => {
     const target = e.target;
-    if (ticking) return;
+    if (ticking || (accepts && !accepts(target))) return;
     ticking = true;
     requestAnimationFrame(() => update(target));
   };
@@ -145,5 +150,10 @@ export function useHideOnScroll(options: HideOnScrollOptions = {}) {
     window.removeEventListener("scroll", onScroll, { capture: true });
   });
 
-  return { collapsed };
+  /** Show the bar now, e.g. on a new page; the next scroll decides again. */
+  const reveal = () => {
+    collapsed.value = false;
+  };
+
+  return { collapsed, reveal };
 }

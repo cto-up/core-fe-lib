@@ -540,9 +540,24 @@ useRoleRefresh();
 const navAutoHideDisabled = computed(
   () => !isMobile.value || mobileSidebarOpen.value
 );
-const { collapsed: navCollapsed } = useHideOnScroll({
+
+// Only the page's own scroll moves the bar: the shell that holds `main`, or a
+// pane inside it at least half the window tall. A small list, or a sheet over
+// the page, leaves the page where it is, and hiding the bar would uncover an
+// empty band.
+const isPageScroller = (target: EventTarget | null) => {
+  if (!(target instanceof Element)) return true;
+  const main = mainEl.value;
+  if (!main || target.contains(main)) return true;
+  return main.contains(target) && target.clientHeight >= window.innerHeight / 2;
+};
+const { collapsed: navCollapsed, reveal: revealNav } = useHideOnScroll({
   disabled: navAutoHideDisabled,
+  accepts: isPageScroller,
 });
+// A new page starts at its top, where the bar always shows; it may be too
+// short to scroll the bar back.
+watch(() => route.path, revealNav);
 
 // A surface that carries its own phone header (the classroom's lesson bar)
 // opts out of the app bar with `meta.hideMobileNavbar`. The bar stays mounted

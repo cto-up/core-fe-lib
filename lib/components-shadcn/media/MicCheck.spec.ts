@@ -193,6 +193,51 @@ describe("MicCheck", () => {
     await vi.waitFor(() => expect(stop).toHaveBeenCalled());
   });
 
+  it("unmounting during the test closes the microphone", async () => {
+    const close = vi.fn(async () => undefined);
+    vi.stubGlobal(
+      "AudioContext",
+      vi.fn(function () {
+        return {
+          createAnalyser: () => ({
+            fftSize: 1024,
+            frequencyBinCount: 512,
+            context: { sampleRate: 48_000 },
+            getByteFrequencyData: () => undefined,
+          }),
+          createMediaStreamSource: () => ({ connect: () => undefined }),
+          close,
+        };
+      })
+    );
+    const frame = vi.fn();
+    vi.stubGlobal("requestAnimationFrame", frame);
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    const stop = vi.fn();
+    devices.getUserMedia.mockResolvedValue({ getTracks: () => [{ stop }] });
+
+    const w = mountCheck();
+    await w.find('[data-test="mic-check-test"]').trigger("click");
+    await vi.waitFor(() => expect(frame).toHaveBeenCalled());
+    w.unmount();
+    expect(stop).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("a microphone that opens after the unmount is closed at once", async () => {
+    let open!: (s: unknown) => void;
+    devices.getUserMedia.mockReset();
+    devices.getUserMedia.mockReturnValue(new Promise((r) => (open = r)));
+    const stop = vi.fn();
+
+    const w = mountCheck();
+    await w.find('[data-test="mic-check-test"]').trigger("click");
+    await vi.waitFor(() => expect(devices.getUserMedia).toHaveBeenCalled());
+    w.unmount();
+    open({ getTracks: () => [{ stop }] });
+    await vi.waitFor(() => expect(stop).toHaveBeenCalledOnce());
+  });
+
   it("autoTest opens the microphone on mount, without a click", async () => {
     devices.getUserMedia.mockReset();
     devices.getUserMedia.mockRejectedValue(new Error("no device here"));
