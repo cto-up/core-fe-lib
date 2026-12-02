@@ -217,6 +217,13 @@ export default {
     title: "Definições de segurança",
     subtitle:
       "Faça a gestão da segurança da sua conta e da autenticação multifator",
+    signedInAs: "Sessão iniciada como {email}",
+    otherAccount: {
+      title: "A aplicação utiliza outra conta",
+      message:
+        "Para alterar a segurança da conta que utiliza na aplicação, inicie sessão aqui com essa conta. A sessão da conta atual será terminada neste navegador.",
+      switch: "Mudar de conta",
+    },
   },
   loginSuccess: "Sessão iniciada com sucesso",
   logoutSuccess: "Sessão terminada com sucesso",

@@ -220,6 +220,13 @@ export default {
     title: "Configuración de seguridad",
     subtitle:
       "Gestiona la seguridad de tu cuenta y la autenticación multifactor",
+    signedInAs: "Sesión iniciada como {email}",
+    otherAccount: {
+      title: "La aplicación usa otra cuenta",
+      message:
+        "Para cambiar la seguridad de la cuenta que usas en la aplicación, inicia sesión aquí con esa cuenta. Se cerrará la sesión de la cuenta actual en este navegador.",
+      switch: "Cambiar de cuenta",
+    },
   },
   loginSuccess: "Inicio de sesión exitoso",
   logoutSuccess: "Cierre de sesión exitoso",

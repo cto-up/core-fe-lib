@@ -226,6 +226,13 @@ export default {
     title: "Paramètres de Sécurité",
     subtitle:
       "Gérez la sécurité de votre compte et l'authentification multi-facteurs",
+    signedInAs: "Connecté en tant que {email}",
+    otherAccount: {
+      title: "L'application utilise un autre compte",
+      message:
+        "Pour modifier la sécurité du compte utilisé dans l'application, connectez-vous ici avec ce compte. Le compte actuel sera déconnecté de ce navigateur.",
+      switch: "Changer de compte",
+    },
   },
   loginSuccess: "Connexion réussie",
   logoutSuccess: "Déconnexion réussie",

@@ -225,6 +225,13 @@ export default {
     title: "Sicherheitseinstellungen",
     subtitle:
       "Verwalten Sie Ihre Kontosicherheit und Multi-Faktor-Authentifizierung",
+    signedInAs: "Angemeldet als {email}",
+    otherAccount: {
+      title: "Die App verwendet ein anderes Konto",
+      message:
+        "Um die Sicherheitseinstellungen des in der App verwendeten Kontos zu ändern, melden Sie sich hier mit diesem Konto an. Das aktuelle Konto wird in diesem Browser abgemeldet.",
+      switch: "Konto wechseln",
+    },
   },
   loginSuccess: "Erfolgreich angemeldet",
   logoutSuccess: "Erfolgreich abgemeldet",

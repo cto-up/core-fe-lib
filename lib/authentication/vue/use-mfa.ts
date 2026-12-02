@@ -13,6 +13,7 @@ import {
   getSecretFromFlow,
 } from "../core/kratos-flow-helpers";
 import { webAuthnSetupUrl } from "../core/auth-domain";
+import { useUserStore } from "core-fe-lib/stores/user-store";
 
 interface FlowNode extends SettingsFlowNode {
   attributes: {
@@ -500,7 +501,7 @@ export function useMfa() {
   }
 
   async function setupWebAuthn() {
-    globalThis.location.href = webAuthnSetupUrl();
+    globalThis.location.href = webAuthnSetupUrl(useUserStore().user?.id);
   }
 
   interface PublicKeyCredentialCreationOptionsExt extends Omit<

@@ -217,6 +217,13 @@ export default {
     title: "Impostazioni di sicurezza",
     subtitle:
       "Gestisci la sicurezza del tuo account e l'autenticazione a più fattori",
+    signedInAs: "Accesso effettuato come {email}",
+    otherAccount: {
+      title: "L'app usa un altro account",
+      message:
+        "Per modificare la sicurezza dell'account che usi nell'app, accedi qui con quell'account. L'account attuale verrà disconnesso da questo browser.",
+      switch: "Cambia account",
+    },
   },
   loginSuccess: "Accesso riuscito",
   logoutSuccess: "Disconnessione riuscita",

@@ -43,9 +43,14 @@ export function buildWebAuthnRegisterUrl(returnTo?: string): string {
  * Where to send the user to set up a security key. A native app's page is on
  * localhost, which is no origin of the relying party and has no auth host: it
  * names its security page on the web instead, opened in the phone's browser.
+ * That browser may be signed in as someone else, so the link names the app's
+ * account and the page compares (office#430).
  */
-export function webAuthnSetupUrl(): string {
-  return (
-    getKratosConfig().securitySettingsUrl?.() ?? buildWebAuthnRegisterUrl()
-  );
+export function webAuthnSetupUrl(accountId?: string): string {
+  const page = getKratosConfig().securitySettingsUrl?.();
+  if (!page) return buildWebAuthnRegisterUrl();
+  if (!accountId) return page;
+  const url = new URL(page);
+  url.searchParams.set("account", accountId);
+  return url.toString();
 }

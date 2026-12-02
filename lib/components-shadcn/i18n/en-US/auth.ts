@@ -211,6 +211,13 @@ export default {
   securitySettings: {
     title: "Security Settings",
     subtitle: "Manage your account security and multi-factor authentication",
+    signedInAs: "Signed in as {email}",
+    otherAccount: {
+      title: "The app uses a different account",
+      message:
+        "To change the security settings of the account you use in the app, sign in here with that account. You will be signed out of the current one in this browser.",
+      switch: "Switch account",
+    },
   },
   loginSuccess: "Successfully signed in",
   logoutSuccess: "Successfully signed out",

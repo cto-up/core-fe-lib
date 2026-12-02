@@ -42,9 +42,19 @@ describe("where a security key is set up", () => {
   it("is the auth host's register page in a browser", () => {
     configureKratos({ publicUrl: "/kratos" });
     at("https://acme.tessellion.fr/user/me/security");
-    expect(webAuthnSetupUrl()).toBe(
+    expect(webAuthnSetupUrl("id-a")).toBe(
       "https://auth.tessellion.fr/register/webauthn?return_to=" +
         encodeURIComponent("https://acme.tessellion.fr/user/me/security")
+    );
+  });
+
+  it("names the app's account, since the phone's browser may hold another", () => {
+    configureKratos({
+      publicUrl: "/kratos-native",
+      securitySettingsUrl: () => "https://acme.tessellion.fr/user/me/security",
+    });
+    expect(webAuthnSetupUrl("id-a")).toBe(
+      "https://acme.tessellion.fr/user/me/security?account=id-a"
     );
   });
 
