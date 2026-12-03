@@ -29,6 +29,14 @@ export interface AppContext {
   isTenantSubdomain: () => boolean;
 }
 
+/** An entry a module adds to the user menu. */
+export interface UserMenuLink {
+  title: string;
+  /** A name `resolveIcon` knows. */
+  icon: string;
+  link: string;
+}
+
 export interface HubModule {
   /** Unique identifier, used as i18n namespace key */
   id: string;
@@ -46,6 +54,9 @@ export interface HubModule {
 
   // Navigation — module owns its own sidebar links
   navLinks: (ctx: AppContext) => MenuLink[];
+  /** What is the person's own rather than the organization's goes in the
+   *  user menu, after Security; gated like `navLinks`. */
+  userMenuLinks?: (ctx: AppContext) => UserMenuLink[];
 
   // Routing — module owns its own routes
   routes: (layouts: AppLayouts) => RouteRecordRaw;

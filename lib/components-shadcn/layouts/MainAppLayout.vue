@@ -192,6 +192,8 @@ import { useHideOnScroll } from "../composables/useHideOnScroll";
 import { useShellOfflineBanner } from "../composables/useOfflineBanner";
 import { useAppUserMenu } from "../composables/useAppUserMenu";
 import { useRoleRefresh } from "../composables/useRoleRefresh";
+import { useShellUserMenu } from "../shell/nav-factory";
+import { resolveIcon as resolveIconName } from "../icon-names";
 import useLoggedUser from "../composables/useLoggedUser";
 import AppMainNavbar from "../primitives/AppMainNavbar.vue";
 import AppMainSidebar from "../primitives/AppMainSidebar.vue";
@@ -341,8 +343,14 @@ const defaultUserMenuItems = (): UserMenuItem[] => [
   },
 ];
 
+const moduleUserMenu = useShellUserMenu();
 const userMenu = useAppUserMenu(() => [
   ...(props.userMenuItemsFactory ?? defaultUserMenuItems)(),
+  ...moduleUserMenu.value.map((l) => ({
+    icon: resolveIconName(l.icon),
+    label: l.title,
+    action: () => router.push(l.link),
+  })),
   ...(props.extraUserMenuItemsFactory?.() ?? []),
 ]);
 

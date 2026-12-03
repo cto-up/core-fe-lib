@@ -5,7 +5,7 @@ import { useUserStore } from "../../stores/user-store";
 import { useUrl } from "../../composables/useUrl";
 import type { MenuItem, MenuLink } from "../types/menu-link";
 import type { Role } from "../../openapi/core/models/Role";
-import type { AppContext } from "./types";
+import type { AppContext, UserMenuLink } from "./types";
 import { isModuleEnabled } from "./feature-gate";
 import { arrangeMenu, nameSoleItems } from "./menu-layout";
 import { getModules } from "./registry";
@@ -85,25 +85,25 @@ export function mergeSharedSections(
   return out;
 }
 
+function useAppContext(): AppContext {
+  const { t } = useI18n();
+  return {
+    t,
+    userStore: useUserStore(),
+    tenantStore: useTenantStore(),
+    isTenantSubdomain: useUrl().isTenantSubdomain,
+  };
+}
+
 /**
  * Reactive composable that aggregates nav links from all registered modules.
  * Replaces the old useMenuLinks() from @/router/links.
  */
 export function useShellNav(): ComputedRef<MenuLink[]> {
-  const tenantStore = useTenantStore();
-  const userStore = useUserStore();
-  const { isTenantSubdomain } = useUrl();
-  const { t } = useI18n();
+  const ctx = useAppContext();
 
   return computed((): MenuLink[] => {
-    const ctx: AppContext = {
-      t,
-      userStore,
-      tenantStore,
-      isTenantSubdomain,
-    };
-
-    const hasPrivilege = (role: Role) => userStore.hasPrivilege(role);
+    const hasPrivilege = (role: Role) => ctx.userStore.hasPrivilege(role);
 
     const links = getModules()
       .filter((m) => isModuleEnabled(m, ctx))
@@ -117,9 +117,19 @@ export function useShellNav(): ComputedRef<MenuLink[]> {
 
     // Merge before the empty-section filter: a contributor whose items are all
     // privilege-filtered away must not take the shared section's label slot.
-    const sections = mergeSharedSections(links, t).filter(
+    const sections = mergeSharedSections(links, ctx.t).filter(
       (link) => link.link || link.items?.length
     );
-    return arrangeMenu(sections, t);
+    return arrangeMenu(sections, ctx.t);
   });
+}
+
+/** What the registered modules add to the user menu. */
+export function useShellUserMenu(): ComputedRef<UserMenuLink[]> {
+  const ctx = useAppContext();
+  return computed(() =>
+    getModules()
+      .filter((m) => isModuleEnabled(m, ctx))
+      .flatMap((m) => m.userMenuLinks?.(ctx) ?? [])
+  );
 }
