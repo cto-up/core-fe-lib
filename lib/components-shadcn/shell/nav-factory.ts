@@ -7,6 +7,7 @@ import type { MenuItem, MenuLink } from "../types/menu-link";
 import type { Role } from "../../openapi/core/models/Role";
 import type { AppContext } from "./types";
 import { isModuleEnabled } from "./feature-gate";
+import { arrangeMenu, nameSoleItems } from "./menu-layout";
 import { getModules } from "./registry";
 
 /**
@@ -107,7 +108,7 @@ export function useShellNav(): ComputedRef<MenuLink[]> {
     const links = getModules()
       .filter((m) => isModuleEnabled(m, ctx))
       .flatMap((m) =>
-        m.navLinks(ctx).map((link) => ({
+        nameSoleItems(m.navLinks(ctx)).map((link) => ({
           ...link,
           moduleId: m.id,
           items: visibleItems(link.items, hasPrivilege),
@@ -116,8 +117,9 @@ export function useShellNav(): ComputedRef<MenuLink[]> {
 
     // Merge before the empty-section filter: a contributor whose items are all
     // privilege-filtered away must not take the shared section's label slot.
-    return mergeSharedSections(links, t).filter(
+    const sections = mergeSharedSections(links, t).filter(
       (link) => link.link || link.items?.length
     );
+    return arrangeMenu(sections, t);
   });
 }

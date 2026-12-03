@@ -8,143 +8,93 @@
     @update:mobile-open="$emit('update:mobileOpen', $event)"
   >
     <template #default="{ expanded }">
-      <!-- Top "loose" section (e.g. super-admin) -->
-      <AppSidebarSection
-        v-if="topSection && topSection.items.length"
-        :title="topSection.title"
-        :expanded="expanded"
-        :open="isSectionOpen(topSection.title)"
-        @update:open="setSectionOpen(topSection.title, $event)"
-      >
-        <template #icon>
-          <component
-            :is="resolveIcon(topSection.icon)"
-            class="h-4 w-4 flex-shrink-0"
-          />
-        </template>
-        <li
-          v-for="item in topSection.items"
-          :key="item.title"
-          class="flex items-center rounded-md"
+      <template v-for="section in sections" :key="section.title">
+        <!-- A section with a single entry is that entry, with no header. -->
+        <div
+          v-if="!section.items?.length"
+          class="border-b"
+          :class="expanded ? 'px-4 py-2' : 'p-2'"
         >
           <SidebarLink
-            :title="item.title"
-            :link="item.link"
-            :active-paths="item.activePaths"
-            :caption="item.caption"
-            :badge="item.badge"
-            :icon-component="resolveIcon(item.icon)"
+            :title="section.title"
+            :link="section.link"
+            :active-paths="section.activePaths"
+            :caption="section.caption"
+            :badge="section.badge"
+            :icon-component="resolveIcon(section.icon)"
             :expanded="expanded"
             @click="$emit('navigate')"
           />
-        </li>
-      </AppSidebarSection>
-
-      <!-- Main sections (each with optional privilege-gated sub-groups) -->
-      <AppSidebarSection
-        v-for="section in menuLinks"
-        :key="section.title"
-        :title="section.title"
-        :expanded="expanded"
-        :open="isSectionOpen(section.title)"
-        @update:open="setSectionOpen(section.title, $event)"
-      >
-        <template #icon>
-          <component
-            :is="resolveIcon(section.icon)"
-            v-if="section.icon"
-            class="h-4 w-4 flex-shrink-0"
-          />
-        </template>
-
-        <!-- Plain (non-sub-grouped) items — recursive to support nested groups -->
-        <SidebarItemTree
-          :items="section.items?.filter((i) => !i.linkType)"
+        </div>
+        <AppSidebarSection
+          v-else
+          :title="section.title"
           :expanded="expanded"
-          :resolve-icon="resolveIcon"
-          @navigate="$emit('navigate')"
-        />
-
-        <!-- Privilege-gated sub-groups -->
-        <li
-          v-for="sub in subGroups"
-          v-show="
-            (!sub.requiredPrivilege || canAccess(sub.requiredPrivilege)) &&
-            section.items?.some((i) => i.linkType === sub.linkType)
-          "
-          :key="sub.linkType"
-          class="space-y-1"
+          :open="isSectionOpen(section.title)"
+          @update:open="setSectionOpen(section.title, $event)"
         >
-          <Collapsible v-model:open="subGroupOpen[sub.linkType]">
-            <CollapsibleTrigger
-              class="flex items-center w-full justify-start rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
-              :class="!expanded && 'px-2'"
-            >
-              <component
-                :is="sub.iconComponent"
-                class="h-4 w-4"
-                :class="expanded && 'mr-2'"
-              />
-              <span v-show="expanded">{{ sub.label }}</span>
-              <ChevronDown
-                v-show="expanded"
-                class="ml-auto h-4 w-4 transition-transform duration-200"
-                :class="subGroupOpen[sub.linkType] && 'rotate-180'"
-              />
-            </CollapsibleTrigger>
-            <CollapsibleContent class="space-y-1 pl-4 pt-1">
-              <SidebarLink
-                v-for="item in section.items?.filter(
-                  (i) => i.linkType === sub.linkType
-                )"
-                :key="item.title"
-                :title="item.title"
-                :link="item.link"
-                :active-paths="item.activePaths"
-                :caption="item.caption"
-                :badge="item.badge"
-                :icon-component="resolveIcon(item.icon)"
-                :expanded="expanded"
-                @click="$emit('navigate')"
-              />
-            </CollapsibleContent>
-          </Collapsible>
-        </li>
-      </AppSidebarSection>
+          <template #icon>
+            <component
+              :is="resolveIcon(section.icon)"
+              v-if="section.icon"
+              class="h-4 w-4 flex-shrink-0"
+            />
+          </template>
 
-      <!-- Trailing sections (e.g. tenant admin), often privilege-filtered -->
-      <AppSidebarSection
-        v-for="section in trailingSections"
-        :key="section.title"
-        :title="section.title"
-        :expanded="expanded"
-        :open="isSectionOpen(section.title)"
-        @update:open="setSectionOpen(section.title, $event)"
-      >
-        <template #icon>
-          <component
-            :is="resolveIcon(section.icon)"
-            v-if="section.icon"
-            class="h-4 w-4 flex-shrink-0"
-          />
-        </template>
-        <li
-          v-for="item in section.items || []"
-          :key="item.title"
-          class="flex items-center rounded-md"
-        >
-          <SidebarLink
-            :title="item.title"
-            :link="item.link"
-            :active-paths="item.activePaths"
-            :caption="item.caption"
-            :badge="item.badge"
-            :icon-component="resolveIcon(item.icon)"
+          <!-- Plain (non-sub-grouped) items — recursive to support nested groups -->
+          <SidebarItemTree
+            :items="section.items.filter((i) => !i.linkType)"
             :expanded="expanded"
-            @click="$emit('navigate')"
+            :resolve-icon="resolveIcon"
+            @navigate="$emit('navigate')"
           />
-        </li>
-      </AppSidebarSection>
+
+          <!-- Privilege-gated sub-groups -->
+          <template v-for="sub in subGroups" :key="sub.linkType">
+            <SidebarItemTree
+              v-if="itemsOf(section, sub).length === 1"
+              :items="itemsOf(section, sub)"
+              :expanded="expanded"
+              :resolve-icon="resolveIcon"
+              @navigate="$emit('navigate')"
+            />
+            <li v-else-if="itemsOf(section, sub).length" class="space-y-1">
+              <Collapsible v-model:open="subGroupOpen[sub.linkType]">
+                <CollapsibleTrigger
+                  class="flex items-center w-full justify-start rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                  :class="!expanded && 'px-2'"
+                >
+                  <component
+                    :is="sub.iconComponent"
+                    class="h-4 w-4"
+                    :class="expanded && 'mr-2'"
+                  />
+                  <span v-show="expanded">{{ sub.label }}</span>
+                  <ChevronDown
+                    v-show="expanded"
+                    class="ml-auto h-4 w-4 transition-transform duration-200"
+                    :class="subGroupOpen[sub.linkType] && 'rotate-180'"
+                  />
+                </CollapsibleTrigger>
+                <CollapsibleContent class="space-y-1 pl-4 pt-1">
+                  <SidebarLink
+                    v-for="item in itemsOf(section, sub)"
+                    :key="item.title"
+                    :title="item.title"
+                    :link="item.link"
+                    :active-paths="item.activePaths"
+                    :caption="item.caption"
+                    :badge="item.badge"
+                    :icon-component="resolveIcon(item.icon)"
+                    :expanded="expanded"
+                    @click="$emit('navigate')"
+                  />
+                </CollapsibleContent>
+              </Collapsible>
+            </li>
+          </template>
+        </AppSidebarSection>
+      </template>
     </template>
 
     <template #footer="{ expanded }">
@@ -184,6 +134,7 @@ import {
 } from "../ui/collapsible";
 import { ChevronDown, LifeBuoy } from "lucide-vue-next";
 import { useSidebarSectionState } from "../composables/useSidebarSectionState";
+import { promoteSoleItems } from "../shell/menu-layout";
 import type { SidebarLinkPath } from "./SidebarLink.vue";
 
 export interface SidebarMenuItem {
@@ -202,13 +153,7 @@ export interface SidebarMenuItem {
   items?: SidebarMenuItem[];
 }
 
-export interface SidebarMenuSection {
-  title: string;
-  caption?: string;
-  icon?: string;
-  items?: SidebarMenuItem[];
-  link?: string;
-}
+export type SidebarMenuSection = SidebarMenuItem;
 
 export interface SidebarTopSection {
   title: string;
@@ -279,6 +224,33 @@ const { isSectionOpen, setSectionOpen } = useSidebarSectionState(
 // section instance shares this map keyed by sub-group linkType).
 const subGroupOpen = ref<Record<string, boolean>>({});
 
+const itemsOf = (section: SidebarMenuSection, sub: SidebarSubGroup) =>
+  (section.items ?? []).filter((i) => i.linkType === sub.linkType);
+
+// Top ("loose", e.g. super-admin), module, then trailing (e.g. tenant admin)
+// sections. Entries of a sub-group the person cannot open are dropped first,
+// so a section is counted by what they actually see.
+const sections = computed<SidebarMenuSection[]>(() => {
+  const open = new Set(
+    props.subGroups
+      .filter(
+        (s) => !s.requiredPrivilege || props.canAccess(s.requiredPrivilege)
+      )
+      .map((s) => s.linkType)
+  );
+  return [
+    ...(props.topSection ? [props.topSection] : []),
+    ...props.menuLinks,
+    ...props.trailingSections,
+  ]
+    .map((s) => ({
+      ...s,
+      items: s.items?.filter((i) => !i.linkType || open.has(i.linkType)),
+    }))
+    .filter((s: SidebarMenuSection) => s.link || s.items?.length)
+    .map(promoteSoleItems);
+});
+
 // Every nav link path, flattened, so each SidebarLink can resolve active state
 // by LONGEST prefix match instead of any-ancestor — otherwise a section-index
 // link like `/lms` lights up on every `/lms/*` page (incl. sibling sections).
@@ -293,16 +265,6 @@ function collectPaths(items?: SidebarMenuItem[]): SidebarLinkPath[] {
     ...collectPaths(it.items),
   ]);
 }
-const allLinkPaths = computed<SidebarLinkPath[]>(() => {
-  const out: SidebarLinkPath[] = [];
-  const section = (s: { link?: string; items?: SidebarMenuItem[] }) => {
-    if (s.link) out.push({ link: s.link, prefix: s.link });
-    out.push(...collectPaths(s.items));
-  };
-  (props.menuLinks ?? []).forEach(section);
-  out.push(...collectPaths(props.topSection?.items));
-  (props.trailingSections ?? []).forEach(section);
-  return out;
-});
+const allLinkPaths = computed(() => collectPaths(sections.value));
 provide("sidebarLinkPaths", allLinkPaths);
 </script>
