@@ -15,6 +15,7 @@ import type { EmailDeliveryCount } from '../models/EmailDeliveryCount';
 import type { EmailDeliveryStatus } from '../models/EmailDeliveryStatus';
 import type { LeaveTenantPreview } from '../models/LeaveTenantPreview';
 import type { LeaveTenantRequest } from '../models/LeaveTenantRequest';
+import type { MailSender } from '../models/MailSender';
 import type { MemberAccountDeletionRequest } from '../models/MemberAccountDeletionRequest';
 import type { NewAPIToken } from '../models/NewAPIToken';
 import type { NewClientApplication } from '../models/NewClientApplication';
@@ -23,6 +24,9 @@ import type { NewSignUp } from '../models/NewSignUp';
 import type { NewTenant } from '../models/NewTenant';
 import type { NewTranslation } from '../models/NewTranslation';
 import type { NewUser } from '../models/NewUser';
+import type { OrganizationEmail } from '../models/OrganizationEmail';
+import type { OrganizationEmailScope } from '../models/OrganizationEmailScope';
+import type { OrganizationEmailUpdate } from '../models/OrganizationEmailUpdate';
 import type { PendingDeletion } from '../models/PendingDeletion';
 import type { PersonalDataAccess } from '../models/PersonalDataAccess';
 import type { PublicTenantSchema } from '../models/PublicTenantSchema';
@@ -1150,6 +1154,10 @@ export class DefaultService {
              * email
              */
             email: string;
+            /**
+             * The solved check against bots (GET /public-api/v1/auth/challenge).
+             */
+            proof?: string;
         },
     ): CancelablePromise<any> {
         return __request(OpenAPI, {
@@ -1157,6 +1165,11 @@ export class DefaultService {
             url: '/public-api/v1/password-reset-request',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                400: `Invalid request; \`code\` is check_failed when the check against bots was not solved`,
+                429: `Too many addresses from this network: {code: too_many_addresses, retryAfterMinutes}
+                `,
+            },
         });
     }
     /**
@@ -2044,6 +2057,7 @@ export class DefaultService {
      * @param from sent at or after
      * @param to sent before
      * @param address only sends to exactly this address (matched by its keyed hash)
+     * @param account only sends by this account, "system" for the platform's, else a connection's id
      * @param page page number
      * @param pageSize maximum number of results to return (at most 100)
      * @returns EmailDelivery email deliveries, newest first
@@ -2055,6 +2069,7 @@ export class DefaultService {
         from?: string,
         to?: string,
         address?: string,
+        account?: string,
         page?: number,
         pageSize?: number,
     ): CancelablePromise<Array<EmailDelivery>> {
@@ -2067,6 +2082,7 @@ export class DefaultService {
                 'from': from,
                 'to': to,
                 'address': address,
+                'account': account,
                 'page': page,
                 'pageSize': pageSize,
             },
@@ -2091,6 +2107,28 @@ export class DefaultService {
         });
     }
     /**
+     * The address this email was for bounced, and may be written to again. Another hard bounce stops it again. A spam report cannot be lifted: 409.
+     *
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static writeAgainToEmailAddress(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/admin-api/v1/email-deliveries/{id}/write-again',
+            path: {
+                'id': id,
+            },
+            errors: {
+                404: `no such email in this organization`,
+                409: `the address did not bounce`,
+            },
+        });
+    }
+    /**
      * Counts every tenant's email sends by kind and status over a window (ADR 090 §5). No rows, no addresses, no tenant ids. SUPER_ADMIN only.
      *
      * @param from sent at or after (default 7 days ago)
@@ -2108,6 +2146,150 @@ export class DefaultService {
             query: {
                 'from': from,
                 'to': to,
+            },
+        });
+    }
+    /**
+     * The account the organization's email leaves by. CUSTOMER_ADMIN and above.
+     *
+     * @param scope The product's own sender. Without it, the organization's.
+     * @returns OrganizationEmail the settings
+     * @throws ApiError
+     */
+    public static getOrganizationEmail(
+        scope?: OrganizationEmailScope,
+    ): CancelablePromise<OrganizationEmail> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/organization-email',
+            query: {
+                'scope': scope,
+            },
+        });
+    }
+    /**
+     * Tests an account by sending a code to the caller's own address. It is used only once the code is typed; what was used until then stays in use. With replyTo alone, changes nothing else.
+     *
+     * @param requestBody
+     * @param scope The product's own sender. Without it, the organization's.
+     * @returns OrganizationEmail the settings, with the account waiting for its code
+     * @throws ApiError
+     */
+    public static updateOrganizationEmail(
+        requestBody: OrganizationEmailUpdate,
+        scope?: OrganizationEmailScope,
+    ): CancelablePromise<OrganizationEmail> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/organization-email',
+            query: {
+                'scope': scope,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: `the test did not leave; nothing was stored`,
+                429: `too many tests this hour`,
+            },
+        });
+    }
+    /**
+     * Goes back to the platform's sender.
+     * @param scope The product's own sender. Without it, the organization's.
+     * @returns void
+     * @throws ApiError
+     */
+    public static deleteOrganizationEmail(
+        scope?: OrganizationEmailScope,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/organization-email',
+            query: {
+                'scope': scope,
+            },
+        });
+    }
+    /**
+     * Uses the account waiting for its code. Five wrong codes, or an hour, and another test is needed. CUSTOMER_ADMIN and above.
+     *
+     * @param requestBody
+     * @param scope The product's own sender. Without it, the organization's.
+     * @returns OrganizationEmail the settings, with the account in use
+     * @throws ApiError
+     */
+    public static confirmOrganizationEmail(
+        requestBody: {
+            code: string;
+        },
+        scope?: OrganizationEmailScope,
+    ): CancelablePromise<OrganizationEmail> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/organization-email/confirm',
+            query: {
+                'scope': scope,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: `the code is wrong, or no longer valid`,
+            },
+        });
+    }
+    /**
+     * The platform's sender over the last 7 days: what left, what came back by kind and by organization, and whether it is stopped. SUPER_ADMIN only.
+     *
+     * @returns MailSender the sender
+     * @throws ApiError
+     */
+    public static getMailSender(): CancelablePromise<MailSender> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/superadmin-api/v1/mail-sender',
+        });
+    }
+    /**
+     * Stops email to addresses nobody confirmed (sign-up, invitations, guests), or opens it again, which starts the count from now. SUPER_ADMIN only.
+     *
+     * @param requestBody
+     * @returns MailSender the sender
+     * @throws ApiError
+     */
+    public static updateMailSender(
+        requestBody: {
+            stopped: boolean;
+        },
+    ): CancelablePromise<MailSender> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/superadmin-api/v1/mail-sender',
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
+     * Where the email provider reports bounces and spam complaints (Brevo's transactional webhook, one event or a list). Events about other emails are ignored. 404 unless the secret is MAIL_EVENTS_SECRET.
+     *
+     * @param secret
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static receiveMailEvents(
+        secret: string,
+        requestBody: any,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/public-api/v1/mail-events/{secret}',
+            path: {
+                'secret': secret,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `unknown address`,
             },
         });
     }

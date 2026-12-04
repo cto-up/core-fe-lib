@@ -8,5 +8,9 @@ export type NewSignUp = {
     phoneNumber?: string;
     function?: string;
     company?: string;
+    /**
+     * The solved check against bots (GET /public-api/v1/auth/challenge).
+     */
+    proof?: string;
 };
 

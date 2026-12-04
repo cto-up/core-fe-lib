@@ -1,4 +1,5 @@
 // src/composables/useUser.ts - Kratos Multi-Tenant Implementation (Admin) - Smart Form
+import { emailNotSent } from "./emailLabels";
 import {
   DefaultService,
   type User,
@@ -69,7 +70,7 @@ export function useUser() {
 
   const isNew = computed(() => !user.id && !userExists.value);
 
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const loading = ref(false);
 
   // Computed properties for role checkboxes
@@ -237,6 +238,16 @@ export function useUser() {
     }
   };
 
+  // A person added whose email did not leave knows nothing of it.
+  const toastSaved = (result: unknown, description: string) => {
+    const notSent = emailNotSent(result, t, locale.value);
+    toast({
+      title: t("actions.saved"),
+      description: notSent ?? description,
+      variant: notSent ? "warning" : "default",
+    });
+  };
+
   const saveUser = async () => {
     const isFormCorrect = await v$.value.$validate();
 
@@ -287,11 +298,7 @@ export function useUser() {
           userExists.value.isMemberOfCurrentTenant = true;
         }
 
-        toast({
-          title: t("actions.saved"),
-          description: "User added to the organization",
-          variant: "default",
-        });
+        toastSaved(addedUser, "User added to the organization");
       } else if (!user.id) {
         // On the admin/root host there is no current tenant, so we never reach
         // addUserMembership above — it would insert a membership with an empty
@@ -304,11 +311,7 @@ export function useUser() {
         } as NewUser);
         user.id = newUser.id;
 
-        toast({
-          title: t("actions.saved"),
-          description: "User created successfully",
-          variant: "default",
-        });
+        toastSaved(newUser, "User created successfully");
       } else {
         // Update existing user
         await DefaultService.updateUser(user.id, {

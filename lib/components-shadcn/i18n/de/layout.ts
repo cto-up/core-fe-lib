@@ -65,6 +65,14 @@ export default {
         title: "Audit-Protokoll",
         caption: "Wer hat was getan, und wie",
       },
+      organizationEmail: {
+        title: "E-Mail der Organisation",
+        caption: "Die Adresse, von der Ihre E-Mails gesendet werden",
+      },
+      mailSender: {
+        title: "E-Mail-Absender",
+        caption: "Unzustellbare und als Spam gemeldete E-Mails",
+      },
       emailActivity: {
         title: "E-Mail-Aktivität",
         caption: "Wer angeschrieben wurde, ob es versendet wurde",

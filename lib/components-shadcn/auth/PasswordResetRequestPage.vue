@@ -43,8 +43,19 @@
             id="email"
             v-model="email"
             type="email"
+            :class="{ 'border-error': refusal }"
+            :aria-invalid="!!refusal"
+            aria-describedby="email-error"
             @keydown.enter="resetPassword"
           />
+          <p
+            v-if="refusal"
+            id="email-error"
+            role="alert"
+            class="text-sm text-error"
+          >
+            {{ refusal }}
+          </p>
         </div>
       </CardContent>
       <CardFooter class="flex justify-end gap-2 p-4">
@@ -61,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useToast } from "../ui/toast/use-toast";
 import { useI18n } from "vue-i18n";
 import { DefaultService } from "../../openapi/core";
@@ -78,6 +89,7 @@ import {
 } from "../ui/card";
 import { Mail } from "lucide-vue-next";
 import { getUserFriendlyMessage } from "../../authentication";
+import { publicFormError, useHumanCheck } from "../composables/useHumanCheck";
 
 withDefaults(defineProps<{ homePath?: string }>(), {
   homePath: "/",
@@ -89,14 +101,14 @@ const email = ref("");
 const sentTo = ref("");
 const loading = ref(false);
 const emailSent = ref(false);
+/** Why the form was refused, until the address changes. */
+const refusal = ref("");
+const { takeProof } = useHumanCheck();
+watch(email, () => (refusal.value = ""));
 
 const resetPassword = async () => {
   if (!email.value) {
-    toast({
-      title: t("auth.error"),
-      description: "Please enter your email address",
-      variant: "destructive",
-    });
+    refusal.value = t("auth.publicForm.emailRequired");
     return;
   }
 
@@ -105,6 +117,7 @@ const resetPassword = async () => {
     // Use backend API for password reset (public endpoint)
     await DefaultService.resetPasswordRequest({
       email: email.value,
+      proof: await takeProof(),
     });
 
     // Show a terminal confirmation: a link was sent, they can close the page.
@@ -112,6 +125,8 @@ const resetPassword = async () => {
     emailSent.value = true;
     email.value = "";
   } catch (error) {
+    refusal.value = publicFormError(error, t) ?? "";
+    if (refusal.value) return;
     console.error("Password reset error:", error);
     const errorMessage =
       getUserFriendlyMessage(error) || t("auth.passwordReset.error");

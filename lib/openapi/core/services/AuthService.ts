@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { AuthChallenge } from '../models/AuthChallenge';
 import type { Identify } from '../models/Identify';
 import type { SocialSignInResult } from '../models/SocialSignInResult';
 import type { TenantMembership } from '../models/TenantMembership';
@@ -39,6 +40,19 @@ export class AuthService {
         });
     }
     /**
+     * The check against bots a browser solves before a public form sends an email
+     * Find the number between 0 and maxNumber for which the SHA-256 of `salt + ":" + number`, in hexadecimal, is `challenge`. The proof is the base64 of the JSON {salt, challenge, signature, number}; it works once and for ten minutes.
+     *
+     * @returns AuthChallenge A new challenge
+     * @throws ApiError
+     */
+    public static getAuthChallenge(): CancelablePromise<AuthChallenge> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/public-api/v1/auth/challenge',
+        });
+    }
+    /**
      * Identify user and initiate authentication flow
      * Checks if user exists and is a member of the tenant, then sends appropriate sign-in or magic link.
      * @param requestBody
@@ -57,7 +71,10 @@ export class AuthService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                400: `Invalid request`,
+                400: `Invalid request. \`code\` is check_failed (the check against bots) or address_unreachable (the domain receives no email).
+                `,
+                429: `Too many addresses from this network: {code: too_many_addresses, retryAfterMinutes}
+                `,
                 500: `Internal server error`,
             },
         });

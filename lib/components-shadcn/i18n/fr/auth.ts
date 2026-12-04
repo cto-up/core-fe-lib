@@ -78,6 +78,17 @@ export default {
     linkAccount:
       "Vous avez déjà un compte avec {email}. Saisissez votre mot de passe une fois et nous y rattacherons {provider} — la prochaine fois, un clic suffira.",
   },
+  publicForm: {
+    addressUnreachable:
+      "Nous ne pouvons pas écrire à cette adresse. Est-elle bien écrite ?",
+    checkFailed:
+      "La vérification contre les robots a échoué. Rechargez la page et réessayez.",
+    tooManyAddresses:
+      "Trop de demandes depuis votre réseau. Réessayez dans {minutes} minutes.",
+    signUpPaused:
+      "L’inscription est suspendue pour l’instant. Réessayez plus tard.",
+    emailRequired: "Saisissez votre adresse e-mail.",
+  },
   signUp: {
     title: "Inscription",
     subtitle: "Créez votre compte",

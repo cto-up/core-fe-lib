@@ -27,9 +27,18 @@ export type EmailDelivery = {
     status: EmailDeliveryStatus;
     smtpCode?: number | null;
     /**
-     * compose | dial | tls | auth | timeout | connection | sender_rejected | recipient_rejected | message_rejected
+     * compose | dial | tls | auth | timeout | connection | account_unavailable | sender_rejected | recipient_rejected | message_rejected; for a suppressed email: bounced | complained | sender_stopped
+     *
      */
     errorClass?: string | null;
+    /**
+     * when the address bounced, or its owner reported spam
+     */
+    suppressedSince?: string | null;
+    /**
+     * the address bounced and is not written to; "write again" lifts it
+     */
+    addressBounced?: boolean;
     messageId?: string | null;
 };
 export namespace EmailDelivery {

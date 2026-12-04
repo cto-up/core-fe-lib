@@ -513,6 +513,164 @@ export default {
       unknown: "Inconnu",
     },
   },
+  emailNotSent: {
+    sender_stopped:
+      "Ajouté. Aucun e-mail n’est parti : nos e-mails sont arrêtés. Dites-lui de se connecter sur {site}.",
+    address_bounced:
+      "Ajouté. Aucun e-mail n’est parti : cette adresse a été refusée le {date}. Vérifiez comment elle s’écrit.",
+    address_complained:
+      "Ajouté. Aucun e-mail n’est parti : cette personne a signalé notre e-mail comme spam. Dites-lui de se connecter sur {site}.",
+    daily_limit:
+      "Ajouté. Aucun email n'est parti : la limite d'emails par jour de votre organisation est atteinte. Dites-lui de se connecter sur {site}.",
+    other:
+      "Ajouté. L’e-mail n’est pas parti. Dites-lui de se connecter sur {site}.",
+  },
+  organizationEmail: {
+    title: "E-mail de l’organisation",
+    subtitle:
+      "Envoyez les invitations, les réunions et les rappels depuis votre adresse plutôt que la nôtre.",
+    loading: "Chargement…",
+    failed: "Les réglages n’ont pas pu être chargés. Rechargez la page.",
+    scope: "Emails de",
+    scopes: {
+      all: "Toute l'organisation",
+      office: "Réunions et équipes",
+      lms: "Cours",
+      care: "Cercles",
+      agent: "Agents",
+    },
+    resetScope: "Utiliser l'adresse de l'organisation",
+    leavesFrom: "Les e-mails partent de {from}",
+    leavesSince: "Les e-mails partent de {from} depuis le {date}",
+    leavesNowhere: "Les e-mails de votre organisation ne partent pas",
+    unreadable:
+      "Les réglages de votre serveur ne peuvent pas être lus. Donnez-les à nouveau ci-dessous, ou utilisez notre adresse.",
+    failing: "Aucun envoi depuis le {since} : {why}",
+    notSent: "1 email n'est pas parti. | {n} emails ne sont pas partis.",
+    alwaysOurs:
+      "Les e-mails de mot de passe et de connexion partent toujours de {from}, pour que personne ne soit bloqué quand votre serveur est en panne.",
+    dnsMissing:
+      "{domain} ne publie pas {records} : beaucoup d’e-mails iront dans les spams. Demandez à la personne qui gère votre domaine de les ajouter. Vous pouvez continuer sans.",
+    reset: "Utiliser l’adresse de la plateforme",
+    resetConfirm:
+      "Les e-mails de votre organisation partent à nouveau de {from}, dès maintenant. Les réglages de votre serveur sont supprimés.",
+    codeSent: "Nous avons écrit à {to}. Saisissez les 6 chiffres pour activer",
+    codeHelp:
+      "Les e-mails partiront de {from}. Le code est valable jusqu’à {time}. Rien dans votre boîte ? Regardez dans les spams.",
+    confirm: "Activer",
+    confirmed: "Les e-mails de votre organisation partent par votre serveur",
+    sendAgain: "Renvoyer",
+    sentAgain: "Un autre code est en route. Le premier ne fonctionne plus.",
+    edit: "Modifier les réglages",
+    backToCode: "Revenir au code",
+    formTitle: "Votre serveur de messagerie",
+    which: "Compte d’envoi",
+    another: "Un autre serveur",
+    fields: {
+      host: "Serveur",
+      port: "Port",
+      username: "Nom d’utilisateur",
+      password: "Mot de passe",
+      from: "Adresse d’envoi",
+      fromName: "Nom affiché",
+    },
+    help: {
+      port: "En général 587, ou 465",
+      username: "Souvent l’adresse e-mail complète",
+      password:
+        "Avec la double authentification, un mot de passe d’application",
+      passwordKept: "Laissez vide pour garder l’actuel",
+    },
+    test: "Envoyer un test",
+    testing: "Envoi…",
+    testHelp:
+      "Nous vous envoyons un code par ce serveur. Rien ne change tant que vous ne l’avez pas saisi.",
+    replyTo: "Les réponses vont à",
+    replyToHelp: "Vide : à l’adresse d’où vient l’e-mail.",
+    save: "Enregistrer",
+    saved: "Enregistré",
+    dailyMax: "Au plus par jour",
+    dailyMaxHelp:
+      "Indiquez la limite de votre fournisseur, pour qu'il ne vous bloque pas. Un email à 3 personnes compte pour 3, qu'il vienne d'ici, d'un workflow ou d'un agent. Vide : pas de limite.",
+    sentToday: "1 email envoyé aujourd'hui. | {n} emails envoyés aujourd'hui.",
+    sentOf: "{n} emails envoyés aujourd'hui sur {max}.",
+    limitReached:
+      "{n} emails envoyés aujourd'hui sur {max} : plus rien ne part avant minuit UTC.",
+    serverAnswer: "Réponse du serveur : {answer}",
+    refusals: {
+      daily_max_invalid:
+        "Indiquez un nombre d'emails, ou rien pour ne pas avoir de limite.",
+      daily_max_platform:
+        "Une limite par jour demande votre propre serveur de messagerie.",
+      auth: "Le serveur a refusé le nom d’utilisateur ou le mot de passe.",
+      dial: "Le serveur est injoignable. Vérifiez son nom et son port.",
+      timeout:
+        "Le serveur n’a pas répondu à temps. Vérifiez son nom et son port.",
+      host_refused:
+        "Ce serveur est sur un réseau privé, ce qui n’est pas autorisé ici.",
+      host_invalid: "Donnez le nom du serveur et son port.",
+      tls: "Le serveur n’offre pas de connexion sécurisée sur ce port. Essayez 587 ou 465.",
+      username_required: "Donnez le nom d’utilisateur du serveur.",
+      password_required:
+        "Donnez à nouveau le mot de passe : le serveur ou le nom d’utilisateur a changé.",
+      from_invalid: "Ce n’est pas une adresse e-mail.",
+      reply_to_invalid: "Ce n’est pas une adresse e-mail.",
+      sender_rejected:
+        "Le serveur n’autorise pas ce nom d’utilisateur à envoyer depuis cette adresse.",
+      recipient_rejected:
+        "Le serveur a refusé d’écrire à votre propre adresse.",
+      message_rejected: "Le serveur a refusé le message.",
+      connection:
+        "La connexion au serveur a échoué. Vérifiez son nom, son port et le mot de passe.",
+      connection_unknown: "Ce compte n’existe plus. Choisissez-en un autre.",
+      account_unavailable:
+        "Le mot de passe de ce compte ne peut pas être lu. Donnez-le à nouveau dans Connexions.",
+      sign_in_again:
+        "Cette boîte doit être connectée à nouveau. Ouvrez-la dans Connexions et choisissez Connecter.",
+      bounced:
+        "Votre propre adresse a été refusée aujourd’hui. Réessayez demain, ou demandez à un autre administrateur.",
+      not_configured:
+        "Cette installation ne peut pas garder le serveur d’une organisation.",
+      too_many_tests:
+        "Cinq tests ont été envoyés dans la dernière heure. Réessayez plus tard.",
+      code_wrong:
+        "Ce n’est pas le code envoyé. | Ce n’est pas le code envoyé. Il reste un essai. | Ce n’est pas le code envoyé. Il reste {n} essais.",
+      code_expired: "Ce code n’est plus valable. Envoyez un autre test.",
+    },
+  },
+  mailSender: {
+    title: "Expéditeur des e-mails",
+    subtitle:
+      "Ce qui est revenu des e-mails envoyés par la plateforme ces 7 derniers jours. Le fournisseur peut suspendre le compte au-delà de 2 % d’adresses refusées ou de 0,2 % de signalements comme spam.",
+    loading: "Chargement…",
+    failed: "Les chiffres n’ont pas pu être chargés. Rechargez la page.",
+    empty: "Rien d’envoyé.",
+    isOpen: "Les e-mails partent normalement",
+    openMeans:
+      "Ils s’arrêtent d’eux-mêmes au-delà de 1,5 % d’adresses refusées, ou de deux signalements dépassant 0,1 %. Les super-administrateurs sont prévenus à 1 %.",
+    stoppedBy: {
+      bounces: "Arrêtés le {date} : trop d’adresses refusées",
+      complaints: "Arrêtés le {date} : trop de signalements comme spam",
+      person: "Arrêtés par un super-administrateur le {date}",
+    },
+    stoppedMeans:
+      "L’inscription, les invitations et les invités ne reçoivent aucun e-mail. Les membres qui se sont déjà connectés reçoivent les leurs.",
+    stop: "Arrêter les e-mails",
+    stopConfirm:
+      "L’inscription se ferme, et les invitations et les invités ne reçoivent aucun e-mail, jusqu’à la réouverture. Les membres qui se sont déjà connectés reçoivent toujours les leurs.",
+    open: "Rouvrir",
+    openConfirm:
+      "L’inscription et les invitations écrivent à nouveau. Les chiffres repartent de zéro. Cherchez d’abord la cause des refus, sinon tout s’arrêtera à nouveau.",
+    sent7d: "Envoyés en 7 jours",
+    sent: "Envoyés",
+    bounced: "Adresses refusées",
+    complained: "Signalements comme spam",
+    bounceLimit: "{rate}, arrêt au-delà de 1,5 %",
+    complaintLimit: "{rate}, arrêt au-delà de 0,1 %",
+    byKind: "Type d’e-mail",
+    byTenant: "Organisation",
+    noTenant: "Aucune organisation",
+  },
   emailActivity: {
     title: "Activité e-mail",
     subtitle:
@@ -531,13 +689,37 @@ export default {
     failed: "L’activité e-mail n’a pas pu être chargée.",
     account: "Envoyé via",
     systemAccount: "Serveur de messagerie de la plateforme",
+    allSenders: "Tous les expéditeurs",
+    otherAccount: "Un autre compte",
     smtpCode: "Code de réponse du serveur",
     errorClass: "Motif",
     messageId: "Message-ID",
     origin: "Envoyé par",
     acceptedMeans:
       "Accepté signifie que le serveur de messagerie a pris le message. Cela ne prouve pas qu’il est arrivé dans la boîte de réception.",
-    statuses: { accepted: "Accepté", rejected: "Refusé", failed: "Échec" },
+    statuses: {
+      accepted: "Accepté",
+      rejected: "Refusé",
+      failed: "Échec",
+      bounced: "Adresse inexistante",
+      complained: "Signalé comme spam",
+      suppressed: "Non envoyé",
+    },
+    notSent: {
+      daily_limit:
+        "Non envoyé : la limite d'emails par jour de votre organisation était atteinte.",
+      bounced: "Non envoyé : cette adresse a été refusée le {date}.",
+      complained:
+        "Non envoyé : cette personne a signalé notre e-mail comme spam le {date}. Elle reçoit toujours ce qu’elle demande, comme une réinitialisation de mot de passe.",
+      sender_stopped:
+        "Non envoyé : les e-mails aux personnes qui ne se sont jamais connectées sont arrêtés pour l’instant.",
+    },
+    bouncedMeans:
+      "L’adresse n’existe pas. Aucun autre e-mail ne lui est envoyé.",
+    writeAgain: "Écrire à nouveau",
+    writeAgainHelp:
+      "Si l’adresse existe à nouveau, le prochain e-mail part. Un autre refus l’arrête à nouveau.",
+    writeAgainDone: "Le prochain e-mail à cette adresse partira.",
     origins: {
       workflow_run: "Ouvrir l’exécution du workflow",
       agent_run: "Ouvrir l’exécution de l’agent",
@@ -552,6 +734,14 @@ export default {
       sender_rejected: "Le serveur de messagerie a refusé l’expéditeur",
       recipient_rejected: "Le serveur de messagerie a refusé le destinataire",
       message_rejected: "Le serveur de messagerie a refusé le message",
+      account_unavailable:
+        "Le compte e-mail de l’organisation ne peut pas être lu",
+      sign_in_again:
+        "La boîte e-mail de l’organisation doit être connectée à nouveau",
+      bounced: "L’adresse n’existe pas",
+      complained: "Signalé comme spam",
+      sender_stopped:
+        "Nos e-mails sont arrêtés pour les personnes qui ne se sont jamais connectées",
     },
     kinds: {
       core_password_reset: "Réinitialisation du mot de passe",
@@ -563,6 +753,10 @@ export default {
       core_tenant_invitation: "Invitation",
       core_inactive_warning: "Avertissement d’inactivité",
       core_admin_closure: "Compte fermé par un administrateur",
+      core_organization_email_test: "Test de votre serveur de messagerie",
+      core_organization_email_failing: "Alerte sur votre serveur de messagerie",
+      core_organization_email_limit: "Alerte sur votre limite par jour",
+      core_mail_sender_alert: "Alerte sur l’expéditeur des e-mails",
       workflow_send_email: "E-mail de workflow",
       agent_send_email: "E-mail d’agent",
       agent_notification: "Notification d’agent",

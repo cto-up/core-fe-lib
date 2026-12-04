@@ -43,6 +43,9 @@
         <p class="text-center text-sm text-muted-foreground">
           {{ $t("auth.signUp.spamHint") }}
         </p>
+        <p v-if="refusal" role="alert" class="text-center text-sm text-error">
+          {{ refusal }}
+        </p>
       </CardContent>
       <CardFooter class="flex flex-col space-y-3 p-4">
         <Button
@@ -149,7 +152,9 @@
               v-model="email"
               type="email"
               class="pl-10"
-              :class="{ 'border-error': $v.email.$error }"
+              :class="{ 'border-error': $v.email.$error || refusal }"
+              :aria-invalid="$v.email.$error || !!refusal"
+              aria-describedby="email-error"
               :disabled="loading"
               placeholder="you@example.com"
               autofocus
@@ -157,8 +162,13 @@
               @keydown.enter="handleSubmit"
             />
           </div>
-          <p v-if="$v.email.$error" class="text-sm text-error">
-            {{ $t("auth.signUp.emailInvalid") }}
+          <p
+            v-if="$v.email.$error || refusal"
+            id="email-error"
+            role="alert"
+            class="text-sm text-error"
+          >
+            {{ $v.email.$error ? $t("auth.signUp.emailInvalid") : refusal }}
           </p>
         </div>
 
@@ -232,6 +242,7 @@ import {
   withFrom,
 } from "../../authentication/core/safe-redirect";
 import { useI18n } from "vue-i18n";
+import { publicFormError, useHumanCheck } from "../composables/useHumanCheck";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -280,6 +291,10 @@ const { canSignUp, socialSignInEnabled } = useTenant();
 const email = ref("");
 const loading = ref(false);
 const emailSent = ref(false);
+/** Why the server refused, until the address changes. */
+const refusal = ref("");
+const { takeProof } = useHumanCheck();
+watch(email, () => (refusal.value = ""));
 
 const route = useRoute();
 /** Where the visitor was headed; survives the switch to sign-in and the email. */
@@ -387,13 +402,17 @@ const handleResend = async () => {
 
 async function sendEmail(): Promise<boolean> {
   loading.value = true;
+  refusal.value = "";
   try {
     await AuthService.identifyUser({
       email: email.value,
+      proof: await takeProof(),
       ...(from.value ? { returnTo: from.value } : {}),
     });
     return true;
   } catch (error) {
+    refusal.value = publicFormError(error, t) ?? "";
+    if (refusal.value) return false;
     console.error("Identify error:", error);
 
     // Even on error, show generic message for security
@@ -415,6 +434,7 @@ async function sendEmail(): Promise<boolean> {
 const resetForm = () => {
   stopResendCooldown();
   emailSent.value = false;
+  refusal.value = "";
   email.value = "";
   $v.value.$reset();
 };

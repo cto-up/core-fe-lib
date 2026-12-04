@@ -74,6 +74,14 @@ export default {
         title: "Journal d'audit",
         caption: "Qui a fait quoi, et comment",
       },
+      organizationEmail: {
+        title: "E-mail de l’organisation",
+        caption: "L’adresse d’où partent vos e-mails",
+      },
+      mailSender: {
+        title: "Expéditeur des e-mails",
+        caption: "Adresses refusées et signalements",
+      },
       emailActivity: {
         title: "Activité e-mail",
         caption: "À qui, et si l’envoi est parti",

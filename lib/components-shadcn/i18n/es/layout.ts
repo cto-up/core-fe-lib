@@ -65,6 +65,14 @@ export default {
         title: "Registro de auditoría",
         caption: "Quién hizo qué, y cómo",
       },
+      organizationEmail: {
+        title: "Correo de la organización",
+        caption: "La dirección desde la que salen sus correos",
+      },
+      mailSender: {
+        title: "Remitente de correo",
+        caption: "Rebotes y denuncias de spam",
+      },
       emailActivity: {
         title: "Actividad de correo",
         caption: "A quién se escribió y si se envió",

@@ -74,6 +74,14 @@ export default {
         title: "Audit log",
         caption: "Who did what, and how",
       },
+      organizationEmail: {
+        title: "Organization email",
+        caption: "The address your email leaves from",
+      },
+      mailSender: {
+        title: "Email sender",
+        caption: "Bounces and spam reports",
+      },
       emailActivity: {
         title: "Email activity",
         caption: "Who was mailed, whether it left",

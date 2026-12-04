@@ -9,5 +9,9 @@ export type Identify = {
      *
      */
     returnTo?: string;
+    /**
+     * The solved check against bots (GET /public-api/v1/auth/challenge).
+     */
+    proof?: string;
 };
 

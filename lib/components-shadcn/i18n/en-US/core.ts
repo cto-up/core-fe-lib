@@ -507,6 +507,158 @@ export default {
       unknown: "Unknown",
     },
   },
+  emailNotSent: {
+    sender_stopped:
+      "Added. No email went out: our email is stopped. Tell them to sign in at {site}.",
+    address_bounced:
+      "Added. No email went out: this address bounced on {date}. Check how it is spelled.",
+    address_complained:
+      "Added. No email went out: this person reported our email as spam. Tell them to sign in at {site}.",
+    daily_limit:
+      "Added. No email went out: your organization's daily limit of emails is reached. Tell them to sign in at {site}.",
+    other: "Added. The email did not leave. Tell them to sign in at {site}.",
+  },
+  organizationEmail: {
+    title: "Organization email",
+    subtitle:
+      "Send invitations, meetings and reminders from your own address instead of ours.",
+    loading: "Loading…",
+    failed: "The settings could not be loaded. Reload the page.",
+    scope: "Emails of",
+    scopes: {
+      all: "The whole organization",
+      office: "Meetings and teams",
+      lms: "Courses",
+      care: "Circles",
+      agent: "Agents",
+    },
+    resetScope: "Use the organization's address",
+    leavesFrom: "Email leaves from {from}",
+    leavesSince: "Email leaves from {from} since {date}",
+    leavesNowhere: "Your organization's email does not leave",
+    unreadable:
+      "Your mail server's settings cannot be read. Give them again below, or use our address.",
+    failing: "Not sending since {since}: {why}",
+    notSent: "1 email did not leave. | {n} emails did not leave.",
+    alwaysOurs:
+      "Password and sign-in emails always leave from {from}, so that nobody is locked out when your server is down.",
+    dnsMissing:
+      "{domain} does not publish {records}: many emails will go to spam. Ask whoever manages your domain to add them. You can continue without it.",
+    reset: "Use the platform's address",
+    resetConfirm:
+      "Your organization's email leaves from {from} again, from now on. Your server's settings are removed.",
+    codeSent: "We wrote to {to}. Type the 6 digits to switch on",
+    codeHelp:
+      "Email will leave from {from}. The code is valid until {time}. Nothing in your inbox? Look in spam.",
+    confirm: "Switch on",
+    confirmed: "Your organization's email leaves by your server",
+    sendAgain: "Send again",
+    sentAgain: "Another code is on its way. The first one no longer works.",
+    edit: "Change the settings",
+    backToCode: "Back to the code",
+    formTitle: "Your mail server",
+    which: "Account to send with",
+    another: "Another mail server",
+    fields: {
+      host: "Server",
+      port: "Port",
+      username: "User name",
+      password: "Password",
+      from: "Address it sends from",
+      fromName: "Name people see",
+    },
+    help: {
+      port: "Usually 587, or 465",
+      username: "Often the full email address",
+      password: "With two-step sign-in, an app password",
+      passwordKept: "Leave empty to keep the current one",
+    },
+    test: "Send a test",
+    testing: "Sending…",
+    testHelp:
+      "We send you a code through this server. Nothing changes until you type it.",
+    replyTo: "Replies go to",
+    replyToHelp: "Empty: to the address the email came from.",
+    save: "Save",
+    saved: "Saved",
+    dailyMax: "At most per day",
+    dailyMaxHelp:
+      "Set your mail provider's limit, so that it does not block you. One email to 3 people counts for 3, from here, a workflow or an agent. Empty: no limit.",
+    sentToday: "1 email sent today. | {n} emails sent today.",
+    sentOf: "{n} of {max} emails sent today.",
+    limitReached:
+      "{n} of {max} emails sent today: nothing else leaves until midnight UTC.",
+    serverAnswer: "The server answered: {answer}",
+    refusals: {
+      daily_max_invalid: "Give a number of emails, or nothing for no limit.",
+      daily_max_platform: "A daily limit needs your own mail server.",
+      auth: "The server refused the user name or the password.",
+      dial: "The server cannot be reached. Check its name and its port.",
+      timeout:
+        "The server did not answer in time. Check its name and its port.",
+      host_refused:
+        "This server is on a private network, which is not allowed here.",
+      host_invalid: "Give the server's name and its port.",
+      tls: "The server offers no secure connection on this port. Try 587 or 465.",
+      username_required: "Give the user name of the mail server.",
+      password_required:
+        "Give the password again: the server or the user name changed.",
+      from_invalid: "This is not an email address.",
+      reply_to_invalid: "This is not an email address.",
+      sender_rejected:
+        "The server does not let this user name send from this address.",
+      recipient_rejected: "The server refused to write to your own address.",
+      message_rejected: "The server refused the message.",
+      connection:
+        "The connection to the server failed. Check its name, its port and the password.",
+      connection_unknown: "This account no longer exists. Choose another one.",
+      account_unavailable:
+        "The password of this account cannot be read. Give it again in Connections.",
+      sign_in_again:
+        "This mailbox must be connected again. Open it in Connections and select Connect.",
+      bounced:
+        "Your own address bounced earlier today. Try again tomorrow, or ask another administrator.",
+      not_configured:
+        "This installation cannot keep an organization's mail server.",
+      too_many_tests: "Five tests were sent in the last hour. Try again later.",
+      code_wrong:
+        "This is not the code we sent. | This is not the code we sent. One attempt left. | This is not the code we sent. {n} attempts left.",
+      code_expired: "This code is no longer valid. Send another test.",
+    },
+  },
+  mailSender: {
+    title: "Email sender",
+    subtitle:
+      "What came back from the emails the platform sent in the last 7 days. The email provider may suspend the account above 2% bounces or 0.2% spam reports.",
+    loading: "Loading…",
+    failed: "The figures could not be loaded. Reload the page.",
+    empty: "Nothing sent.",
+    isOpen: "Email leaves normally",
+    openMeans:
+      "It stops by itself above 1.5% bounces, or two spam reports over 0.1%. Super admins are alerted at 1%.",
+    stoppedBy: {
+      bounces: "Stopped on {date}: too many bounces",
+      complaints: "Stopped on {date}: too many spam reports",
+      person: "Stopped by a super admin on {date}",
+    },
+    stoppedMeans:
+      "Sign-up, invitations and guests get no email. Members who signed in before still do.",
+    stop: "Stop email",
+    stopConfirm:
+      "Sign-up closes, and invitations and guests get no email, until you open it again. Members who signed in before still receive theirs.",
+    open: "Open again",
+    openConfirm:
+      "Sign-up and invitations email again. The figures count from now. Find what caused the bounces first, or it will stop again.",
+    sent7d: "Sent in 7 days",
+    sent: "Sent",
+    bounced: "Bounced",
+    complained: "Spam reports",
+    bounceLimit: "{rate}, stops above 1.5%",
+    complaintLimit: "{rate}, stops above 0.1%",
+    byKind: "Kind of email",
+    byTenant: "Organization",
+    noTenant: "No organization",
+  },
   emailActivity: {
     title: "Email activity",
     subtitle:
@@ -525,13 +677,37 @@ export default {
     failed: "The email activity could not be loaded.",
     account: "Sent through",
     systemAccount: "Platform mail server",
+    allSenders: "All senders",
+    otherAccount: "Another account",
     smtpCode: "Server reply code",
     errorClass: "Reason",
     messageId: "Message-ID",
     origin: "Sent by",
     acceptedMeans:
       "Accepted means the mail server took the message. It does not prove the message reached the inbox.",
-    statuses: { accepted: "Accepted", rejected: "Rejected", failed: "Failed" },
+    statuses: {
+      accepted: "Accepted",
+      rejected: "Rejected",
+      failed: "Failed",
+      bounced: "Bounced",
+      complained: "Reported as spam",
+      suppressed: "Not sent",
+    },
+    notSent: {
+      daily_limit:
+        "Not sent: your organization's daily limit of emails was reached.",
+      bounced: "Not sent: this address bounced on {date}.",
+      complained:
+        "Not sent: this person reported our email as spam on {date}. They still receive what they ask for, such as a password reset.",
+      sender_stopped:
+        "Not sent: email to people who never signed in is stopped for now.",
+    },
+    bouncedMeans:
+      "Bounced means the address does not exist. No other email is sent to it.",
+    writeAgain: "Write again",
+    writeAgainHelp:
+      "If the address exists again, the next email leaves. Another bounce stops it again.",
+    writeAgainDone: "The next email to this address leaves.",
     origins: {
       workflow_run: "Open the workflow run",
       agent_run: "Open the agent run",
@@ -546,6 +722,11 @@ export default {
       sender_rejected: "The mail server refused the sender",
       recipient_rejected: "The mail server refused the recipient",
       message_rejected: "The mail server refused the message",
+      account_unavailable: "The organization's email account cannot be read",
+      sign_in_again: "The organization's mailbox must be connected again",
+      bounced: "The address does not exist",
+      complained: "Reported as spam",
+      sender_stopped: "Our email is stopped for people who never signed in",
     },
     kinds: {
       core_password_reset: "Password reset",
@@ -557,6 +738,10 @@ export default {
       core_tenant_invitation: "Invitation",
       core_inactive_warning: "Inactivity warning",
       core_admin_closure: "Account closed by an administrator",
+      core_organization_email_test: "Test of your mail server",
+      core_organization_email_failing: "Alert about your mail server",
+      core_organization_email_limit: "Alert about your daily limit",
+      core_mail_sender_alert: "Alert about the email sender",
       workflow_send_email: "Workflow email",
       agent_send_email: "Agent email",
       agent_notification: "Agent notification",

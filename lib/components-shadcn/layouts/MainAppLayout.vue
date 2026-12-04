@@ -392,6 +392,16 @@ const defaultTrailingSections = (): SidebarMenuSection[] => {
       icon: "house",
       link: "/admin/tenant-profile",
     },
+    ...(router.hasRoute("organization-email")
+      ? [
+          {
+            title: t("layout.navigation.admin.organizationEmail.title"),
+            caption: t("layout.navigation.admin.organizationEmail.caption"),
+            icon: "mail",
+            link: "/admin/organization-email",
+          },
+        ]
+      : []),
     {
       title: t("layout.navigation.admin.dataProtection.title"),
       caption: t("layout.navigation.admin.dataProtection.caption"),
@@ -431,6 +441,17 @@ const defaultTrailingSections = (): SidebarMenuSection[] => {
           icon: "mail",
           link: "/admin/email-activity",
         },
+        ...(userStore.hasPrivilege(Role.SUPER_ADMIN) &&
+        router.hasRoute("super-admin-mail-sender")
+          ? [
+              {
+                title: t("layout.navigation.admin.mailSender.title"),
+                caption: t("layout.navigation.admin.mailSender.caption"),
+                icon: "mail",
+                link: "/super-admin/mail-sender",
+              },
+            ]
+          : []),
       ]
     : [];
   return [

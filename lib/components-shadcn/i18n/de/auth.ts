@@ -78,6 +78,17 @@ export default {
     linkAccount:
       "Sie haben bereits ein Konto mit {email}. Geben Sie einmal Ihr Passwort ein, dann verknüpfen wir {provider} damit — beim nächsten Mal genügt ein Klick.",
   },
+  publicForm: {
+    addressUnreachable:
+      "An diese Adresse können wir nicht schreiben. Ist sie richtig geschrieben?",
+    checkFailed:
+      "Die Prüfung gegen Bots ist fehlgeschlagen. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    tooManyAddresses:
+      "Zu viele Anfragen aus Ihrem Netzwerk. Versuchen Sie es in {minutes} Minuten erneut.",
+    signUpPaused:
+      "Die Registrierung ist vorübergehend pausiert. Versuchen Sie es später erneut.",
+    emailRequired: "Geben Sie Ihre E-Mail-Adresse ein.",
+  },
   signUp: {
     title: "Registrieren",
     subtitle: "Erstellen Sie Ihr Konto",

@@ -77,6 +77,17 @@ export default {
     linkAccount:
       "Já tem uma conta com {email}. Introduza a sua palavra-passe uma vez e ligaremos o {provider} — da próxima vez basta um clique.",
   },
+  publicForm: {
+    addressUnreachable:
+      "Não podemos escrever para este endereço. Está escrito corretamente?",
+    checkFailed:
+      "A verificação contra robôs falhou. Recarregue a página e tente novamente.",
+    tooManyAddresses:
+      "Demasiados pedidos da sua rede. Tente novamente dentro de {minutes} minutos.",
+    signUpPaused:
+      "O registo está em pausa por agora. Tente novamente mais tarde.",
+    emailRequired: "Introduza o seu endereço de email.",
+  },
   signUp: {
     title: "Registar-se",
     subtitle: "Crie a sua conta",

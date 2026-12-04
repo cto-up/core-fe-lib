@@ -31,6 +31,27 @@
             </SelectItem>
           </SelectContent>
         </Select>
+        <Select
+          v-if="senders.length > 1"
+          v-model="senderFilter"
+          @update:model-value="search"
+        >
+          <SelectTrigger
+            class="sm:w-56"
+            data-testid="email-activity-sender"
+            :aria-label="$t('core.emailActivity.account')"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem :value="ALL">
+              {{ $t("core.emailActivity.allSenders") }}
+            </SelectItem>
+            <SelectItem v-for="s in senders" :key="s.id" :value="s.id">
+              {{ s.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
         <div class="relative flex-1">
           <Search
             class="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -73,7 +94,12 @@
                 <TableCell class="whitespace-nowrap font-mono text-sm">
                   {{ formatDateTime(row.createdAt) }}
                 </TableCell>
-                <TableCell>{{ kindLabel(row.kind) }}</TableCell>
+                <TableCell>
+                  {{ kindLabel(row.kind) }}
+                  <span class="block text-xs text-muted-foreground">
+                    {{ senderName(row.account) }}
+                  </span>
+                </TableCell>
                 <TableCell class="font-mono text-sm">
                   {{ row.recipientMasked }}
                   <span
@@ -162,9 +188,22 @@
             </dd>
           </div>
         </dl>
-        <p class="mt-6 text-sm text-muted-foreground">
-          {{ $t("core.emailActivity.acceptedMeans") }}
+        <p v-if="selected" class="mt-6 text-sm text-muted-foreground">
+          {{ meaning(selected) }}
         </p>
+        <div v-if="selected?.addressBounced" class="mt-6 space-y-2">
+          <Button
+            variant="outline"
+            :disabled="writing"
+            data-testid="email-activity-write-again"
+            @click="writeAgain(selected)"
+          >
+            {{ $t("core.emailActivity.writeAgain") }}
+          </Button>
+          <p class="text-sm text-muted-foreground">
+            {{ $t("core.emailActivity.writeAgainHelp") }}
+          </p>
+        </div>
       </SheetContent>
     </Sheet>
   </div>
@@ -201,6 +240,9 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
+import { useToast } from "../ui/toast";
+import { useErrors } from "../composables/useErrors";
+import { emailKindLabel } from "../composables/emailLabels";
 import { DefaultService } from "../../openapi/core/services/DefaultService";
 import type { EmailDelivery } from "../../openapi/core/models/EmailDelivery";
 import { EmailDeliveryStatus } from "../../openapi/core/models/EmailDeliveryStatus";
@@ -215,10 +257,13 @@ const props = defineProps<{
 
 // radix-vue's Select cannot hold an empty-string value.
 const ALL = "__all__";
+const SYSTEM = "system";
 const STATUSES = Object.values(EmailDeliveryStatus);
 const PAGE_SIZE = 50;
 
 const { t, te, locale } = useI18n();
+const { toast } = useToast();
+const { handleError } = useErrors();
 
 const rows = ref<EmailDelivery[]>([]);
 const loading = ref(true);
@@ -226,8 +271,14 @@ const failed = ref(false);
 const page = ref(1);
 const hasMore = ref(false);
 const statusFilter = ref<string>(ALL);
+const senderFilter = ref<string>(ALL);
+/** The accounts this organization's email leaves by. */
+const senders = ref([
+  { id: SYSTEM, name: t("core.emailActivity.systemAccount") },
+]);
 const address = ref("");
 const selected = ref<EmailDelivery | null>(null);
+const writing = ref(false);
 
 async function load() {
   loading.value = true;
@@ -243,6 +294,7 @@ async function load() {
       undefined,
       undefined,
       address.value.trim() || undefined,
+      senderFilter.value === ALL ? undefined : senderFilter.value,
       page.value,
       PAGE_SIZE
     );
@@ -256,6 +308,26 @@ async function load() {
   }
 }
 
+/** Only names: without them the log still reads. */
+async function loadSenders() {
+  try {
+    const { senders: used, connections } =
+      await DefaultService.getOrganizationEmail();
+    for (const { id, name } of [
+      ...used.map((s) => ({ id: s.connectionId, name: s.from })),
+      ...connections,
+    ])
+      if (name && !senders.value.some((s) => s.id === id))
+        senders.value.push({ id, name });
+  } catch {
+    // The platform's own name is there already.
+  }
+}
+
+const senderName = (account: string) =>
+  senders.value.find((s) => s.id === account)?.name ??
+  t("core.emailActivity.otherAccount");
+
 function search() {
   page.value = 1;
   void load();
@@ -266,15 +338,35 @@ function goTo(next: number) {
   void load();
 }
 
-function kindLabel(kind: string): string {
-  const key = `core.emailActivity.kinds.${kind.replace(/\./g, "_")}`;
-  return te(key) ? t(key) : kind;
-}
+const kindLabel = (kind: string) => emailKindLabel(kind, t, te);
 
 function statusVariant(status: EmailDeliveryStatus) {
   if (status === "accepted") return "success";
-  if (status === "rejected") return "warning";
+  if (status === "rejected" || status === "suppressed") return "warning";
   return "error";
+}
+
+function meaning(row: EmailDelivery): string {
+  if (row.status === "suppressed")
+    return t(`core.emailActivity.notSent.${row.errorClass}`, {
+      date: row.suppressedSince ? formatDay(row.suppressedSince) : "",
+    });
+  if (row.status === "bounced") return t("core.emailActivity.bouncedMeans");
+  return t("core.emailActivity.acceptedMeans");
+}
+
+async function writeAgain(row: EmailDelivery) {
+  writing.value = true;
+  try {
+    await DefaultService.writeAgainToEmailAddress(row.id);
+    toast({ title: t("core.emailActivity.writeAgainDone") });
+    selected.value = null;
+    await load();
+  } catch (e) {
+    handleError(e);
+  } finally {
+    writing.value = false;
+  }
 }
 
 function originTarget(row: EmailDelivery): RouteLocationRaw | undefined {
@@ -287,10 +379,7 @@ function detail(row: EmailDelivery) {
     { label: t("core.emailActivity.recipient"), value: row.recipientMasked },
     {
       label: t("core.emailActivity.account"),
-      value:
-        row.account === "system"
-          ? t("core.emailActivity.systemAccount")
-          : row.account,
+      value: senderName(row.account),
     },
   ];
   if (row.smtpCode)
@@ -298,7 +387,7 @@ function detail(row: EmailDelivery) {
       label: t("core.emailActivity.smtpCode"),
       value: String(row.smtpCode),
     });
-  if (row.errorClass)
+  if (row.errorClass && row.status !== "suppressed")
     fields.push({
       label: t("core.emailActivity.errorClass"),
       value: te(`core.emailActivity.errors.${row.errorClass}`)
@@ -313,6 +402,12 @@ function detail(row: EmailDelivery) {
   return fields;
 }
 
+function formatDay(value: string): string {
+  return new Date(value).toLocaleDateString(locale.value, {
+    dateStyle: "long",
+  });
+}
+
 function formatDateTime(value: string): string {
   return new Date(value).toLocaleString(locale.value, {
     year: "numeric",
@@ -323,5 +418,8 @@ function formatDateTime(value: string): string {
   });
 }
 
-onMounted(load);
+onMounted(() => {
+  void load();
+  void loadSenders();
+});
 </script>

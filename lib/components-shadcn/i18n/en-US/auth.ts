@@ -75,6 +75,15 @@ export default {
     linkAccount:
       "You already have an account with {email}. Enter your password once and we'll connect {provider} to it — next time, one click is enough.",
   },
+  publicForm: {
+    addressUnreachable: "We can't write to this address. Is it spelled right?",
+    checkFailed:
+      "The check against bots failed. Reload the page and try again.",
+    tooManyAddresses:
+      "Too many requests from your network. Try again in {minutes} minutes.",
+    signUpPaused: "Sign-up is paused for now. Try again later.",
+    emailRequired: "Enter your email address.",
+  },
   signUp: {
     title: "Sign Up",
     subtitle: "Create your account",
