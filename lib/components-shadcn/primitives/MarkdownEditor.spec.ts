@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { nextTick } from "vue";
+import { markRaw, nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import type { Editor } from "@tiptap/vue-3";
 import { createI18n } from "vue-i18n";
 import { EditorView } from "@codemirror/view";
+import { Transform, type Step } from "@tiptap/pm/transform";
 import MarkdownEditor from "./MarkdownEditor.vue";
+import { toMarkdown } from "../../markdown";
 import editorMessages from "../i18n/en-US/editor";
 import {
   matchSlash,
@@ -13,6 +15,7 @@ import {
   type SlashItem,
 } from "./markdown-editor/slash";
 import { moveBlock } from "./markdown-editor/blocks";
+import type { EditorImages } from "./markdown-editor/images";
 
 const FIXTURE = [
   "# Refunds",
@@ -373,5 +376,140 @@ describe("MarkdownEditor", () => {
     expect(table?.content).toHaveLength(3);
     expect(table?.content?.[0].content).toHaveLength(3);
     w.unmount();
+  });
+
+  describe("images", () => {
+    const Picture = {
+      props: ["url", "alt"],
+      template: `<i data-test="picture">{{ url }}|{{ alt }}</i>`,
+    };
+    const open = async (
+      initialContent: string,
+      images?: Partial<EditorImages>
+    ) => {
+      const w = mount(MarkdownEditor, {
+        props: {
+          initialContent,
+          format: "markdown",
+          ...(images
+            ? {
+                images: {
+                  upload: vi.fn(),
+                  owns: (url: string) => url.startsWith("/img/"),
+                  view: markRaw(Picture),
+                  ...images,
+                },
+              }
+            : {}),
+        },
+        global: { stubs, plugins: [i18n()] },
+        attachTo: document.body,
+      });
+      await nextTick();
+      await nextTick();
+      return w;
+    };
+    const saved = (w: ReturnType<typeof mount>) =>
+      (w.emitted("update:markdown")?.at(-1) as [string])[0];
+    const pick = async (w: ReturnType<typeof mount>) => {
+      const input = w.get('[data-test="md-image-input"]');
+      Object.defineProperty(input.element, "files", {
+        value: [new File(["x"], "shot.png", { type: "image/png" })],
+        configurable: true,
+      });
+      await input.trigger("change");
+    };
+
+    it("without a host that stores them has none, as before", async () => {
+      const w = await open("![Form](/img/1)");
+      expect(editorOf(w).schema.nodes.image).toBeUndefined();
+      expect(editorOf(w).getText()).toBe("Form");
+      expect(w.find('[data-test="md-image-pick"]').exists()).toBe(false);
+      w.unmount();
+    });
+
+    it("shows a stored one through the host's view and writes its description into the Markdown", async () => {
+      const w = await open("![Form](/img/1)", {});
+      expect(w.get('[data-test="picture"]').text()).toBe("/img/1|Form");
+      await w.get('[data-test="md-image-alt"]').setValue("The [new] form");
+      expect(saved(w)).toBe("![The \\[new\\] form](/img/1)");
+      expect(w.get('[data-test="picture"]').text()).toBe(
+        "/img/1|The [new] form"
+      );
+      w.unmount();
+    });
+
+    it("stays deleted when someone describes it at the same time", async () => {
+      const w = await open("A ![](/img/1)", {});
+      const editor = editorOf(w);
+      const { doc } = editor.state;
+      const steps: Step[] = [];
+      editor.on("transaction", (e) => steps.push(...e.transaction.steps));
+      await w.get('[data-test="md-image-alt"]').setValue("Form");
+      expect(steps).toHaveLength(1);
+      // The description, rebased by collaboration on the other's deletion.
+      const gone = new Transform(doc).delete(3, 4);
+      const late = steps[0].map(gone.mapping);
+      const merged = late ? late.apply(gone.doc).doc! : gone.doc;
+      expect(merged.textContent).toBe("A ");
+      expect(toMarkdown(merged.toJSON())).not.toContain("/img/1");
+      w.unmount();
+    });
+
+    it("never reads one on another site from pasted HTML", async () => {
+      const w = await open("", {});
+      editorOf(w).commands.insertContent(
+        '<p>a<img src="https://t.example/1.png"><img src="/img/2" alt="b"></p>'
+      );
+      expect(saved(w)).toBe("a![b](/img/2)");
+      w.unmount();
+    });
+
+    it("keeps a failed upload out of the document, where it was, until tried again", async () => {
+      const upload = vi
+        .fn()
+        .mockRejectedValueOnce(new Error("Larger than 25 MB"))
+        .mockResolvedValueOnce("/img/3");
+      const w = await open("Intro", { upload });
+      const editor = editorOf(w);
+      editor.commands.setTextSelection(3);
+      await pick(w);
+      await vi.waitFor(() =>
+        expect(w.get('[role="alert"]').text()).toContain("Larger than 25 MB")
+      );
+      expect(w.emitted("uploading")).toEqual([[true], [false]]);
+      expect(w.emitted("update:markdown")).toBeUndefined();
+
+      editor.commands.insertContentAt(1, "An ");
+      await w.get('[data-test="md-image-retry"]').trigger("click");
+      await vi.waitFor(() => expect(saved(w)).toBe("An In![](/img/3)tro"));
+      expect(w.find('[data-test="md-image-upload"]').exists()).toBe(false);
+      w.unmount();
+    });
+
+    it("puts one added in a code block after it, and drops one removed while uploading", async () => {
+      const signals: AbortSignal[] = [];
+      let store: (url: string) => void = () => {};
+      const w = await open("```sql\nSELECT 1;\n```", {
+        upload: (_file, { signal }) => {
+          signals.push(signal);
+          return new Promise((resolve) => (store = resolve));
+        },
+      });
+      editorOf(w).commands.setTextSelection(3);
+      await pick(w);
+      await w.get('[data-test="md-image-cancel"]').trigger("click");
+      expect(signals[0].aborted).toBe(true);
+      store("/img/4");
+      await nextTick();
+      expect(w.find('[data-test="md-image-upload"]').exists()).toBe(false);
+
+      await pick(w);
+      store("/img/5");
+      await vi.waitFor(() =>
+        expect(saved(w)).toBe("```sql\nSELECT 1;\n```\n\n![](/img/5)")
+      );
+      w.unmount();
+    });
   });
 });

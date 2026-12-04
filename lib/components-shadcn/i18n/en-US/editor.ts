@@ -52,4 +52,15 @@ export default {
   table: {
     label: "Table",
   },
+  image: {
+    insert: "Image",
+    camera: "Take a photo",
+    tip: "Add an image; or paste or drop one",
+    describe: "Add a description",
+    remove: "Remove",
+    removeImage: "Remove the image",
+    uploading: "Uploading {name}",
+    retry: "Try again",
+    failed: "Upload failed",
+  },
 };

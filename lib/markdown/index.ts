@@ -6,8 +6,9 @@ import type { JSONContent } from "@tiptap/core";
  * Markdown in and out of the Tiptap editor, for a fixed set of elements:
  * paragraph, headings 1–4, bold, italic, strike, inline code, link, code block
  * (with language), blockquote, bullet and ordered lists, horizontal rule, hard
- * break and GFM tables with inline content. Anything else has no Markdown form
- * and is not offered by the editor in Markdown mode.
+ * break, GFM tables with inline content and, for a host that stores them,
+ * images. Anything else has no Markdown form and is not offered by the editor
+ * in Markdown mode.
  */
 
 type Mark = { type: string; attrs?: Record<string, unknown> };
@@ -52,6 +53,7 @@ function inline(nodes: JSONContent[] = [], inTable = false): string {
       out += "\n";
       continue;
     }
+    const image = node.type === "image";
     const marks = (node.marks ?? []) as Mark[];
     const code = marks.some((m) => m.type === "code");
     const wanted = marks
@@ -72,10 +74,15 @@ function inline(nodes: JSONContent[] = [], inTable = false): string {
       text = text.slice(lead.length);
     }
     for (const m of wanted.slice(keep)) {
+      // "!" before a link would make it an image.
+      if (m.type === "link") out = out.replace(/!$/, "\\!");
       out += OPEN[m.type](m);
       open.push(m);
     }
-    if (code) {
+    if (image) {
+      const alt = String(node.attrs?.alt ?? "").replace(/\s+/g, " ");
+      out += `![${escapeText(alt, inTable)}](${String(node.attrs?.src ?? "")})`;
+    } else if (code) {
       const fence = text.includes("`") ? "``" : "`";
       out += `${fence}${text}${fence}`;
     } else out += escapeText(text, inTable);
@@ -180,8 +187,16 @@ function isEmptyParagraph(node: JSONContent): boolean {
 
 const md = markdownit({ html: false, linkify: false });
 
-/** fromMarkdown parses Markdown into an editor document (editor.setContent). */
-export function fromMarkdown(markdown: string): JSONContent {
+/**
+ * fromMarkdown parses Markdown into an editor document (editor.setContent).
+ * ownsImage says which image addresses the host stores: those are image nodes
+ * and one on another site stays a link, so reading a page never loads a third party's
+ * file. Without it an image is its alt text.
+ */
+export function fromMarkdown(
+  markdown: string,
+  ownsImage?: (url: string) => boolean
+): JSONContent {
   const tokens = md.parse(markdown, {});
   const root: JSONContent = { type: "doc", content: [] };
   const stack: JSONContent[] = [root];
@@ -258,7 +273,7 @@ export function fromMarkdown(markdown: string): JSONContent {
         add({ type: "horizontalRule" });
         break;
       case "inline": {
-        const content = inlineNodes(tok.children ?? []);
+        const content = inlineNodes(tok.children ?? [], ownsImage);
         if (content.length) (top().content ??= []).push(...content);
         break;
       }
@@ -267,7 +282,19 @@ export function fromMarkdown(markdown: string): JSONContent {
   return root;
 }
 
-function inlineNodes(children: Token[]): JSONContent[] {
+const isRemote = (url: string) => /^https?:\/\//i.test(url);
+
+/** imageAlt is an image token's alt text, without its markup. */
+export function imageAlt(tok: Token): string {
+  return (tok.children ?? [])
+    .map((c) => (c.type === "softbreak" ? " " : c.content))
+    .join("");
+}
+
+function inlineNodes(
+  children: Token[],
+  ownsImage?: (url: string) => boolean
+): JSONContent[] {
   const out: JSONContent[] = [];
   const marks: Mark[] = [];
   const text = (t: string, extra: Mark[] = []) => {
@@ -324,9 +351,22 @@ function inlineNodes(children: Token[]): JSONContent[] {
       case "link_close":
         pop("link");
         break;
-      case "image":
-        text(tok.content);
+      case "image": {
+        const src = tok.attrGet("src") ?? "";
+        if (!ownsImage) text(tok.content);
+        else if (ownsImage(src))
+          out.push({
+            type: "image",
+            attrs: { src, alt: imageAlt(tok) },
+            ...(marks.length ? { marks: marks.map((m) => ({ ...m })) } : {}),
+          });
+        else if (!isRemote(src)) text(imageAlt(tok));
+        else if (marks.some((m) => m.type === "link"))
+          text(imageAlt(tok) || src);
+        else
+          text(imageAlt(tok) || src, [{ type: "link", attrs: { href: src } }]);
         break;
+      }
     }
   }
   return out;

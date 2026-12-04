@@ -133,8 +133,40 @@
           </DropdownMenuContent>
         </DropdownMenu>
       </template>
+      <Button
+        v-if="markdown && images"
+        size="sm"
+        variant="ghost"
+        :class="document ? 'h-7 w-7 p-0' : 'h-8 w-8 p-0'"
+        :aria-label="t('editor.image.insert')"
+        :title="t('editor.image.insert')"
+        data-test="md-image-pick"
+        @mousedown.prevent
+        @click="imageInput?.click()"
+      >
+        <ImageIcon class="h-4 w-4" />
+      </Button>
       <slot name="toolbar-end" :editor="editor" />
     </div>
+    <template v-if="markdown && images">
+      <input
+        ref="imageInput"
+        type="file"
+        multiple
+        :accept="IMAGE_TYPES"
+        class="hidden"
+        data-test="md-image-input"
+        @change="pickImages"
+      />
+      <input
+        ref="cameraInput"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        class="hidden"
+        @change="pickImages"
+      />
+    </template>
 
     <RawMarkdownView
       v-if="raw"
@@ -209,12 +241,14 @@ import {
 } from "vue";
 import { useI18n } from "vue-i18n";
 import {
+  Camera,
   CircleHelp,
   BetweenHorizontalEnd,
   BetweenVerticalEnd,
   ChevronDown,
   Columns3,
   GripVertical,
+  Image as ImageIcon,
   Plus,
   Rows3,
   Table as TableIcon,
@@ -242,6 +276,12 @@ import CodeBlockView from "./markdown-editor/CodeBlockView.vue";
 import RawMarkdownView from "./markdown-editor/RawMarkdownView.vue";
 import SlashMenu from "./markdown-editor/SlashMenu.vue";
 import { BlockKeys, useBlockHandle } from "./markdown-editor/blocks";
+import {
+  IMAGE_TYPES,
+  imageNode,
+  useImageUploads,
+  type EditorImages,
+} from "./markdown-editor/images";
 import {
   formatSlashItems,
   tableSlashItems,
@@ -308,11 +348,19 @@ const props = defineProps({
     type: Function as PropType<(href: string) => string | null>,
     default: undefined,
   },
+  // Markdown mode: images are pasted, dropped or picked, and kept by the
+  // host. Without it the editor has none, as before.
+  images: {
+    type: Object as PropType<EditorImages>,
+    default: undefined,
+  },
 });
 
 const emit = defineEmits<{
   update: [html: string];
   "update:markdown": [markdown: string, doc: JSONContent];
+  // Images are on their way: leaving now loses them.
+  uploading: [on: boolean];
 }>();
 const markdown = computed(() => props.format === "markdown");
 const document = computed(() => props.variant === "document");
@@ -322,8 +370,44 @@ const slashMenu = useSlashMenu(() => [
     ? tableSlashItems(t, t("editor.slash.inTable"))
     : []),
   ...formatSlashItems(t, t("editor.slash.format")),
+  ...imageSlashItems.value,
   ...props.slashItems,
 ]);
+const uploads = useImageUploads(() => props.images);
+watch(uploads.busy, (on) => emit("uploading", on));
+const imageInput = ref<HTMLInputElement | null>(null);
+const cameraInput = ref<HTMLInputElement | null>(null);
+const imageSlashItems = computed<SlashItem[]>(() => {
+  if (!props.images) return [];
+  const item = (
+    key: string,
+    label: string,
+    icon: Component,
+    input: Ref<HTMLInputElement | null>
+  ): SlashItem => ({
+    key,
+    label,
+    icon,
+    group: t("editor.slash.format"),
+    keywords: ["picture", "photo", "screenshot"],
+    run: (e, range) => {
+      e.chain().focus().deleteRange(range).run();
+      input.value?.click();
+    },
+  });
+  return [
+    item("image", t("editor.image.insert"), ImageIcon, imageInput),
+    ...(props.images.camera
+      ? [item("camera", t("editor.image.camera"), Camera, cameraInput)]
+      : []),
+  ];
+});
+function pickImages(e: Event) {
+  const input = e.target as HTMLInputElement;
+  uploads.pick(input.files);
+  input.value = "";
+}
+const parse = (text: string) => fromMarkdown(text, props.images?.owns);
 // While the caret is in a table, the toolbar's Table menu changes its shape,
 // each action in words (office#181).
 const tableActions = computed(() => {
@@ -382,6 +466,7 @@ const allTips = computed(() => [
     ? [{ keys: "Alt+Shift+↑/↓", label: t("editor.tips.move") }]
     : []),
   { keys: "Tab", label: t("editor.tips.tableTab") },
+  ...(props.images ? [{ keys: "/image", label: t("editor.image.tip") }] : []),
   ...props.tips,
 ]);
 const handle = useBlockHandle();
@@ -399,7 +484,7 @@ function applyRaw() {
   const ed = editor.value;
   if (!ed || toMarkdown(ed.getJSON()) === rawText.value) return;
   applyingRaw = true;
-  ed.commands.setContent(fromMarkdown(rawText.value), { emitUpdate: true });
+  ed.commands.setContent(parse(rawText.value), { emitUpdate: true });
   applyingRaw = false;
 }
 
@@ -529,7 +614,7 @@ const activeToolbarActions = computed(() => {
 onMounted(() => {
   editor.value = markdown.value
     ? new Editor({
-        content: props.initialDoc ?? fromMarkdown(props.initialContent),
+        content: props.initialDoc ?? parse(props.initialContent),
         extensions: [
           StarterKit.configure({
             heading: { levels: [1, 2, 3, 4] },
@@ -556,6 +641,7 @@ onMounted(() => {
             : []),
           ...(props.slash ? [slashMenu.extension] : []),
           ...(props.blockHandles ? [BlockKeys] : []),
+          ...(props.images ? [imageNode(props.images), uploads.extension] : []),
           Table,
           TableRow,
           TableCell,
@@ -592,12 +678,14 @@ onMounted(() => {
 
 watch(editor, (ed) => {
   if (!ed) return;
+  uploads.attach(ed);
   if (props.slash) slashMenu.attach(ed);
   if (props.blockHandles) handle.attach(ed);
 });
 
 onBeforeUnmount(() => {
   clearTimeout(rawTimer);
+  uploads.dispose();
   editor.value?.destroy();
 });
 

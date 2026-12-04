@@ -83,6 +83,67 @@ describe("toMarkdown", () => {
   });
 });
 
+describe("images", () => {
+  const owns = (url: string) => url.startsWith("/kb/images/");
+  const keep = (md: string) => toMarkdown(fromMarkdown(md, owns));
+
+  it("keeps a stored image and its description wherever it stands", () => {
+    const md = [
+      "![The *approval* \\[new\\] button](/kb/images/1)".replace(/\*/g, "\\*"),
+      "Before ![](/kb/images/2) after",
+      "- item\n\n  ![a](/kb/images/3)",
+      "| A |\n| --- |\n| ![b \\| c](/kb/images/4) |",
+      "[![d](/kb/images/5)](https://example.com)",
+    ].join("\n\n");
+    expect(keep(md)).toBe(md);
+    expect(fromMarkdown(md, owns).content?.[0].content).toEqual([
+      {
+        type: "image",
+        attrs: { src: "/kb/images/1", alt: "The *approval* [new] button" },
+      },
+    ]);
+  });
+
+  it("makes an image stored elsewhere a link, never an image", () => {
+    expect(keep("![Map](https://t.example/1.png)")).toBe(
+      "[Map](https://t.example/1.png)"
+    );
+    expect(keep("![](https://t.example/1.png)")).toBe(
+      "[https://t.example/1.png](https://t.example/1.png)"
+    );
+    expect(keep("[![Map](https://t.example/1.png)](/kb/p/1)")).toBe(
+      "[Map](/kb/p/1)"
+    );
+  });
+
+  it("without a host that stores them is the alt text, as before", () => {
+    expect(roundTrip("![Map](/kb/images/1)")).toBe("Map");
+  });
+
+  it("never turns a link after an exclamation mark into an image", () => {
+    const doc = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "Wow!" },
+            {
+              type: "text",
+              text: "Refunds",
+              marks: [{ type: "link", attrs: { href: "/kb/images/1" } }],
+            },
+          ],
+        },
+      ],
+    };
+    expect(toMarkdown(doc)).toBe("Wow\\![Refunds](/kb/images/1)");
+    expect(fromMarkdown(toMarkdown(doc), owns).content).toMatchObject(
+      doc.content
+    );
+  });
+});
+
 describe("fromMarkdown", () => {
   it("never turns raw HTML into markup", () => {
     const doc = fromMarkdown("<script>alert(1)</script>");
