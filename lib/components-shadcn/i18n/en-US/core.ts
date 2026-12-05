@@ -526,15 +526,6 @@ export default {
     failed: "The settings could not be loaded. Reload the page.",
     forbidden:
       "This page belongs to an organization: open it at the organization's own address, as one of its administrators.",
-    scope: "Emails of",
-    scopes: {
-      all: "The whole organization",
-      office: "Meetings and teams",
-      lms: "Courses",
-      care: "Circles",
-      agent: "Agents",
-    },
-    resetScope: "Use the organization's address",
     leavesFrom: "Email leaves from {from}",
     leavesSince: "Email leaves from {from} since {date}",
     leavesNowhere: "Your organization's email does not leave",

@@ -100,7 +100,7 @@ describe("who sent an email (office#499)", () => {
   it("names the sender of each row, and shows one sender's only", async () => {
     vi.spyOn(DefaultService, "getOrganizationEmail").mockResolvedValue({
       platformFrom: "noreply@office.example",
-      senders: [{ scope: "", connectionId: "c1", from: "team@acme.example" }],
+      current: { connectionId: "c1", from: "team@acme.example" },
       connections: [
         { id: "c2", name: "Newsletter", from: "news@acme.example" },
       ],

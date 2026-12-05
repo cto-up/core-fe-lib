@@ -311,10 +311,10 @@ async function load() {
 /** Only names: without them the log still reads. */
 async function loadSenders() {
   try {
-    const { senders: used, connections } =
+    const { current, connections } =
       await DefaultService.getOrganizationEmail();
     for (const { id, name } of [
-      ...used.map((s) => ({ id: s.connectionId, name: s.from })),
+      ...(current ? [{ id: current.connectionId, name: current.from }] : []),
       ...connections,
     ])
       if (name && !senders.value.some((s) => s.id === id))

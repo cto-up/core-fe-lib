@@ -533,15 +533,6 @@ export default {
     failed: "Les réglages n’ont pas pu être chargés. Rechargez la page.",
     forbidden:
       "Cette page appartient à une organisation : ouvrez-la à l’adresse de l’organisation, en tant que l’un de ses administrateurs.",
-    scope: "Emails de",
-    scopes: {
-      all: "Toute l'organisation",
-      office: "Réunions et équipes",
-      lms: "Cours",
-      care: "Cercles",
-      agent: "Agents",
-    },
-    resetScope: "Utiliser l'adresse de l'organisation",
     leavesFrom: "Les e-mails partent de {from}",
     leavesSince: "Les e-mails partent de {from} depuis le {date}",
     leavesNowhere: "Les e-mails de votre organisation ne partent pas",

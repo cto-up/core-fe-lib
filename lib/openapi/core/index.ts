@@ -52,8 +52,6 @@ export type { OrganizationEmailDns } from './models/OrganizationEmailDns';
 export type { OrganizationEmailHealth } from './models/OrganizationEmailHealth';
 export type { OrganizationEmailPending } from './models/OrganizationEmailPending';
 export type { OrganizationEmailRefusal } from './models/OrganizationEmailRefusal';
-export { OrganizationEmailScope } from './models/OrganizationEmailScope';
-export type { OrganizationEmailScopedSender } from './models/OrganizationEmailScopedSender';
 export type { OrganizationEmailSender } from './models/OrganizationEmailSender';
 export type { OrganizationEmailUpdate } from './models/OrganizationEmailUpdate';
 export { PendingDeletion } from './models/PendingDeletion';

@@ -25,7 +25,6 @@ import type { NewTenant } from '../models/NewTenant';
 import type { NewTranslation } from '../models/NewTranslation';
 import type { NewUser } from '../models/NewUser';
 import type { OrganizationEmail } from '../models/OrganizationEmail';
-import type { OrganizationEmailScope } from '../models/OrganizationEmailScope';
 import type { OrganizationEmailUpdate } from '../models/OrganizationEmailUpdate';
 import type { PendingDeletion } from '../models/PendingDeletion';
 import type { PersonalDataAccess } from '../models/PersonalDataAccess';
@@ -2152,39 +2151,28 @@ export class DefaultService {
     /**
      * The account the organization's email leaves by. CUSTOMER_ADMIN and above.
      *
-     * @param scope The product's own sender. Without it, the organization's.
      * @returns OrganizationEmail the settings
      * @throws ApiError
      */
-    public static getOrganizationEmail(
-        scope?: OrganizationEmailScope,
-    ): CancelablePromise<OrganizationEmail> {
+    public static getOrganizationEmail(): CancelablePromise<OrganizationEmail> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/v1/organization-email',
-            query: {
-                'scope': scope,
-            },
         });
     }
     /**
      * Tests an account by sending a code to the caller's own address. It is used only once the code is typed; what was used until then stays in use. With replyTo alone, changes nothing else.
      *
      * @param requestBody
-     * @param scope The product's own sender. Without it, the organization's.
      * @returns OrganizationEmail the settings, with the account waiting for its code
      * @throws ApiError
      */
     public static updateOrganizationEmail(
         requestBody: OrganizationEmailUpdate,
-        scope?: OrganizationEmailScope,
     ): CancelablePromise<OrganizationEmail> {
         return __request(OpenAPI, {
             method: 'PUT',
             url: '/api/v1/organization-email',
-            query: {
-                'scope': scope,
-            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -2195,26 +2183,19 @@ export class DefaultService {
     }
     /**
      * Goes back to the platform's sender.
-     * @param scope The product's own sender. Without it, the organization's.
      * @returns void
      * @throws ApiError
      */
-    public static deleteOrganizationEmail(
-        scope?: OrganizationEmailScope,
-    ): CancelablePromise<void> {
+    public static deleteOrganizationEmail(): CancelablePromise<void> {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/api/v1/organization-email',
-            query: {
-                'scope': scope,
-            },
         });
     }
     /**
      * Uses the account waiting for its code. Five wrong codes, or an hour, and another test is needed. CUSTOMER_ADMIN and above.
      *
      * @param requestBody
-     * @param scope The product's own sender. Without it, the organization's.
      * @returns OrganizationEmail the settings, with the account in use
      * @throws ApiError
      */
@@ -2222,14 +2203,10 @@ export class DefaultService {
         requestBody: {
             code: string;
         },
-        scope?: OrganizationEmailScope,
     ): CancelablePromise<OrganizationEmail> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/organization-email/confirm',
-            query: {
-                'scope': scope,
-            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {

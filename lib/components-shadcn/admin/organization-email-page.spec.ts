@@ -13,8 +13,6 @@ import OrganizationEmailPage from "./OrganizationEmailPage.vue";
 
 const platform: OrganizationEmail = {
   platformFrom: "noreply@office.example",
-  defaultFrom: "noreply@office.example",
-  senders: [],
   connections: [],
   sentToday: 0,
 };
@@ -48,16 +46,11 @@ const refusal = (body: Record<string, unknown>, status = 422) =>
     "refused"
   );
 
-async function page(
-  state: OrganizationEmail,
-  locale = "en-US",
-  scopes?: ("office" | "agent")[]
-) {
+async function page(state: OrganizationEmail, locale = "en-US") {
   vi.spyOn(DefaultService, "getOrganizationEmail").mockResolvedValue(
     state as never
   );
   const w = mount(OrganizationEmailPage, {
-    props: { scopes },
     attachTo: document.body,
     global: {
       plugins: [
@@ -111,26 +104,23 @@ describe("the address an organization's email leaves from", () => {
       fromName: "Acme",
     });
     await submit(w);
-    expect(put).toHaveBeenCalledWith(
-      {
-        smtp: {
-          host: "smtp.acme.com",
-          port: 587,
-          username: "team",
-          password: "secret",
-          from: "team@acme.com",
-          fromName: "Acme",
-        },
+    expect(put).toHaveBeenCalledWith({
+      smtp: {
+        host: "smtp.acme.com",
+        port: 587,
+        username: "team",
+        password: "secret",
+        from: "team@acme.com",
+        fromName: "Acme",
       },
-      undefined
-    );
+    });
     expect(w.text()).toContain("We wrote to ana@acme.com");
     expect(document.activeElement?.id).toBe("organization-email-code");
 
     await at(w, "code").setValue("482913");
     await at(w, "code").trigger("submit");
     await flushPromises();
-    expect(confirm).toHaveBeenCalledWith({ code: "482913" }, undefined);
+    expect(confirm).toHaveBeenCalledWith({ code: "482913" });
     expect(w.text()).toContain(
       "Email leaves from team@acme.com since December 5, 2026"
     );
@@ -244,7 +234,7 @@ describe("the address an organization's email leaves from", () => {
       false
     );
     await submit(w);
-    expect(put).toHaveBeenCalledWith({ connectionId: "c9" }, undefined);
+    expect(put).toHaveBeenCalledWith({ connectionId: "c9" });
     expect(w.get("fieldset").text()).toContain("refused the user name");
     w.unmount();
   });
@@ -266,14 +256,14 @@ describe("the address an organization's email leaves from", () => {
     await at(w, "daily-max").setValue("500");
     await at(w, "daily-max").trigger("submit");
     await flushPromises();
-    expect(put).toHaveBeenCalledWith({ dailyMax: 500 }, undefined);
+    expect(put).toHaveBeenCalledWith({ dailyMax: 500 });
     expect(today().text()).toBe("400 of 500 emails sent today.");
     expect(today().find("svg").exists()).toBe(true);
 
     await at(w, "daily-max").setValue("");
     await at(w, "daily-max").trigger("submit");
     await flushPromises();
-    expect(put).toHaveBeenLastCalledWith({ dailyMax: 0 }, undefined);
+    expect(put).toHaveBeenLastCalledWith({ dailyMax: 0 });
     w.unmount();
   });
 
@@ -290,33 +280,6 @@ describe("the address an organization's email leaves from", () => {
     useDialog().confirm();
     await flushPromises();
     expect(del).toHaveBeenCalled();
-    w.unmount();
-  });
-
-  it("gives a product its own sender", async () => {
-    const w = await page(used, "en-US", ["office", "agent"]);
-    const get = vi
-      .spyOn(DefaultService, "getOrganizationEmail")
-      .mockResolvedValue({
-        ...platform,
-        defaultFrom: "team@acme.com",
-      } as never);
-    w.findComponent({ name: "SelectRoot" }).vm.$emit(
-      "update:modelValue",
-      "office"
-    );
-    await flushPromises();
-    expect(get).toHaveBeenCalledWith("office");
-    expect(at(w, "sender").text()).toContain("Email leaves from team@acme.com");
-    expect((at(w, "host").element as HTMLInputElement).value).toBe("");
-    expect(w.find('[data-testid="organization-email-reply-to"]').exists()).toBe(
-      false
-    );
-    const put = vi
-      .spyOn(DefaultService, "updateOrganizationEmail")
-      .mockResolvedValue(waiting as never);
-    await submit(w);
-    expect(put.mock.lastCall![1]).toBe("office");
     w.unmount();
   });
 

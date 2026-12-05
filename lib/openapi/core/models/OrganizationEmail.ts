@@ -6,19 +6,9 @@ import type { OrganizationEmailConnection } from './OrganizationEmailConnection'
 import type { OrganizationEmailDns } from './OrganizationEmailDns';
 import type { OrganizationEmailHealth } from './OrganizationEmailHealth';
 import type { OrganizationEmailPending } from './OrganizationEmailPending';
-import type { OrganizationEmailScopedSender } from './OrganizationEmailScopedSender';
 import type { OrganizationEmailSender } from './OrganizationEmailSender';
 export type OrganizationEmail = {
     platformFrom: string;
-    /**
-     * Used without an account here: the platform's address, or for a scope the organization's when it has one. Empty when that account cannot be read.
-     *
-     */
-    defaultFrom: string;
-    /**
-     * The account in use in every scope that has one.
-     */
-    senders: Array<OrganizationEmailScopedSender>;
     current?: OrganizationEmailSender;
     pending?: OrganizationEmailPending;
     replyTo?: string;

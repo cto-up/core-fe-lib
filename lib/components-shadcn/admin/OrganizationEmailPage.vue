@@ -10,26 +10,6 @@
         </p>
       </div>
 
-      <div v-if="scopes.length" class="space-y-1">
-        <Label for="organization-email-scope">
-          {{ $t("core.organizationEmail.scope") }}
-        </Label>
-        <Select v-model="scope" :disabled="busy" @update:model-value="load">
-          <SelectTrigger
-            id="organization-email-scope"
-            class="sm:w-96"
-            data-testid="organization-email-scope"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="s in [ALL, ...scopes]" :key="s" :value="s">
-              {{ $t(`core.organizationEmail.scopes.${s}`) }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
       <p v-if="failed" role="alert" class="text-error">
         {{ $t(`core.organizationEmail.${failed}`) }}
       </p>
@@ -95,7 +75,7 @@
               data-testid="organization-email-reset"
               @click="backToPlatform"
             >
-              {{ resetLabel }}
+              {{ $t("core.organizationEmail.reset") }}
             </Button>
           </CardContent>
         </Card>
@@ -287,7 +267,7 @@
           </CardContent>
         </Card>
 
-        <Card v-if="!own || settings.current" class="border">
+        <Card class="border">
           <CardContent class="p-4">
             <form class="space-y-2" novalidate @submit.prevent="saveReplyTo">
               <Label for="organization-email-reply-to">
@@ -397,13 +377,6 @@ import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
 import { useToast } from "../ui/toast";
 import { useDialog } from "../composables/useDialog";
 import { useErrors } from "../composables/useErrors";
@@ -411,7 +384,6 @@ import { ApiError } from "../../openapi/core/core/ApiError";
 import { DefaultService } from "../../openapi/core/services/DefaultService";
 import type { OrganizationEmail } from "../../openapi/core/models/OrganizationEmail";
 import type { OrganizationEmailRefusal } from "../../openapi/core/models/OrganizationEmailRefusal";
-import { OrganizationEmailScope } from "../../openapi/core/models/OrganizationEmailScope";
 import type { OrganizationEmailUpdate } from "../../openapi/core/models/OrganizationEmailUpdate";
 
 type FieldName =
@@ -421,23 +393,6 @@ type FieldName =
   | "password"
   | "from"
   | "fromName";
-
-const props = withDefaults(
-  defineProps<{
-    /** The products of this app whose emails may have their own sender. */
-    scopes?: `${OrganizationEmailScope}`[];
-  }>(),
-  { scopes: () => [] }
-);
-
-// radix-vue's Select cannot hold an empty-string value.
-const ALL = "all";
-const asked = new URLSearchParams(window.location.search).get("scope");
-const scope = ref<string>(props.scopes.find((s) => s === asked) ?? ALL);
-/** The scope to ask the API for; undefined is the organization's sender. */
-const own = computed(() =>
-  scope.value === ALL ? undefined : (scope.value as OrganizationEmailScope)
-);
 
 const { t, te, locale } = useI18n();
 const { toast } = useToast();
@@ -456,15 +411,14 @@ const replyTo = ref("");
 const dailyMax = ref<string | number>("");
 /** The connection to use; "" is a server given here. */
 const chosen = ref("");
-const EMPTY: Record<FieldName, string | number> = {
+const form = reactive<Record<FieldName, string | number>>({
   host: "",
   port: 587,
   username: "",
   password: "",
   from: "",
   fromName: "",
-};
-const form = reactive({ ...EMPTY });
+});
 const errors = reactive<
   Partial<
     Record<FieldName | "account" | "form" | "replyTo" | "dailyMax", string>
@@ -515,9 +469,9 @@ const FIELD_OF: Record<string, FieldName | "account" | "replyTo"> = {
 };
 
 const senderLine = computed(() => {
-  const { current, defaultFrom } = settings.value!;
-  if (!current && defaultFrom) {
-    return t("core.organizationEmail.leavesFrom", { from: defaultFrom });
+  const { current, platformFrom } = settings.value!;
+  if (!current) {
+    return t("core.organizationEmail.leavesFrom", { from: platformFrom });
   }
   if (!current?.from) return t("core.organizationEmail.leavesNowhere");
   return t("core.organizationEmail.leavesSince", {
@@ -581,13 +535,9 @@ const dnsMissing = computed(() => {
 
 /** Where an email nobody signed goes back to when no reply-to is set. */
 const repliesTo = computed(() => {
-  const { current, defaultFrom, platformFrom } = settings.value!;
-  return current?.from || defaultFrom || platformFrom;
+  const { current, platformFrom } = settings.value!;
+  return current?.from || platformFrom;
 });
-
-const resetLabel = computed(() =>
-  t(`core.organizationEmail.${own.value ? "resetScope" : "reset"}`)
-);
 
 const choices = computed(() => [
   ...settings.value!.connections,
@@ -693,7 +643,7 @@ async function test(body: OrganizationEmailUpdate) {
   clearErrors();
   busy.value = testing.value = true;
   try {
-    show(await DefaultService.updateOrganizationEmail(body, own.value));
+    show(await DefaultService.updateOrganizationEmail(body));
     editing.value = false;
     code.value = "";
     form.password = "";
@@ -753,12 +703,7 @@ async function confirm() {
   clearErrors();
   busy.value = true;
   try {
-    show(
-      await DefaultService.confirmOrganizationEmail(
-        { code: code.value },
-        own.value
-      )
-    );
+    show(await DefaultService.confirmOrganizationEmail({ code: code.value }));
     fillForm();
     toast({ title: t("core.organizationEmail.confirmed") });
   } catch (e) {
@@ -771,17 +716,17 @@ async function confirm() {
 
 async function backToPlatform() {
   const confirmed = await dialog({
-    title: resetLabel.value,
+    title: t("core.organizationEmail.reset"),
     message: t("core.organizationEmail.resetConfirm", {
-      from: settings.value!.defaultFrom,
+      from: settings.value!.platformFrom,
     }),
-    ok: resetLabel.value,
+    ok: t("core.organizationEmail.reset"),
   });
   if (!confirmed) return;
   busy.value = true;
   try {
-    await DefaultService.deleteOrganizationEmail(own.value);
-    show(await DefaultService.getOrganizationEmail(own.value));
+    await DefaultService.deleteOrganizationEmail();
+    show(await DefaultService.getOrganizationEmail());
     editing.value = false;
   } catch (e) {
     handleError(e);
@@ -794,12 +739,7 @@ async function save(field: "replyTo" | "dailyMax", value: string | number) {
   clearErrors();
   busy.value = true;
   try {
-    show(
-      await DefaultService.updateOrganizationEmail(
-        { [field]: value },
-        own.value
-      )
-    );
+    show(await DefaultService.updateOrganizationEmail({ [field]: value }));
     toast({ title: t("core.organizationEmail.saved") });
   } catch (e) {
     errors[field] = refusalOf(e)?.words;
@@ -821,21 +761,10 @@ function saveDailyMax() {
 }
 
 async function load() {
-  const asking = own.value;
-  clearErrors();
-  settings.value = null;
-  failed.value = "";
-  editing.value = false;
-  code.value = "";
   try {
-    const loaded = await DefaultService.getOrganizationEmail(asking);
-    if (asking !== own.value) return;
-    show(loaded);
-    Object.assign(form, EMPTY);
-    chosen.value = "";
+    show(await DefaultService.getOrganizationEmail());
     fillForm();
   } catch (e) {
-    if (asking !== own.value) return;
     failed.value =
       e instanceof ApiError && e.status === 403 ? "forbidden" : "failed";
   }
