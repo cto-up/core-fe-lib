@@ -15,6 +15,8 @@ const platform: OrganizationEmail = {
   platformFrom: "noreply@office.example",
   connections: [],
   sentToday: 0,
+  accountEmails: false,
+  required: false,
 };
 const server = {
   connectionId: "c1",
@@ -313,6 +315,47 @@ describe("the address an organization's email leaves from", () => {
     await flushPromises();
     expect(w.get('[role="alert"]').text()).toBe(
       enUS.core.organizationEmail.forbidden
+    );
+    w.unmount();
+  });
+
+  it("sends members' account emails by the server when ticked, and says what it costs (office#523)", async () => {
+    const put = vi
+      .spyOn(DefaultService, "updateOrganizationEmail")
+      .mockResolvedValue({ ...used, accountEmails: true } as never);
+    const w = await page(used);
+    expect(at(w, "sender").text()).toContain(
+      "Password and sign-in emails always leave"
+    );
+    expect(w.get("#organization-email-account-emails-help").text()).toContain(
+      "whatever their address's domain"
+    );
+    await at(w, "account-emails").trigger("click");
+    await flushPromises();
+    expect(put).toHaveBeenCalledWith({ accountEmails: true });
+    expect(at(w, "account-emails").attributes("data-state")).toBe("checked");
+    expect(at(w, "sender").text()).toContain(
+      "Password and sign-in emails of your members leave by your server"
+    );
+    w.unmount();
+
+    const failing = await page({
+      ...used,
+      accountEmails: true,
+      health: { failing: true, lastError: "auth", notSent: 1 },
+    });
+    expect(at(failing, "failing").text()).toContain(
+      "your members cannot reset their password"
+    );
+    failing.unmount();
+  });
+
+  it("is ticked and cannot be changed when the platform requires the server", async () => {
+    const w = await page({ ...used, required: true });
+    expect(at(w, "account-emails").attributes("data-state")).toBe("checked");
+    expect(at(w, "account-emails").attributes("disabled")).toBeDefined();
+    expect(w.get("#organization-email-account-emails-help").text()).toBe(
+      "Required by the platform."
     );
     w.unmount();
   });

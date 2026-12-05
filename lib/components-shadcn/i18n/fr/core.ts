@@ -168,6 +168,8 @@ export default {
       tenantId: "Organisation Id",
       name: "Nom",
       subdomain: "Subdomain",
+      mailServer: "Serveur de messagerie",
+      noMailServer: "Aucun",
       enableEmailLinkSignIn: "Activer le lien de connexion par Email",
       allowPasswordSignUp: "Autoriser l'inscription par mot de passe",
       allowSignUp: "Autoriser l'inscription",
@@ -531,6 +533,8 @@ export default {
       "Envoyez les invitations, les réunions et les rappels depuis votre adresse plutôt que la nôtre.",
     loading: "Chargement…",
     failed: "Les réglages n’ont pas pu être chargés. Rechargez la page.",
+    notEmailed:
+      "Pas envoyé par e-mail : votre organisation n’a pas de serveur de messagerie.",
     forbidden:
       "Cette page appartient à une organisation : ouvrez-la à l’adresse de l’organisation, en tant que l’un de ses administrateurs.",
     leavesFrom: "Les e-mails partent de {from}",
@@ -540,6 +544,21 @@ export default {
       "Les réglages de votre serveur ne peuvent pas être lus. Donnez-les à nouveau ci-dessous, ou utilisez notre adresse.",
     failing: "Aucun envoi depuis le {since} : {why}",
     notSent: "1 email n'est pas parti. | {n} emails ne sont pas partis.",
+    banner: {
+      missing:
+        "Votre organisation n’a pas de serveur de messagerie : ses e-mails ne partent pas tant que vous n’en ajoutez pas un.",
+      notSent:
+        "1 e-mail non envoyé depuis le {since}. | {n} e-mails non envoyés depuis le {since}.",
+      add: "Ajouter un serveur de messagerie",
+    },
+    membersOurs:
+      "Les e-mails de mot de passe et de connexion de vos membres partent par votre serveur. Ceux de vos administrateurs, et des personnes qui sont aussi dans une autre organisation, partent de {from}.",
+    noResets:
+      "Tant que cela dure, vos membres ne peuvent pas réinitialiser leur mot de passe.",
+    accountEmails: "Tous les e-mails à nos membres",
+    accountEmailsHelp:
+      "Les réinitialisations de mot de passe et les liens de connexion des personnes qui ne sont que dans cette organisation partent aussi par votre serveur, quel que soit le domaine de leur adresse. Si votre serveur tombe en panne, elles ne peuvent pas réinitialiser leur mot de passe. Ceux de vos administrateurs partent toujours de la plateforme.",
+    accountEmailsRequired: "Exigé par la plateforme.",
     alwaysOurs:
       "Les e-mails de mot de passe et de connexion partent toujours de {from}, pour que personne ne soit bloqué quand votre serveur est en panne.",
     dnsMissing:
@@ -730,6 +749,8 @@ export default {
       message_rejected: "Le serveur de messagerie a refusé le message",
       account_unavailable:
         "Le compte e-mail de l’organisation ne peut pas être lu",
+      no_mail_server:
+        "Votre organisation n’a pas de serveur de messagerie, et la plateforme en exige un",
       sign_in_again:
         "La boîte e-mail de l’organisation doit être connectée à nouveau",
       bounced: "L’adresse n’existe pas",

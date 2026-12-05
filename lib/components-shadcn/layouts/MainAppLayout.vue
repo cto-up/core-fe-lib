@@ -124,6 +124,7 @@
           <CloudOff class="h-4 w-4 shrink-0" aria-hidden="true" />
           {{ t("layout.offline") }}
         </div>
+        <NoMailServerBanner />
         <!-- A page is remounted on every path change, unless its route sets
           `meta.reuseView`: then going to another of its params (one page of a
           notebook to the next) keeps it mounted, and the page follows the
@@ -190,6 +191,7 @@ import { useAppStore } from "../stores/app-store";
 import { useAppNav } from "../composables/useAppNav";
 import { useHideOnScroll } from "../composables/useHideOnScroll";
 import { useShellOfflineBanner } from "../composables/useOfflineBanner";
+import NoMailServerBanner from "../primitives/NoMailServerBanner.vue";
 import { useAppUserMenu } from "../composables/useAppUserMenu";
 import { useRoleRefresh } from "../composables/useRoleRefresh";
 import { useShellUserMenu } from "../shell/nav-factory";

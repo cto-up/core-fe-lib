@@ -9,6 +9,15 @@ import type { OrganizationEmailPending } from './OrganizationEmailPending';
 import type { OrganizationEmailSender } from './OrganizationEmailSender';
 export type OrganizationEmail = {
     platformFrom: string;
+    /**
+     * Members' account emails (password reset, sign-in link…) leave by the organization's server too, for people in this organization only and not its administrators (office#523).
+     *
+     */
+    accountEmails: boolean;
+    /**
+     * The platform requires each organization's own server (office#522).
+     */
+    required: boolean;
     current?: OrganizationEmailSender;
     pending?: OrganizationEmailPending;
     replyTo?: string;

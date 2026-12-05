@@ -23,5 +23,6 @@ export type OrganizationEmailUpdate = {
      * 0 removes the limit.
      */
     dailyMax?: number;
+    accountEmails?: boolean;
 };
 

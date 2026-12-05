@@ -38,6 +38,17 @@
                 <TableHead>{{ t("core.tenant.fields.name") }}</TableHead>
                 <TableHead>{{ t("core.tenant.fields.subdomain") }}</TableHead>
                 <TableHead>Password Sign Up</TableHead>
+                <TableHead :aria-sort="byMailServer ? 'ascending' : undefined">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 hover:text-foreground"
+                    data-testid="tenant-sort-mail-server"
+                    @click="sortByMailServer"
+                  >
+                    {{ t("core.tenant.fields.mailServer") }}
+                    <ArrowUpDown class="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </TableHead>
                 <TableHead class="text-right"> Actions </TableHead>
               </TableRow>
             </TableHeader>
@@ -62,6 +73,14 @@
                   >
                     {{ row.allow_password_sign_up ? "Yes" : "No" }}
                   </Badge>
+                </TableCell>
+                <TableCell data-testid="tenant-mail-server">
+                  <span v-if="row.mailFrom" class="font-mono text-xs">
+                    {{ row.mailFrom }}
+                  </span>
+                  <span v-else class="text-muted-foreground">
+                    {{ t("core.tenant.fields.noMailServer") }}
+                  </span>
                 </TableCell>
                 <TableCell class="text-right">
                   <div class="flex justify-end gap-2">
@@ -138,7 +157,7 @@ import {
   DefaultService,
   type Tenant,
 } from "../../openapi/core";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import useListService, {
@@ -160,7 +179,15 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { Search, Plus, Users, Grid3x3, Trash2, Loader2 } from "lucide-vue-next";
+import {
+  ArrowUpDown,
+  Search,
+  Plus,
+  Users,
+  Grid3x3,
+  Trash2,
+  Loader2,
+} from "lucide-vue-next";
 import BPagination from "../primitives/BPagination.vue";
 
 const props = withDefaults(
@@ -231,6 +258,19 @@ onMounted(() => {
     filter: filter.value,
   });
 });
+
+/** The organizations without their own mail server first (office#524). */
+const byMailServer = computed(() => pagination.value.sortBy === "mail_server");
+
+function sortByMailServer() {
+  pagination.value.sortBy = byMailServer.value ? "" : "mail_server";
+  pagination.value.page = 1;
+  onRequest({
+    getCellValue,
+    pagination: pagination.value,
+    filter: filter.value,
+  });
+}
 
 const onRowSelect = (tenantID: string) => {
   void router.push({

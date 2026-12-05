@@ -166,6 +166,8 @@ export default {
       tenantId: "Organization Id",
       name: "Name",
       subdomain: "Subdomain",
+      mailServer: "Mail server",
+      noMailServer: "None",
       enableEmailLinkSignIn: "Enable Email Link Sign in",
       allowPasswordSignUp: "Allow Password Sign Up",
       allowSignUp: "Allow Sign Up",
@@ -524,6 +526,7 @@ export default {
       "Send invitations, meetings and reminders from your own address instead of ours.",
     loading: "Loading…",
     failed: "The settings could not be loaded. Reload the page.",
+    notEmailed: "Not emailed: your organization has no mail server.",
     forbidden:
       "This page belongs to an organization: open it at the organization's own address, as one of its administrators.",
     leavesFrom: "Email leaves from {from}",
@@ -533,6 +536,20 @@ export default {
       "Your mail server's settings cannot be read. Give them again below, or use our address.",
     failing: "Not sending since {since}: {why}",
     notSent: "1 email did not leave. | {n} emails did not leave.",
+    banner: {
+      missing:
+        "Your organization has no mail server: its email does not leave until you add one.",
+      notSent:
+        "1 email not sent since {since}. | {n} emails not sent since {since}.",
+      add: "Add a mail server",
+    },
+    membersOurs:
+      "Password and sign-in emails of your members leave by your server. Those of your administrators, and of people who are also in another organization, leave from {from}.",
+    noResets: "While it lasts, your members cannot reset their password.",
+    accountEmails: "Every email to our members",
+    accountEmailsHelp:
+      "Password resets and sign-in links of people in this organization only leave by your server too, whatever their address's domain. If your server fails, they cannot reset their password. Your administrators' still leave from the platform.",
+    accountEmailsRequired: "Required by the platform.",
     alwaysOurs:
       "Password and sign-in emails always leave from {from}, so that nobody is locked out when your server is down.",
     dnsMissing:
@@ -717,6 +734,8 @@ export default {
       recipient_rejected: "The mail server refused the recipient",
       message_rejected: "The mail server refused the message",
       account_unavailable: "The organization's email account cannot be read",
+      no_mail_server:
+        "Your organization has no mail server, and the platform requires one",
       sign_in_again: "The organization's mailbox must be connected again",
       bounced: "The address does not exist",
       complained: "Reported as spam",

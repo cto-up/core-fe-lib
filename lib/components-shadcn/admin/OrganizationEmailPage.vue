@@ -33,9 +33,12 @@
                 <p class="break-words font-medium">{{ senderLine }}</p>
                 <p class="text-sm text-muted-foreground">
                   {{
-                    $t("core.organizationEmail.alwaysOurs", {
-                      from: settings.platformFrom,
-                    })
+                    $t(
+                      accountEmails
+                        ? "core.organizationEmail.membersOurs"
+                        : "core.organizationEmail.alwaysOurs",
+                      { from: settings.platformFrom }
+                    )
                   }}
                 </p>
               </div>
@@ -48,6 +51,9 @@
             >
               <p>{{ failing.why }}</p>
               <p>{{ failing.notSent }}</p>
+              <p v-if="accountEmails">
+                {{ $t("core.organizationEmail.noResets") }}
+              </p>
             </div>
             <p
               v-else-if="settings.current && !settings.current.readable"
@@ -311,6 +317,44 @@
         </Card>
 
         <Card v-if="settings.current" class="border">
+          <CardContent class="space-y-2 p-4">
+            <div class="flex items-start gap-3">
+              <Checkbox
+                id="organization-email-account-emails"
+                class="mt-0.5"
+                :checked="accountEmails"
+                :disabled="busy || settings.required"
+                aria-describedby="organization-email-account-emails-help"
+                data-testid="organization-email-account-emails"
+                @update:checked="(on: boolean) => save('accountEmails', on)"
+              />
+              <div class="min-w-0 space-y-1">
+                <Label for="organization-email-account-emails">
+                  {{ $t("core.organizationEmail.accountEmails") }}
+                </Label>
+                <p
+                  id="organization-email-account-emails-help"
+                  :role="errors.accountEmails ? 'alert' : undefined"
+                  :class="[
+                    'text-sm',
+                    errors.accountEmails
+                      ? 'text-error'
+                      : 'text-muted-foreground',
+                  ]"
+                >
+                  {{
+                    errors.accountEmails ||
+                    (settings.required
+                      ? $t("core.organizationEmail.accountEmailsRequired")
+                      : $t("core.organizationEmail.accountEmailsHelp"))
+                  }}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card v-if="settings.current" class="border">
           <CardContent class="p-4">
             <form class="space-y-2" novalidate @submit.prevent="saveDailyMax">
               <Label for="organization-email-daily-max">
@@ -375,6 +419,7 @@ import { useI18n } from "vue-i18n";
 import { Loader2, Mail, TriangleAlert } from "lucide-vue-next";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
+import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { useToast } from "../ui/toast";
@@ -421,7 +466,10 @@ const form = reactive<Record<FieldName, string | number>>({
 });
 const errors = reactive<
   Partial<
-    Record<FieldName | "account" | "form" | "replyTo" | "dailyMax", string>
+    Record<
+      FieldName | "account" | "form" | "replyTo" | "dailyMax" | "accountEmails",
+      string
+    >
   >
 >({});
 
@@ -483,6 +531,13 @@ const senderLine = computed(() => {
       : "",
   });
 });
+
+/** Members' account emails leave by the organization's server too (office#523). */
+const accountEmails = computed(
+  () =>
+    !!settings.value?.current &&
+    (settings.value.accountEmails || settings.value.required)
+);
 
 const failing = computed(() => {
   const health = settings.value?.health;
@@ -735,7 +790,10 @@ async function backToPlatform() {
   }
 }
 
-async function save(field: "replyTo" | "dailyMax", value: string | number) {
+async function save(
+  field: "replyTo" | "dailyMax" | "accountEmails",
+  value: string | number | boolean
+) {
   clearErrors();
   busy.value = true;
   try {

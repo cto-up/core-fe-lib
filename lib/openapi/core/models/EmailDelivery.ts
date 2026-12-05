@@ -27,7 +27,7 @@ export type EmailDelivery = {
     status: EmailDeliveryStatus;
     smtpCode?: number | null;
     /**
-     * compose | dial | tls | auth | timeout | connection | account_unavailable | sender_rejected | recipient_rejected | message_rejected; for a suppressed email: bounced | complained | sender_stopped
+     * compose | dial | tls | auth | timeout | connection | account_unavailable | no_mail_server | sender_rejected | recipient_rejected | message_rejected; for a suppressed email: bounced | complained | sender_stopped
      *
      */
     errorClass?: string | null;

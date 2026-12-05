@@ -1470,7 +1470,7 @@ export class DefaultService {
      *
      * @param page page number
      * @param pageSize maximum number of results to return
-     * @param sortBy field to sort by
+     * @param sortBy field to sort by; mail_server puts the organizations without their own server first
      * @param order sort order
      * @param q case-insensitive substring match on tenant name or subdomain
      * @param resellerId filter by reseller id
@@ -2211,6 +2211,45 @@ export class DefaultService {
             mediaType: 'application/json',
             errors: {
                 422: `the code is wrong, or no longer valid`,
+            },
+        });
+    }
+    /**
+     * For the banner on every admin page: whether the platform requires the organization's own mail server and it has none, and what was not sent since its settings last changed (office#524). CUSTOMER_ADMIN and above.
+     *
+     * @returns any the status
+     * @throws ApiError
+     */
+    public static getOrganizationEmailStatus(): CancelablePromise<{
+        serverMissing: boolean;
+        notSent: number;
+        /**
+         * the first email not sent
+         */
+        since?: string;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/organization-email/status',
+        });
+    }
+    /**
+     * Whether an email of that kind would leave for this organization now: false when the platform requires the organization's own mail server and it has none (office#522). Any member, so that a page can say so where a person sends.
+     *
+     * @param kind the email's kind, such as office.meeting_invitation
+     * @returns any whether it would leave
+     * @throws ApiError
+     */
+    public static canSendOrganizationEmail(
+        kind: string,
+    ): CancelablePromise<{
+        canSend: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/organization-email/can-send',
+            query: {
+                'kind': kind,
             },
         });
     }
