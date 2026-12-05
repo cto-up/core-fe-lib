@@ -531,6 +531,8 @@ export default {
       "Envoyez les invitations, les réunions et les rappels depuis votre adresse plutôt que la nôtre.",
     loading: "Chargement…",
     failed: "Les réglages n’ont pas pu être chargés. Rechargez la page.",
+    forbidden:
+      "Cette page appartient à une organisation : ouvrez-la à l’adresse de l’organisation, en tant que l’un de ses administrateurs.",
     scope: "Emails de",
     scopes: {
       all: "Toute l'organisation",
@@ -586,7 +588,8 @@ export default {
     testHelp:
       "Nous vous envoyons un code par ce serveur. Rien ne change tant que vous ne l’avez pas saisi.",
     replyTo: "Les réponses vont à",
-    replyToHelp: "Vide : à l’adresse d’où vient l’e-mail.",
+    replyToHelp:
+      "Un e-mail envoyé par une personne lui renvoie les réponses. Les autres : à cette adresse ou, si elle est vide, à {from}.",
     save: "Enregistrer",
     saved: "Enregistré",
     dailyMax: "Au plus par jour",

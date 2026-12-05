@@ -320,6 +320,40 @@ describe("the address an organization's email leaves from", () => {
     w.unmount();
   });
 
+  it("says where replies go when nobody signed the email", async () => {
+    const w = await page(used);
+    expect(w.get("#organization-email-reply-to-help").text()).toBe(
+      "Emails a person sends get replies to that person. Others: to this address or, if empty, to team@acme.com."
+    );
+    w.unmount();
+  });
+
+  it("tells a caller who is not the organization's administrator, rather than to reload", async () => {
+    vi.spyOn(DefaultService, "getOrganizationEmail").mockRejectedValue(
+      refusal(
+        { message: "an administrator of the organization is required" },
+        403
+      )
+    );
+    const w = mount(OrganizationEmailPage, {
+      global: {
+        plugins: [
+          createPinia(),
+          createI18n({
+            legacy: false,
+            locale: "en-US",
+            messages: { "en-US": enUS, fr },
+          }),
+        ],
+      },
+    });
+    await flushPromises();
+    expect(w.get('[role="alert"]').text()).toBe(
+      enUS.core.organizationEmail.forbidden
+    );
+    w.unmount();
+  });
+
   it("has every sentence in French too", async () => {
     expect(Object.keys(fr.core.organizationEmail.refusals)).toEqual(
       Object.keys(enUS.core.organizationEmail.refusals)

@@ -31,9 +31,13 @@
       </div>
 
       <p v-if="failed" role="alert" class="text-error">
-        {{ $t("core.organizationEmail.failed") }}
+        {{ $t(`core.organizationEmail.${failed}`) }}
       </p>
-      <p v-else-if="!settings" class="text-muted-foreground">
+      <p
+        v-else-if="!settings"
+        class="flex items-center gap-2 text-muted-foreground"
+      >
+        <Loader2 class="h-4 w-4 animate-spin" aria-hidden="true" />
         {{ $t("core.organizationEmail.loading") }}
       </p>
 
@@ -137,6 +141,11 @@
               </div>
               <div class="flex flex-wrap gap-2">
                 <Button type="submit" :disabled="busy || code.trim() === ''">
+                  <Loader2
+                    v-if="busy"
+                    class="mr-2 h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                   {{ $t("core.organizationEmail.confirm") }}
                 </Button>
                 <Button
@@ -248,6 +257,11 @@
                   :disabled="busy"
                   data-testid="organization-email-test"
                 >
+                  <Loader2
+                    v-if="testing"
+                    class="mr-2 h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                   {{
                     $t(
                       testing
@@ -280,16 +294,17 @@
                 {{ $t("core.organizationEmail.replyTo") }}
               </Label>
               <div class="flex flex-wrap gap-2">
-                <Input
-                  id="organization-email-reply-to"
-                  v-model="replyTo"
-                  type="email"
-                  autocomplete="off"
-                  class="min-w-0 flex-1 basis-56"
-                  :aria-invalid="!!errors.replyTo"
-                  aria-describedby="organization-email-reply-to-help"
-                  data-testid="organization-email-reply-to"
-                />
+                <div class="min-w-0 flex-1 basis-56">
+                  <Input
+                    id="organization-email-reply-to"
+                    v-model="replyTo"
+                    type="email"
+                    autocomplete="off"
+                    :aria-invalid="!!errors.replyTo"
+                    aria-describedby="organization-email-reply-to-help"
+                    data-testid="organization-email-reply-to"
+                  />
+                </div>
                 <Button
                   type="submit"
                   variant="outline"
@@ -306,7 +321,10 @@
                 class="text-sm"
                 :class="errors.replyTo ? 'text-error' : 'text-muted-foreground'"
               >
-                {{ errors.replyTo || $t("core.organizationEmail.replyToHelp") }}
+                {{
+                  errors.replyTo ||
+                  $t("core.organizationEmail.replyToHelp", { from: repliesTo })
+                }}
               </p>
             </form>
           </CardContent>
@@ -374,7 +392,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { Mail, TriangleAlert } from "lucide-vue-next";
+import { Loader2, Mail, TriangleAlert } from "lucide-vue-next";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
 import { Input } from "../ui/input";
@@ -427,7 +445,8 @@ const { dialog } = useDialog();
 const { handleError } = useErrors();
 
 const settings = ref<OrganizationEmail | null>(null);
-const failed = ref(false);
+/** The i18n key of why the settings did not load; "" while they have. */
+const failed = ref<"" | "failed" | "forbidden">("");
 const busy = ref(false);
 const testing = ref(false);
 const editing = ref(false);
@@ -558,6 +577,12 @@ const dnsMissing = computed(() => {
     domain: dns.domain,
     records: new Intl.ListFormat(locale.value).format(records),
   });
+});
+
+/** Where an email nobody signed goes back to when no reply-to is set. */
+const repliesTo = computed(() => {
+  const { current, defaultFrom, platformFrom } = settings.value!;
+  return current?.from || defaultFrom || platformFrom;
 });
 
 const resetLabel = computed(() =>
@@ -799,7 +824,8 @@ async function load() {
   const asking = own.value;
   clearErrors();
   settings.value = null;
-  failed.value = editing.value = false;
+  failed.value = "";
+  editing.value = false;
   code.value = "";
   try {
     const loaded = await DefaultService.getOrganizationEmail(asking);
@@ -808,8 +834,10 @@ async function load() {
     Object.assign(form, EMPTY);
     chosen.value = "";
     fillForm();
-  } catch {
-    if (asking === own.value) failed.value = true;
+  } catch (e) {
+    if (asking !== own.value) return;
+    failed.value =
+      e instanceof ApiError && e.status === 403 ? "forbidden" : "failed";
   }
 }
 

@@ -524,6 +524,8 @@ export default {
       "Send invitations, meetings and reminders from your own address instead of ours.",
     loading: "Loading…",
     failed: "The settings could not be loaded. Reload the page.",
+    forbidden:
+      "This page belongs to an organization: open it at the organization's own address, as one of its administrators.",
     scope: "Emails of",
     scopes: {
       all: "The whole organization",
@@ -578,7 +580,8 @@ export default {
     testHelp:
       "We send you a code through this server. Nothing changes until you type it.",
     replyTo: "Replies go to",
-    replyToHelp: "Empty: to the address the email came from.",
+    replyToHelp:
+      "Emails a person sends get replies to that person. Others: to this address or, if empty, to {from}.",
     save: "Save",
     saved: "Saved",
     dailyMax: "At most per day",
