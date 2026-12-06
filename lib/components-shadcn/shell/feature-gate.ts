@@ -11,6 +11,16 @@ export function modulePrivilege(module: HubModule): Role | undefined {
   return module.requiredPrivilege;
 }
 
+/** True when no feature is required, or when any of the listed ones is on. */
+export function hasRequiredFeature(
+  required: HubModule["requiredFeature"],
+  features: Record<string, boolean> | undefined
+): boolean {
+  if (!required || required.length === 0) return true;
+  const keys = typeof required === "string" ? [required] : required;
+  return keys.some((k) => !!features?.[k]);
+}
+
 /**
  * Checks whether a module should be enabled given raw store values.
  * Safe to call outside Vue setup context (e.g., in router guards).
@@ -20,9 +30,7 @@ export function isModuleEnabledForUser(
   features: Record<string, boolean> | undefined,
   hasPrivilege: (role: Role) => boolean
 ): boolean {
-  if (module.requiredFeature && !features?.[module.requiredFeature]) {
-    return false;
-  }
+  if (!hasRequiredFeature(module.requiredFeature, features)) return false;
   const required = modulePrivilege(module);
   return !required || hasPrivilege(required);
 }

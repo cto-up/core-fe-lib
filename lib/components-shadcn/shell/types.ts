@@ -43,8 +43,12 @@ export interface HubModule {
   name: string;
 
   // Feature gating
-  /** Key in tenant.features that must be truthy to enable this module */
-  requiredFeature?: string;
+  /**
+   * Key in tenant.features that must be truthy to enable this module. A list
+   * means any one of them: a module several engines share (the guard library,
+   * read by agents and workflows) shows when either is on.
+   */
+  requiredFeature?: string | readonly string[];
   /** Minimum privilege level to see this module (hierarchical) */
   requiredPrivilege?: Role;
   /** Shorthand for `requiredPrivilege: Role.ADMIN` */
