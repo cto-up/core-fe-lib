@@ -6,70 +6,91 @@
         : 'border rounded-md overflow-hidden'
     "
   >
-    <div
+    <Teleport
       v-if="(rawToggle && markdown) || tips.length"
-      class="relative mb-2 flex items-center justify-end gap-1"
+      :to="controlsTo || 'body'"
+      :disabled="!controlsTo"
+      defer
     >
-      <button
-        type="button"
-        class="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-        :aria-label="t('editor.tips.title')"
-        :aria-expanded="helpOpen"
-        :title="t('editor.tips.title')"
-        data-test="md-help"
-        @mousedown.prevent
-        @click="helpOpen = !helpOpen"
-      >
-        <CircleHelp class="h-4 w-4" />
-      </button>
       <div
-        v-if="helpOpen"
-        class="absolute right-0 top-full z-20 mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-3 text-sm shadow-ambient"
-        role="dialog"
-        :aria-label="t('editor.tips.title')"
-        data-test="md-help-panel"
-        @keydown.esc="helpOpen = false"
-      >
-        <p class="mb-2 font-semibold">{{ t("editor.tips.title") }}</p>
-        <dl class="space-y-1.5">
-          <div v-for="tip in allTips" :key="tip.keys" class="flex gap-3">
-            <dt class="w-28 shrink-0 font-mono text-xs text-muted-foreground">
-              {{ tip.keys }}
-            </dt>
-            <dd>{{ tip.label }}</dd>
-          </div>
-        </dl>
-      </div>
-      <div
-        v-if="rawToggle && markdown"
-        role="group"
-        :aria-label="t('editor.view')"
-        class="inline-flex rounded-md bg-muted p-0.5 text-xs"
+        class="relative flex items-center justify-end gap-1"
+        :class="controlsTo ? '' : 'mb-2'"
+        data-test="md-controls"
       >
         <button
           type="button"
-          class="rounded px-2 py-1"
-          :class="!raw ? 'bg-background shadow-sm' : 'text-muted-foreground'"
-          :aria-pressed="!raw"
-          data-test="md-mode-visual"
+          class="rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          :class="controlsTo ? 'grid h-10 w-10 place-items-center' : 'p-1'"
+          :aria-label="t('editor.tips.title')"
+          :aria-expanded="helpOpen"
+          :title="t('editor.tips.title')"
+          data-test="md-help"
           @mousedown.prevent
-          @click="setRaw(false)"
+          @click="helpOpen = !helpOpen"
         >
-          {{ t("editor.visual") }}
+          <CircleHelp class="h-4 w-4" />
         </button>
-        <button
-          type="button"
-          class="rounded px-2 py-1"
-          :class="raw ? 'bg-background shadow-sm' : 'text-muted-foreground'"
-          :aria-pressed="raw"
-          data-test="md-mode-markdown"
-          @mousedown.prevent
-          @click="setRaw(true)"
+        <div
+          v-if="helpOpen"
+          class="absolute right-0 top-full z-20 mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-3 text-sm shadow-ambient"
+          role="dialog"
+          :aria-label="t('editor.tips.title')"
+          data-test="md-help-panel"
+          @keydown.esc="helpOpen = false"
         >
-          {{ t("editor.markdown") }}
-        </button>
+          <p class="mb-2 font-semibold">{{ t("editor.tips.title") }}</p>
+          <dl class="space-y-1.5">
+            <div v-for="tip in allTips" :key="tip.keys" class="flex gap-3">
+              <dt class="w-28 shrink-0 font-mono text-xs text-muted-foreground">
+                {{ tip.keys }}
+              </dt>
+              <dd>{{ tip.label }}</dd>
+            </div>
+          </dl>
+        </div>
+        <div
+          v-if="rawToggle && markdown"
+          role="group"
+          :aria-label="t('editor.view')"
+          class="inline-flex rounded-md bg-muted p-0.5 text-xs"
+        >
+          <button
+            type="button"
+            class="rounded"
+            :class="[
+              controlsTo ? 'grid h-8 w-9 place-items-center' : 'px-2 py-1',
+              !raw ? 'bg-background shadow-sm' : 'text-muted-foreground',
+            ]"
+            :aria-pressed="!raw"
+            :aria-label="controlsTo ? t('editor.visual') : undefined"
+            :title="controlsTo ? t('editor.visual') : undefined"
+            data-test="md-mode-visual"
+            @mousedown.prevent
+            @click="setRaw(false)"
+          >
+            <PenLine v-if="controlsTo" class="h-4 w-4" aria-hidden="true" />
+            <template v-else>{{ t("editor.visual") }}</template>
+          </button>
+          <button
+            type="button"
+            class="rounded"
+            :class="[
+              controlsTo ? 'grid h-8 w-9 place-items-center' : 'px-2 py-1',
+              raw ? 'bg-background shadow-sm' : 'text-muted-foreground',
+            ]"
+            :aria-pressed="raw"
+            :aria-label="controlsTo ? t('editor.markdown') : undefined"
+            :title="controlsTo ? t('editor.markdown') : undefined"
+            data-test="md-mode-markdown"
+            @mousedown.prevent
+            @click="setRaw(true)"
+          >
+            <Code v-if="controlsTo" class="h-4 w-4" aria-hidden="true" />
+            <template v-else>{{ t("editor.markdown") }}</template>
+          </button>
+        </div>
       </div>
-    </div>
+    </Teleport>
     <div
       v-show="!raw"
       :class="
@@ -243,6 +264,8 @@ import { useI18n } from "vue-i18n";
 import {
   Camera,
   CircleHelp,
+  Code,
+  PenLine,
   BetweenHorizontalEnd,
   BetweenVerticalEnd,
   ChevronDown,
@@ -330,6 +353,9 @@ const props = defineProps({
   },
   // Markdown mode: a Visual | Markdown switch to edit the raw source.
   rawToggle: { type: Boolean, default: false },
+  // A selector to render the ? and Visual | Markdown controls into, such as
+  // a page's top bar; they then show as icons. Empty keeps them above the text.
+  controlsTo: { type: String, default: "" },
   // A + and a drag grip beside each top-level block; Alt+Shift+↑/↓ moves it.
   blockHandles: { type: Boolean, default: false },
   // Code blocks of these languages render through the component, given

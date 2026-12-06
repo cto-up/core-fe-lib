@@ -148,6 +148,33 @@ describe("MarkdownEditor", () => {
     w.unmount();
   });
 
+  it("renders its controls into controlsTo, as labelled icons", async () => {
+    const bar = document.createElement("div");
+    bar.id = "md-bar";
+    document.body.appendChild(bar);
+    const w = mount(MarkdownEditor, {
+      props: {
+        initialContent: "Text.",
+        format: "markdown",
+        rawToggle: true,
+        controlsTo: "#md-bar",
+      },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    const markdown = bar.querySelector('[data-test="md-mode-markdown"]');
+    expect(markdown?.getAttribute("aria-label")).toBe("Markdown");
+    expect(markdown?.textContent?.trim()).toBe("");
+    expect(w.find('[data-test="md-controls"]').exists()).toBe(false);
+    (markdown as HTMLButtonElement).click();
+    await nextTick();
+    expect(w.find('[data-test="markdown-source"]').exists()).toBe(true);
+    w.unmount();
+    bar.remove();
+  });
+
   it("edits the raw Markdown as one change and shows it back in Visual", async () => {
     const w = mount(MarkdownEditor, {
       props: {
