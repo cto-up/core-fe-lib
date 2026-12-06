@@ -200,13 +200,13 @@
       v-show="!raw"
       ref="surface"
       class="relative"
-      :class="blockHandles ? 'pl-12' : ''"
+      :class="blockHandles ? 'md:pl-12' : ''"
       @mousemove="(e) => surface && handle.track(e, surface)"
       @mouseleave="handle.state.visible = false"
     >
       <div
         v-if="blockHandles && handle.state.visible"
-        class="absolute left-0 z-10 flex items-center text-muted-foreground"
+        class="absolute left-0 z-10 hidden items-center text-muted-foreground md:flex"
         :style="{ top: `${handle.state.top}px` }"
       >
         <button
