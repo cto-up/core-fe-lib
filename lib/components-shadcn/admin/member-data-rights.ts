@@ -36,6 +36,10 @@ export function memberDataRights(tenantId?: string) {
           )
         : DefaultService.scheduleMemberAccountDeletion(userId, body);
     },
+    erase: (userId: string) =>
+      tenantId
+        ? DefaultService.eraseRemovedMemberFromSuperAdmin(tenantId, userId)
+        : DefaultService.eraseRemovedMember(userId),
   };
 }
 
@@ -57,6 +61,8 @@ export function refusalText(
       return t("core.user.dataRights.refused.otherTenants", { name });
     case MemberActionRefusal.reason.DELETION_ALREADY_SCHEDULED:
       return t("core.user.dataRights.refused.alreadyScheduled", { name });
+    case MemberActionRefusal.reason.MEMBER_STILL_ACTIVE:
+      return t("core.user.dataRights.refused.stillActive", { name });
     default:
       return err.body?.message ?? null;
   }

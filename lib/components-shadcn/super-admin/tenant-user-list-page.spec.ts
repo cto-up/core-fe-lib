@@ -104,4 +104,21 @@ describe("super-admin tenant user list", () => {
     expect(reactivate).toHaveBeenCalledWith("t1", "jean");
     expect(list.mock.calls.length).toBeGreaterThan(before);
   });
+
+  it("offers to erase a removed member, behind a confirmation", async () => {
+    const { wrapper } = await mountPage();
+    const button = wrapper
+      .get('[data-testid="user-row-jean"]')
+      .findAll("button")
+      .find((b) => b.text().includes("Erase data"))!;
+    await button.trigger("click");
+    await flushPromises();
+    expect(document.body.textContent).toContain(
+      "Erase Jean's data in this organization?"
+    );
+    expect(wrapper.get('[data-testid="user-row-ada"]').text()).not.toContain(
+      "Erase data"
+    );
+    wrapper.unmount();
+  });
 });

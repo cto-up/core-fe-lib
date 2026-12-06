@@ -2415,6 +2415,31 @@ export class DefaultService {
         });
     }
     /**
+     * Erase a removed member's data in this organization
+     * Erases now what this organization holds about a member who was already removed from it: every module's tenant-scoped data (the same erasure the dormancy sweep runs once the return window has passed), then the membership row itself. Nothing outside this organization is touched; erasing the person from the platform is closing the account. Irreversible: the member can no longer be reactivated with their history. The tenant is the request's host, like every /admin-api call.
+     *
+     * @param userid
+     * @returns void
+     * @throws ApiError
+     */
+    public static eraseRemovedMember(
+        userid: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/admin-api/v1/users/{userid}/erasure',
+            path: {
+                'userid': userid,
+            },
+            errors: {
+                403: `The caller acted on themselves, or on somebody who outranks them`,
+                404: `The user has no membership in this tenant`,
+                409: `Refused with \`member_still_active\` (or \`pending\`): only a removed member is erased. Remove them first, which also asks about what they own.
+                `,
+            },
+        });
+    }
+    /**
      * Export a member's data on their behalf
      * The same document as GET /api/v1/users/me/export, for a member of the tenant. The tenant is the one named in the path. Recorded in the personal-data access log as `core.user_export`. Never oneself (use /users/me/export) and never somebody who outranks the caller.
      *
@@ -2527,6 +2552,34 @@ export class DefaultService {
                 403: `The caller acted on themselves, or on somebody who outranks them`,
                 404: `The user is not an active member of this tenant`,
                 409: `Refused: \`member_of_other_tenants\` when a tenant ADMIN (not a SUPER_ADMIN) acts on somebody who also belongs to another active organization; \`deletion_already_scheduled\` when a closure is already pending.
+                `,
+            },
+        });
+    }
+    /**
+     * Erase a removed member's data in this organization
+     * Erases now what this organization holds about a member who was already removed from it: every module's tenant-scoped data (the same erasure the dormancy sweep runs once the return window has passed), then the membership row itself. Nothing outside this organization is touched; erasing the person from the platform is closing the account. Irreversible: the member can no longer be reactivated with their history. The tenant is the one named in the path.
+     *
+     * @param tenantid
+     * @param userid
+     * @returns void
+     * @throws ApiError
+     */
+    public static eraseRemovedMemberFromSuperAdmin(
+        tenantid: string,
+        userid: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/superadmin-api/v1/tenants/{tenantid}/users/{userid}/erasure',
+            path: {
+                'tenantid': tenantid,
+                'userid': userid,
+            },
+            errors: {
+                403: `The caller acted on themselves, or on somebody who outranks them`,
+                404: `The user has no membership in this tenant`,
+                409: `Refused with \`member_still_active\` (or \`pending\`): only a removed member is erased. Remove them first, which also asks about what they own.
                 `,
             },
         });

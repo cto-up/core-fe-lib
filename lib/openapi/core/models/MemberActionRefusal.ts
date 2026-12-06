@@ -14,6 +14,7 @@ export namespace MemberActionRefusal {
     export enum reason {
         MEMBER_OF_OTHER_TENANTS = 'member_of_other_tenants',
         DELETION_ALREADY_SCHEDULED = 'deletion_already_scheduled',
+        MEMBER_STILL_ACTIVE = 'member_still_active',
     }
 }
 

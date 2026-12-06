@@ -302,7 +302,18 @@ export default {
         done: "Le compte de {name} sera supprimé le {date}.",
         failed: "Impossible de fermer ce compte.",
       },
+      erase: {
+        action: "Effacer les données",
+        title: "Effacer les données de {name} dans cette organisation ?",
+        body: "Tout ce que cette organisation détient sur {name} est supprimé maintenant : progression, inscriptions, conversations et autre activité ici, puis l'appartenance elle-même. C'est définitif, et {name} ne pourra plus être réactivé(e) avec son historique. Son compte et ses autres organisations ne sont pas touchés ; pour effacer la personne de la plateforme, fermez son compte.",
+        typeToConfirm: "Saisissez {email} pour confirmer",
+        confirm: "Effacer définitivement",
+        done: "Les données de {name} dans cette organisation ont été effacées.",
+        failed: "Impossible d'effacer les données de ce membre.",
+      },
       refused: {
+        stillActive:
+          "Seul un membre retiré peut être effacé. Retirez d'abord {name} de l'organisation.",
         title: "Action non autorisée ici",
         otherTenants:
           "{name} appartient aussi à une autre organisation ; ses données là-bas ne sont pas les vôtres à exporter ou à fermer. Un administrateur de la plateforme peut le faire, ou {name} depuis son compte.",

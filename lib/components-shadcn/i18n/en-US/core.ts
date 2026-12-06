@@ -299,7 +299,18 @@ export default {
         done: "{name}'s account will be deleted on {date}.",
         failed: "Could not close this account.",
       },
+      erase: {
+        action: "Erase data",
+        title: "Erase {name}'s data in this organization?",
+        body: "Everything this organization holds about {name} is deleted now: progress, enrollments, conversations and other activity here, then the membership itself. It cannot be undone, and {name} can no longer be reactivated with their history. Their account and other organizations are not touched; to erase the person from the platform, close the account.",
+        typeToConfirm: "Type {email} to confirm",
+        confirm: "Erase permanently",
+        done: "{name}'s data in this organization was erased.",
+        failed: "Could not erase this member's data.",
+      },
       refused: {
+        stillActive:
+          "Only a removed member can be erased. Remove {name} from the organization first.",
         title: "Not allowed here",
         otherTenants:
           "{name} also belongs to another organization; their data there is not yours to export or close. A platform administrator can do it, or {name} can do it from their account.",

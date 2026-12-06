@@ -83,16 +83,26 @@
                 </TableCell>
                 <TableCell class="text-right">
                   <div class="flex items-center justify-end gap-1">
-                    <Button
-                      v-if="row.membership_status === 'inactive'"
-                      variant="ghost"
-                      size="sm"
-                      :disabled="reactivating === row.id"
-                      @click="reactivate(row.id)"
-                    >
-                      <RotateCcw class="mr-2 h-4 w-4" />
-                      {{ t("core.user.status.reactivate") }}
-                    </Button>
+                    <template v-if="row.membership_status === 'inactive'">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        :disabled="reactivating === row.id"
+                        @click="reactivate(row.id)"
+                      >
+                        <RotateCcw class="mr-2 h-4 w-4" />
+                        {{ t("core.user.status.reactivate") }}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        class="text-destructive"
+                        @click="erasing = row"
+                      >
+                        <Trash2 class="mr-2 h-4 w-4" />
+                        {{ t("core.user.dataRights.erase.action") }}
+                      </Button>
+                    </template>
                     <MemberDataRightsMenu
                       v-else-if="isActive(row)"
                       :member="{ id: row.id, name: row.name }"
@@ -124,6 +134,19 @@
           </Table>
         </CardContent>
       </Card>
+
+      <MemberEraseDialog
+        v-if="erasing"
+        :open="!!erasing"
+        :member="{
+          id: erasing.id,
+          name: erasing.name,
+          email: erasing.email,
+        }"
+        :tenant-id="route.params.tenantid as string"
+        @update:open="(v: boolean) => !v && (erasing = undefined)"
+        @erased="reload"
+      />
 
       <!-- Pagination -->
       <BPagination
@@ -169,9 +192,17 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { Search, Plus, Loader2, ArrowLeft, RotateCcw } from "lucide-vue-next";
+import {
+  Search,
+  Plus,
+  Loader2,
+  ArrowLeft,
+  RotateCcw,
+  Trash2,
+} from "lucide-vue-next";
 import BPagination from "../primitives/BPagination.vue";
 import MemberDataRightsMenu from "../admin/MemberDataRightsMenu.vue";
+import MemberEraseDialog from "../admin/MemberEraseDialog.vue";
 import { useErrors } from "../composables/useErrors";
 
 const props = withDefaults(
@@ -306,6 +337,7 @@ const statusOf = (
 
 const { handleError } = useErrors();
 const reactivating = ref<string>();
+const erasing = ref<User>();
 const reactivate = async (userID: string) => {
   reactivating.value = userID;
   try {

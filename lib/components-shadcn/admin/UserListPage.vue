@@ -49,8 +49,11 @@
               <TableRow
                 v-for="row in rows"
                 :key="row.id"
-                class="hover:bg-muted/50"
-                clickable
+                :class="
+                  isActive(row) ? 'hover:bg-muted/50' : 'text-muted-foreground'
+                "
+                :clickable="isActive(row)"
+                :data-testid="`user-row-${row.id}`"
                 @activate="onRowSelect(row.id)"
               >
                 <TableCell class="font-medium">
@@ -99,8 +102,33 @@
                 </TableCell>
                 <TableCell class="text-right">
                   <div class="flex items-center justify-end gap-1">
+                    <template
+                      v-if="
+                        isTenantSubdomain() &&
+                        row.membership_status === 'inactive'
+                      "
+                    >
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        :disabled="reactivating === row.id"
+                        @click="reactivate(row.id)"
+                      >
+                        <RotateCcw class="mr-2 h-4 w-4" />
+                        {{ t("core.user.status.reactivate") }}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        class="text-destructive"
+                        @click="erasing = row"
+                      >
+                        <Trash2 class="mr-2 h-4 w-4" />
+                        {{ t("core.user.dataRights.erase.action") }}
+                      </Button>
+                    </template>
                     <MemberDataRightsMenu
-                      v-if="isTenantSubdomain()"
+                      v-else-if="isTenantSubdomain()"
                       :member="{ id: row.id, name: row.name }"
                       @left="reload"
                       @closed="reload"
@@ -138,6 +166,18 @@
           </Table>
         </CardContent>
       </Card>
+
+      <MemberEraseDialog
+        v-if="erasing"
+        :open="!!erasing"
+        :member="{
+          id: erasing.id,
+          name: erasing.name,
+          email: erasing.email,
+        }"
+        @update:open="(v: boolean) => !v && (erasing = undefined)"
+        @erased="reload"
+      />
 
       <!-- Pagination -->
       <BPagination
@@ -177,9 +217,17 @@ import {
   TableRow,
 } from "../ui/table";
 import BPagination from "../primitives/BPagination.vue";
-import { Search, Plus, Trash2, Loader2, MailWarning } from "lucide-vue-next";
+import {
+  Search,
+  Plus,
+  Trash2,
+  Loader2,
+  MailWarning,
+  RotateCcw,
+} from "lucide-vue-next";
 import { useUrl } from "../../composables/useUrl";
 import MemberDataRightsMenu from "./MemberDataRightsMenu.vue";
+import MemberEraseDialog from "./MemberEraseDialog.vue";
 
 const { isTenantSubdomain } = useUrl();
 const { dialog } = useDialog();
@@ -353,6 +401,25 @@ const onRowSelect = async (userID: string) => {
 };
 
 const reload = () => onRequest({ pagination: pagination.value, getCellValue });
+
+// A removed member is listed so they can be reactivated or erased; there is no
+// detail page for them to open.
+const isActive = (user: User) =>
+  (user.membership_status ?? "active") === "active";
+
+const reactivating = ref<string>();
+const erasing = ref<User>();
+const reactivate = async (userID: string) => {
+  reactivating.value = userID;
+  try {
+    await DefaultService.reactivateUser(userID);
+    reload();
+  } catch (err) {
+    handleError(err);
+  } finally {
+    reactivating.value = undefined;
+  }
+};
 
 const deleteUser = async (id: string, name: string) => {
   const confirmed = await dialog({
