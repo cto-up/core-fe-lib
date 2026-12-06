@@ -92,6 +92,7 @@
       </div>
     </Teleport>
     <div
+      v-if="!document || (markdown && editor?.isActive('table'))"
       v-show="!raw"
       :class="
         document
@@ -104,7 +105,7 @@
       data-test="md-toolbar"
     >
       <Button
-        v-for="action in activeToolbarActions"
+        v-for="action in document ? [] : activeToolbarActions"
         :key="action.name"
         size="sm"
         :variant="action.isActive() ? 'default' : 'ghost'"
@@ -117,7 +118,11 @@
         <span v-else class="text-xs font-semibold">{{ action.label }}</span>
       </Button>
       <template v-if="markdown && editor?.isActive('table')">
-        <span class="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+        <span
+          v-if="!document"
+          class="mx-1 h-5 w-px bg-border"
+          aria-hidden="true"
+        />
         <DropdownMenu v-model:open="tableMenuOpen" :modal="false">
           <DropdownMenuTrigger as-child>
             <Button
@@ -155,7 +160,7 @@
         </DropdownMenu>
       </template>
       <Button
-        v-if="markdown && images"
+        v-if="markdown && images && !document"
         size="sm"
         variant="ghost"
         :class="document ? 'h-7 w-7 p-0' : 'h-8 w-8 p-0'"
@@ -167,7 +172,7 @@
       >
         <ImageIcon class="h-4 w-4" />
       </Button>
-      <slot name="toolbar-end" :editor="editor" />
+      <slot v-if="!document" name="toolbar-end" :editor="editor" />
     </div>
     <template v-if="markdown && images">
       <input
@@ -245,6 +250,16 @@
       :state="slashMenu.state"
       @choose="slashMenu.choose"
     />
+    <template v-if="document && markdown && editor">
+      <SelectionMenu :editor="editor">
+        <slot name="toolbar-end" :editor="editor" />
+      </SelectionMenu>
+      <KeyboardBar
+        :editor="editor"
+        :images="!!images"
+        @pick-image="imageInput?.click()"
+      />
+    </template>
   </div>
 </template>
 
@@ -298,6 +313,9 @@ import { fromMarkdown, toMarkdown } from "../../markdown";
 import CodeBlockView from "./markdown-editor/CodeBlockView.vue";
 import RawMarkdownView from "./markdown-editor/RawMarkdownView.vue";
 import SlashMenu from "./markdown-editor/SlashMenu.vue";
+import SelectionMenu from "./markdown-editor/SelectionMenu.vue";
+import KeyboardBar from "./markdown-editor/KeyboardBar.vue";
+import { emptyLineHint } from "./markdown-editor/hint";
 import { BlockKeys, useBlockHandle } from "./markdown-editor/blocks";
 import {
   IMAGE_TYPES,
@@ -339,8 +357,9 @@ const props = defineProps({
     type: Array as PropType<AnyExtension[]>,
     default: () => [],
   },
-  // "document": no frame, the toolbar shows only while editing, sticky and
-  // compact (lms RichTextBlock). "boxed" is unchanged.
+  // "document": no frame and no toolbar: a menu over selected text, a bar
+  // above a phone's keyboard, a Table bar while the caret is in a table.
+  // "boxed" keeps its toolbar.
   variant: {
     type: String as PropType<"boxed" | "document">,
     default: "boxed",
@@ -472,8 +491,8 @@ const tableActions = computed(() => {
     },
   ];
 });
-// The menu renders in a portal, outside the editor: while it is open the
-// document toolbar must not hide on focus-within, or the menu loses its anchor.
+// The Table menu renders in a portal, outside the editor: while it is open
+// the Table bar must not hide on focus-within, or the menu loses its anchor.
 const tableMenuOpen = ref(false);
 // Back to the cell once the Table menu has closed and given focus away.
 function refocus() {
@@ -666,6 +685,9 @@ onMounted(() => {
               ]
             : []),
           ...(props.slash ? [slashMenu.extension] : []),
+          ...(props.slash && document.value
+            ? [emptyLineHint(() => t("editor.slashHint"))]
+            : []),
           ...(props.blockHandles ? [BlockKeys] : []),
           ...(props.images ? [imageNode(props.images), uploads.extension] : []),
           Table,
@@ -721,5 +743,12 @@ defineExpose({ editor });
 <style>
 .ProseMirror:focus {
   outline: none;
+}
+.ProseMirror:focus .md-hint::before {
+  content: attr(data-hint);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: hsl(var(--muted-foreground) / 0.6);
 }
 </style>

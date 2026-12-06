@@ -304,7 +304,11 @@ describe("MarkdownEditor", () => {
     w.unmount();
   });
 
-  it("in document mode has no frame and shows its toolbar only while editing", async () => {
+  // happy-dom does not move focus into a contenteditable: tell ProseMirror.
+  const focusIn = (editor: ReturnType<typeof editorOf>) =>
+    editor.view.dom.dispatchEvent(new FocusEvent("focus"));
+
+  it("in document mode has no frame and no toolbar outside a table", async () => {
     const w = mount(MarkdownEditor, {
       props: { initialContent: "x", format: "markdown", variant: "document" },
       global: { stubs, plugins: [i18n()] },
@@ -312,9 +316,126 @@ describe("MarkdownEditor", () => {
     });
     await nextTick();
     expect(w.classes()).not.toContain("border");
-    expect(w.get('[data-test="md-toolbar"]').classes()).toEqual(
-      expect.arrayContaining(["hidden", "group-focus-within/md:flex", "sticky"])
+    expect(w.find('[data-test="md-toolbar"]').exists()).toBe(false);
+    w.unmount();
+  });
+
+  it("in document mode offers inline marks over selected text, and the host's end slot", async () => {
+    const w = mount(MarkdownEditor, {
+      props: {
+        initialContent: "Refund within 30 days",
+        format: "markdown",
+        variant: "document",
+      },
+      slots: {
+        "toolbar-end": '<button data-test="host-end">Link to page</button>',
+      },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const editor = editorOf(w);
+    const menu = () =>
+      document.body.querySelector('[data-test="md-selection-menu"]');
+    editor.commands.focus("end");
+    focusIn(editor);
+    await nextTick();
+    expect(menu()).toBeNull();
+    editor.commands.setTextSelection({ from: 8, to: 22 });
+    await nextTick();
+    expect(menu()).not.toBeNull();
+    expect(menu()!.querySelector('[data-test="host-end"]')).not.toBeNull();
+    (menu()!.querySelector('[data-test="md-sel-bold"]') as HTMLElement).click();
+    await nextTick();
+    expect((w.emitted("update:markdown")?.at(-1) as [string])[0].trim()).toBe(
+      "Refund **within 30 days**"
     );
+    editor.commands.setTextSelection(3);
+    await nextTick();
+    expect(menu()).toBeNull();
+    w.unmount();
+  });
+
+  it("links selected text from the menu", async () => {
+    const w = mount(MarkdownEditor, {
+      props: {
+        initialContent: "See docs",
+        format: "markdown",
+        variant: "document",
+      },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const editor = editorOf(w);
+    editor.commands.focus();
+    focusIn(editor);
+    editor.commands.setTextSelection({ from: 5, to: 9 });
+    await nextTick();
+    const q = (sel: string) => document.body.querySelector(sel) as HTMLElement;
+    q('[data-test="md-sel-link"]').click();
+    await nextTick();
+    const input = q('[data-test="md-link-input"]') as HTMLInputElement;
+    input.value = "https://example.com";
+    input.dispatchEvent(new Event("input"));
+    input.closest("form")!.dispatchEvent(new Event("submit"));
+    await nextTick();
+    expect((w.emitted("update:markdown")?.at(-1) as [string])[0].trim()).toBe(
+      "See [docs](https://example.com)"
+    );
+    w.unmount();
+  });
+
+  it("in document mode hints at / on the empty line holding the caret", async () => {
+    const w = mount(MarkdownEditor, {
+      props: {
+        initialContent: "One\n\n",
+        format: "markdown",
+        variant: "document",
+        slash: true,
+      },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const editor = editorOf(w);
+    editor.chain().focus("end").insertContent({ type: "paragraph" }).run();
+    await nextTick();
+    const hint = w.element.querySelector(".md-hint");
+    expect(hint?.getAttribute("data-hint")).toBe("Type / for commands");
+    editor.commands.insertContent("x");
+    await nextTick();
+    expect(w.element.querySelector(".md-hint")).toBeNull();
+    w.unmount();
+  });
+
+  it("in document mode shows a keyboard bar while editing whose / opens the block menu", async () => {
+    const w = mount(MarkdownEditor, {
+      props: {
+        initialContent: "Intro",
+        format: "markdown",
+        variant: "document",
+        slash: true,
+      },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const editor = editorOf(w);
+    const bar = () =>
+      document.body.querySelector('[data-test="md-keyboard-bar"]');
+    expect(bar()).toBeNull();
+    editor.commands.focus("end");
+    focusIn(editor);
+    await nextTick();
+    expect(bar()).not.toBeNull();
+    expect(bar()!.querySelector('[data-test="md-kb-image"]')).toBeNull();
+    (bar()!.querySelector('[data-test="md-kb-slash"]') as HTMLElement).click();
+    await nextTick();
+    expect(editor.getText()).toBe("Intro /");
+    expect(
+      document.body.querySelector('[data-test="slash-menu"]')
+    ).not.toBeNull();
     w.unmount();
   });
 
@@ -343,7 +464,7 @@ describe("MarkdownEditor", () => {
     w.unmount();
   });
 
-  it("shows table actions in the toolbar only while the caret is in a table", async () => {
+  it("shows a Table bar only while the caret is in a table", async () => {
     const w = mount(MarkdownEditor, {
       props: {
         initialContent: "Intro\n\n| A | B |\n| --- | --- |\n| 1 | 2 |",
@@ -381,10 +502,9 @@ describe("MarkdownEditor", () => {
       return item as unknown as HTMLElement;
     };
     const first = await choose("add-column");
-    // The menu sits in a portal, so focus has left the editor: the document
-    // toolbar stays shown while it is open, or the menu loses its anchor.
-    expect(w.get('[data-test="md-toolbar"]').classes()).toContain("flex");
-    expect(w.get('[data-test="md-toolbar"]').classes()).not.toContain("hidden");
+    // The menu sits in a portal, so focus has left the editor: the Table bar
+    // stays while it is open, or the menu loses its anchor.
+    expect(w.find('[data-test="md-toolbar"]').exists()).toBe(true);
     const labels = [
       ...document.querySelectorAll('[data-test^="md-table-"][role="menuitem"]'),
     ].map((e) => e.textContent?.trim());
