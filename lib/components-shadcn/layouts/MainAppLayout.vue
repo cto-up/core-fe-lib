@@ -591,6 +591,12 @@ const { collapsed: navCollapsed, reveal: revealNav } = useHideOnScroll({
 // A new page starts at its top, where the bar always shows; it may be too
 // short to scroll the bar back.
 watch(() => route.path, revealNav);
+// Any navigation closes the phone menu, including a link an app placed in a
+// sidebar panel, which does not report its clicks.
+watch(
+  () => route.path,
+  () => (mobileSidebarOpen.value = false)
+);
 
 // A surface that carries its own phone header (the classroom's lesson bar)
 // opts out of the app bar with `meta.hideMobileNavbar`. The bar stays mounted

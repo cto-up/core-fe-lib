@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { createRouter, createMemoryHistory } from "vue-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MainAppLayout from "./MainAppLayout.vue";
+import AppSidebar from "../primitives/AppSidebar.vue";
 import { useAppStore } from "../stores/app-store";
 
 /**
@@ -131,5 +132,22 @@ describe("MainAppLayout autoCloseNav", () => {
     sectionHeader("Work").click();
     await flushPromises();
     expect(useAppStore().sidebarExpand).toBe(true);
+  });
+
+  it("closes the phone menu on any navigation", async () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 375,
+    });
+    window.dispatchEvent(new Event("resize"));
+    const { wrapper, router } = await mountLayout();
+    wrapper
+      .findComponent({ name: "AppMainNavbar" })
+      .vm.$emit("toggle-mobile-sidebar");
+    await flushPromises();
+    expect(wrapper.findComponent(AppSidebar).props("mobileOpen")).toBe(true);
+    await router.push("/kb/p/start");
+    await flushPromises();
+    expect(wrapper.findComponent(AppSidebar).props("mobileOpen")).toBe(false);
   });
 });
