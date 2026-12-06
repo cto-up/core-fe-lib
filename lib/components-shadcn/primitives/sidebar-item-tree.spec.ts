@@ -158,4 +158,17 @@ describe("SidebarItemTree", () => {
     expect(visible("Store")).toBe(true);
     wrapper.unmount();
   });
+
+  it("renders an empty panel under an entry for the app to fill", async () => {
+    const { wrapper } = await mountTree(
+      [{ title: "Notebooks", link: "/kb", panel: "notebooks" }],
+      "/kb"
+    );
+    const panel = document.body.querySelector("#sidebar-panel-notebooks");
+    expect(panel?.previousElementSibling?.textContent?.trim()).toBe(
+      "Notebooks"
+    );
+    expect(panel?.children.length).toBe(0);
+    wrapper.unmount();
+  });
 });

@@ -16,6 +16,11 @@ export interface MenuItem {
   requiredPrivilege?: Role;
   linkType?: string;
   badge?: number;
+  /** Names an empty element under the item's link, id `sidebar-panel-<panel>`,
+   *  that the app fills (a Teleport) with navigation of its own, such as a
+   *  notebook's page tree. Clicking an item with a panel keeps an
+   *  auto-closing sidebar open, since the panel is what the click reveals. */
+  panel?: string;
   items?: MenuItem[];
 }
 

@@ -1,6 +1,10 @@
 <template>
   <template v-for="item in items" :key="keyOf(item)">
-    <li v-if="!item.items?.length" class="flex items-center rounded-md">
+    <li
+      v-if="!item.items?.length"
+      class="rounded-md"
+      :class="!item.panel && 'flex items-center'"
+    >
       <SidebarLink
         :title="item.title"
         :link="item.link"
@@ -9,7 +13,13 @@
         :badge="item.badge"
         :icon-component="resolveIcon(item.icon)"
         :expanded="expanded"
-        @click="$emit('navigate')"
+        @click="$emit('navigate', item)"
+      />
+      <div
+        v-if="item.panel"
+        v-show="expanded"
+        :id="`sidebar-panel-${item.panel}`"
+        :data-test="`sidebar-panel-${item.panel}`"
       />
     </li>
     <li v-else class="space-y-1">
@@ -29,7 +39,7 @@
               :badge="item.badge"
               :icon-component="resolveIcon(item.icon)"
               :expanded="expanded"
-              @click="$emit('navigate')"
+              @click="$emit('navigate', item)"
             />
           </div>
           <CollapsibleTrigger
@@ -68,7 +78,7 @@
               :items="item.items"
               :expanded="expanded"
               :resolve-icon="resolveIcon"
-              @navigate="$emit('navigate')"
+              @navigate="(i) => $emit('navigate', i)"
             />
           </ul>
         </CollapsibleContent>
@@ -96,7 +106,7 @@ const props = defineProps<{
   resolveIcon: (name?: string) => Component;
 }>();
 
-defineEmits<{ navigate: [] }>();
+defineEmits<{ navigate: [item?: MenuItem] }>();
 
 // A branch starts closed and keeps whatever the user last chose, across
 // reloads.

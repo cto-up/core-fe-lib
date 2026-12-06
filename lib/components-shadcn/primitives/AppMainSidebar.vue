@@ -46,7 +46,7 @@
             :items="section.items.filter((i) => !i.linkType)"
             :expanded="expanded"
             :resolve-icon="resolveIcon"
-            @navigate="$emit('navigate')"
+            @navigate="(i) => $emit('navigate', i)"
           />
 
           <!-- Privilege-gated sub-groups -->
@@ -56,7 +56,7 @@
               :items="itemsOf(section, sub)"
               :expanded="expanded"
               :resolve-icon="resolveIcon"
-              @navigate="$emit('navigate')"
+              @navigate="(i) => $emit('navigate', i)"
             />
             <li v-else-if="itemsOf(section, sub).length" class="space-y-1">
               <Collapsible v-model:open="subGroupOpen[sub.linkType]">
@@ -149,6 +149,8 @@ export interface SidebarMenuItem {
   /** Marker tying this item to a sub-group renderer (see SidebarSubGroup). */
   linkType?: string;
   badge?: number;
+  /** An element under the link the app fills (see MenuItem.panel). */
+  panel?: string;
   /** Nested children — renders as a Collapsible sub-tree (see SidebarItemTree). */
   items?: SidebarMenuItem[];
 }
@@ -212,7 +214,7 @@ const props = withDefaults(
 
 defineEmits<{
   "update:mobileOpen": [value: boolean];
-  navigate: [];
+  navigate: [item?: SidebarMenuItem];
   help: [];
 }>();
 

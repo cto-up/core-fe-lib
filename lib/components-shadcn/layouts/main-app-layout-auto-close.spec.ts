@@ -50,6 +50,7 @@ vi.mock("../composables/useAppNav", () => ({
         items: [
           { title: "Boards", link: "/boards" },
           { title: "Chat", link: "/chat" },
+          { title: "Notebooks", link: "/kb", panel: "notebooks" },
         ],
       },
     ]),
@@ -114,6 +115,15 @@ describe("MainAppLayout autoCloseNav", () => {
     expect(router.currentRoute.value.path).toBe("/chat");
     expect(useAppStore().sidebarExpand).toBe(false);
     expect(document.activeElement?.tagName).toBe("MAIN");
+  });
+
+  it("keeps the sidebar open after a click on an entry with a panel", async () => {
+    const { router } = await mountLayout({ autoCloseNav: true });
+    leaf("Notebooks").click();
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe("/kb");
+    expect(useAppStore().sidebarExpand).toBe(true);
+    expect(aside().querySelector("#sidebar-panel-notebooks")).not.toBeNull();
   });
 
   it("keeps the sidebar open when a section header is toggled", async () => {
