@@ -36,6 +36,8 @@ const delegatedProps = computed(() => {
       )
     "
   >
-    <ScrollAreaThumb class="relative flex-1 rounded-full bg-border" />
+    <ScrollAreaThumb
+      class="relative flex-1 rounded-full bg-[var(--scrollbar-thumb)] hover:bg-[var(--scrollbar-thumb-hover)]"
+    />
   </ScrollAreaScrollbar>
 </template>

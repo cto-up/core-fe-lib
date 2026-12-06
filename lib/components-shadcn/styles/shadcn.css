@@ -135,3 +135,26 @@
     --header-background: 224 71.4% 4.1%;
   }
 }
+
+/* Scrollbars, every product: thin, and the thumb shows only while the pointer
+   is over the scroll box or focus is inside it. Touch screens and forced
+   colors keep the system bars; Safari, without scrollbar-color, keeps its own
+   macOS bar, which already hides until you scroll. ScrollArea's thumb uses
+   the same tokens. */
+:root {
+  --scrollbar-thumb: hsl(var(--muted-foreground) / 0.45);
+  --scrollbar-thumb-hover: hsl(var(--muted-foreground) / 0.8);
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  @supports (scrollbar-color: auto) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+    :hover,
+    :focus-within {
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+  }
+}
