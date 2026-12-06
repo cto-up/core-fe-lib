@@ -44,6 +44,7 @@
                 <TableHead>{{ t("core.user.fields.name") }}</TableHead>
                 <TableHead>{{ t("core.user.fields.email") }}</TableHead>
                 <TableHead>{{ t("core.user.fields.roles") }}</TableHead>
+                <TableHead>{{ t("core.user.fields.status") }}</TableHead>
                 <TableHead class="text-right"> Actions </TableHead>
               </TableRow>
             </TableHeader>
@@ -51,8 +52,11 @@
               <TableRow
                 v-for="row in rows"
                 :key="row.id"
-                class="hover:bg-muted/50"
-                clickable
+                :class="
+                  isActive(row) ? 'hover:bg-muted/50' : 'text-muted-foreground'
+                "
+                :clickable="isActive(row)"
+                :data-testid="`user-row-${row.id}`"
                 @activate="onRowSelect(row.id)"
               >
                 <TableCell class="font-medium">
@@ -69,9 +73,28 @@
                     {{ role }}
                   </Badge>
                 </TableCell>
+                <TableCell>
+                  <Badge
+                    :variant="statusOf(row).variant"
+                    :title="statusOf(row).hint"
+                  >
+                    {{ statusOf(row).label }}
+                  </Badge>
+                </TableCell>
                 <TableCell class="text-right">
                   <div class="flex items-center justify-end gap-1">
+                    <Button
+                      v-if="row.membership_status === 'inactive'"
+                      variant="ghost"
+                      size="sm"
+                      :disabled="reactivating === row.id"
+                      @click="reactivate(row.id)"
+                    >
+                      <RotateCcw class="mr-2 h-4 w-4" />
+                      {{ t("core.user.status.reactivate") }}
+                    </Button>
                     <MemberDataRightsMenu
+                      v-else-if="isActive(row)"
                       :member="{ id: row.id, name: row.name }"
                       :tenant-id="route.params.tenantid as string"
                       @left="reload"
@@ -83,7 +106,7 @@
             </TableBody>
             <TableBody v-else-if="loading">
               <TableRow>
-                <TableCell :colspan="4" class="text-center py-8">
+                <TableCell :colspan="5" class="text-center py-8">
                   <Loader2 class="h-6 w-6 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
@@ -91,7 +114,7 @@
             <TableBody v-else>
               <TableRow>
                 <TableCell
-                  :colspan="4"
+                  :colspan="5"
                   class="text-center py-8 text-muted-foreground"
                 >
                   No data available
@@ -146,9 +169,10 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { Search, Plus, Loader2, ArrowLeft } from "lucide-vue-next";
+import { Search, Plus, Loader2, ArrowLeft, RotateCcw } from "lucide-vue-next";
 import BPagination from "../primitives/BPagination.vue";
 import MemberDataRightsMenu from "../admin/MemberDataRightsMenu.vue";
+import { useErrors } from "../composables/useErrors";
 
 const props = withDefaults(
   defineProps<{
@@ -247,4 +271,53 @@ const onCreate = () => {
   });
 };
 const reload = () => onRequest({ pagination: pagination.value, getCellValue });
+
+// Removing a member keeps the row as inactive — it is the way back in — so the
+// list shows it. Only an active member has a detail page to open.
+const isActive = (user: User) =>
+  (user.membership_status ?? "active") === "active";
+
+const statusOf = (
+  user: User
+): {
+  label: string;
+  variant: "outline" | "secondary" | "destructive";
+  hint?: string;
+} => {
+  switch (user.membership_status ?? "active") {
+    case "active":
+      return { label: t("core.user.status.active"), variant: "outline" };
+    case "inactive":
+      return {
+        label: t("core.user.status.removed"),
+        variant: "destructive",
+        hint: t("core.user.status.removedHint"),
+      };
+    default:
+      return {
+        label: t(
+          `core.user.status.${user.membership_status}`,
+          user.membership_status as string
+        ),
+        variant: "secondary",
+      };
+  }
+};
+
+const { handleError } = useErrors();
+const reactivating = ref<string>();
+const reactivate = async (userID: string) => {
+  reactivating.value = userID;
+  try {
+    await DefaultService.reactivateUserFromSuperAdmin(
+      route.params.tenantid as string,
+      userID
+    );
+    reload();
+  } catch (err) {
+    handleError(err);
+  } finally {
+    reactivating.value = undefined;
+  }
+};
 </script>

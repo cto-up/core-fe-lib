@@ -238,6 +238,9 @@ export default {
       pending: "Pending",
       suspended: "Suspended",
       removed: "Removed",
+      removedHint:
+        "Removed from this organization: no access. Reactivating gives back the same membership and history.",
+      reactivate: "Reactivate",
       unverified: "Unverified email address",
       emailUnverified:
         "This address has never been verified. Verification is not required to sign in, but mail to it may not be reaching anyone.",

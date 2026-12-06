@@ -240,6 +240,9 @@ export default {
       pending: "En attente",
       suspended: "Suspendu",
       removed: "Retiré",
+      removedHint:
+        "Retiré de cette organisation : aucun accès. Le réactiver lui rend la même appartenance et son historique.",
+      reactivate: "Réactiver",
       unverified: "Adresse email non vérifiée",
       emailUnverified:
         "Cette adresse n'a jamais été vérifiée. La vérification n'est pas requise pour se connecter, mais les emails envoyés à cette adresse n'arrivent peut-être à personne.",
