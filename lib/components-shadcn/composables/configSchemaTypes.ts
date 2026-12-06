@@ -62,9 +62,15 @@ export interface TenantConfigSchemaEntry {
    * setting that chooses what will DRAW wants this one: a box that only draws
    * publishes its models through /v1/models, which carries an id and nothing
    * else, so they all arrive tagged `text` and no model-level filter can find
-   * them.
+   * them. "audio" is a box that speaks, "audio/transcriptions" one that
+   * hears, by file or by stream.
    */
-  providerEndpoint?: "chat" | "embed" | "image" | "audio";
+  providerEndpoint?:
+    | "chat"
+    | "embed"
+    | "image"
+    | "audio"
+    | "audio/transcriptions";
   /**
    * Only meaningful for `type: "llm"`. When set, the dropdown asks the
    * registry for per-(llm_key, taskType) feedback stats and renders
