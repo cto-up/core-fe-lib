@@ -2,6 +2,7 @@
   <Teleport to="body">
     <div
       v-if="state.open"
+      ref="list"
       class="fixed z-[80] max-h-72 w-64 overflow-y-auto rounded-lg border bg-popover p-1 text-sm shadow-ambient"
       :style="{ top: `${state.y}px`, left: `${state.x}px` }"
       role="listbox"
@@ -41,10 +42,11 @@
 </template>
 
 <script setup lang="ts">
+import { nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { SlashItem } from "./slash";
 
-defineProps<{
+const props = defineProps<{
   state: {
     open: boolean;
     x: number;
@@ -58,4 +60,20 @@ const emit = defineEmits<{
   hover: [index: number];
 }>();
 const { t } = useI18n();
+const list = ref<HTMLElement | null>(null);
+
+// The arrow keys move the highlight; the list follows it, back to the top
+// (and its first group's title) on the first item or none.
+watch(
+  () => [props.state.open, props.state.active],
+  async () => {
+    await nextTick();
+    if (!list.value) return;
+    if (props.state.active <= 0) list.value.scrollTop = 0;
+    else
+      list.value
+        .querySelector('[aria-selected="true"]')
+        ?.scrollIntoView({ block: "nearest" });
+  }
+);
 </script>

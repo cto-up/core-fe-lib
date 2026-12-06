@@ -35,8 +35,10 @@ export default {
     list: "Bulleted list",
     slash: "Insert a block",
   },
-  dragBlock: "Drag to move (Alt+Shift+↑/↓)",
+  dragBlock: "Click to turn into, drag to move (Alt+Shift+↑/↓)",
+  turnInto: "Turn into",
   slash: {
+    text: "Text",
     table: "Table",
     inTable: "This table",
     addRow: "Add a row below",

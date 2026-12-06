@@ -12,6 +12,7 @@ import {
   List,
   ListOrdered,
   Minus,
+  Pilcrow,
   Quote,
 } from "lucide-vue-next";
 
@@ -56,6 +57,14 @@ export function formatSlashItems(
       fn(e);
     };
   return [
+    {
+      key: "text",
+      label: t("editor.slash.text"),
+      icon: Pilcrow,
+      group,
+      keywords: ["paragraph", "plain", "normal"],
+      run: block((e) => e.chain().focus().clearNodes().run()),
+    },
     {
       key: "h2",
       label: t("editor.slash.heading2"),
@@ -218,6 +227,10 @@ export function useSlashMenu(items: () => SlashItem[]) {
     }
     const from = $from.pos - q.length - 1;
     if (from === dismissedAt) return close();
+    // A bare "/" highlights nothing, so the first ↓ lands on the first item;
+    // once the author types, the best match is highlighted for Enter.
+    if (!state.open || q !== state.query || from !== state.from)
+      state.active = q ? 0 : -1;
     state.query = q;
     state.from = from;
     state.to = $from.pos;
@@ -248,8 +261,9 @@ export function useSlashMenu(items: () => SlashItem[]) {
             const n = state.hits.length;
             if (e.key === "ArrowDown") state.active = (state.active + 1) % n;
             else if (e.key === "ArrowUp")
-              state.active = (state.active - 1 + n) % n;
-            else if (e.key === "Enter") choose(state.hits[state.active]);
+              state.active = state.active <= 0 ? n - 1 : state.active - 1;
+            else if (e.key === "Enter")
+              choose(state.hits[Math.max(0, state.active)]);
             else if (e.key === "Escape") dismiss();
             else return false;
             return true;

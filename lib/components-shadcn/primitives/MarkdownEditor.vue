@@ -210,7 +210,7 @@
       @mouseleave="handle.state.visible = false"
     >
       <div
-        v-if="blockHandles && handle.state.visible"
+        v-if="blockHandles && (handle.state.visible || turnOpen)"
         class="absolute left-0 z-10 hidden items-center text-muted-foreground md:flex"
         :style="{ top: `${handle.state.top}px` }"
       >
@@ -230,11 +230,45 @@
           class="cursor-grab rounded p-0.5 hover:bg-muted hover:text-foreground"
           :aria-label="t('editor.dragBlock')"
           :title="t('editor.dragBlock')"
+          aria-haspopup="menu"
+          :aria-expanded="turnOpen"
           data-test="md-block-grip"
           @dragstart="handle.dragStart"
+          @click="openTurnInto"
         >
           <GripVertical class="h-4 w-4" />
         </button>
+        <DropdownMenu v-model:open="turnOpen" :modal="false">
+          <DropdownMenuTrigger as-child>
+            <span
+              class="pointer-events-none absolute inset-0"
+              aria-hidden="true"
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            data-test="md-turn-menu"
+            @close-auto-focus.prevent="refocus"
+          >
+            <DropdownMenuLabel class="text-xs text-muted-foreground">
+              {{ t("editor.turnInto") }}
+            </DropdownMenuLabel>
+            <DropdownMenuItem
+              v-for="item in turnItems"
+              :key="item.key"
+              :data-test="`md-turn-${item.key}`"
+              @select="editor && turnInto(editor, turnFrom, item.key)"
+            >
+              <component :is="item.icon" class="mr-2 h-4 w-4" />
+              {{ item.label }}
+              <Check
+                v-if="item.key === turnCurrent"
+                class="ml-auto h-4 w-4"
+                aria-hidden="true"
+              />
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       <EditorContent
         :editor="editor ?? undefined"
@@ -278,7 +312,15 @@ import {
 import { useI18n } from "vue-i18n";
 import {
   Camera,
+  Check,
   CircleHelp,
+  Code2,
+  Heading2,
+  Heading3,
+  List,
+  ListOrdered,
+  Pilcrow,
+  Quote,
   Code,
   PenLine,
   BetweenHorizontalEnd,
@@ -306,6 +348,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
@@ -316,7 +359,14 @@ import SlashMenu from "./markdown-editor/SlashMenu.vue";
 import SelectionMenu from "./markdown-editor/SelectionMenu.vue";
 import KeyboardBar from "./markdown-editor/KeyboardBar.vue";
 import { emptyLineHint } from "./markdown-editor/hint";
-import { BlockKeys, useBlockHandle } from "./markdown-editor/blocks";
+import {
+  BlockKeys,
+  TURN_KINDS,
+  turnableKind,
+  turnInto,
+  useBlockHandle,
+  type TurnKind,
+} from "./markdown-editor/blocks";
 import {
   IMAGE_TYPES,
   imageNode,
@@ -500,6 +550,43 @@ function refocus() {
     if (editor.value && !editor.value.isDestroyed)
       editor.value.commands.focus();
   });
+}
+// Turn into: a click on the grip offers the kinds a block can become.
+const turnOpen = ref(false);
+const turnFrom = ref(0);
+const turnCurrent = ref<TurnKind | null>(null);
+const TURN_ICONS: Record<TurnKind, Component> = {
+  text: Pilcrow,
+  h2: Heading2,
+  h3: Heading3,
+  bullet: List,
+  numbered: ListOrdered,
+  quote: Quote,
+  code: Code2,
+};
+const TURN_LABELS: Record<TurnKind, string> = {
+  text: "editor.slash.text",
+  h2: "editor.slash.heading2",
+  h3: "editor.slash.heading3",
+  bullet: "editor.slash.bulletList",
+  numbered: "editor.slash.orderedList",
+  quote: "editor.slash.quote",
+  code: "editor.slash.codeBlock",
+};
+const turnItems = computed(() =>
+  TURN_KINDS.map((key) => ({
+    key,
+    icon: TURN_ICONS[key],
+    label: t(TURN_LABELS[key]),
+  }))
+);
+function openTurnInto() {
+  const node = editor.value?.state.doc.nodeAt(handle.state.from);
+  const turnable = node && turnableKind(node);
+  if (!turnable) return;
+  turnFrom.value = handle.state.from;
+  turnCurrent.value = turnable.kind;
+  turnOpen.value = true;
 }
 const helpOpen = ref(false);
 // The ? list: what the editor itself offers, then the consumer's tips.

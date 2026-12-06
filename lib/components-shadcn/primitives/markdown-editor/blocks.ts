@@ -1,6 +1,7 @@
 import { reactive } from "vue";
 import { Extension, type Editor } from "@tiptap/core";
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
+import type { Node as PMNode } from "@tiptap/pm/model";
 
 // topBlockAt is the start of the top-level block holding pos, or null.
 export function topBlockAt(
@@ -48,6 +49,62 @@ export function moveBlock(editor: Editor, pos: number, dir: -1 | 1): boolean {
   tr.setSelection(TextSelection.near(tr.doc.resolve(to + offset)));
   editor.view.dispatch(tr.scrollIntoView());
   return true;
+}
+
+export const TURN_KINDS = [
+  "text",
+  "h2",
+  "h3",
+  "bullet",
+  "numbered",
+  "quote",
+  "code",
+] as const;
+export type TurnKind = (typeof TURN_KINDS)[number];
+
+const WRAPPERS = ["bulletList", "orderedList", "blockquote"];
+
+// turnableKind says whether a top-level block can be turned into another
+// (text, a heading, a list, a quote, code; not a table or an image) and, when
+// it is one of TURN_KINDS, which.
+export function turnableKind(node: PMNode): { kind: TurnKind | null } | null {
+  if (!node.isTextblock && !WRAPPERS.includes(node.type.name)) return null;
+  const level = node.attrs.level as number | undefined;
+  const kind: Record<string, TurnKind | undefined> = {
+    paragraph: "text",
+    heading: level === 2 ? "h2" : level === 3 ? "h3" : undefined,
+    bulletList: "bullet",
+    orderedList: "numbered",
+    blockquote: "quote",
+    codeBlock: "code",
+  };
+  return { kind: kind[node.type.name] ?? null };
+}
+
+// turnInto turns the top-level block at from into kind, keeping its text.
+export function turnInto(editor: Editor, from: number, kind: TurnKind) {
+  const node = editor.state.doc.nodeAt(from);
+  if (!node || !turnableKind(node)) return false;
+  const chain = editor
+    .chain()
+    .focus()
+    .command(({ tr }) => {
+      tr.setSelection(
+        TextSelection.between(
+          tr.doc.resolve(from + 1),
+          tr.doc.resolve(from + node.nodeSize - 1)
+        )
+      );
+      return true;
+    })
+    .clearNodes();
+  if (kind === "h2") chain.setHeading({ level: 2 });
+  else if (kind === "h3") chain.setHeading({ level: 3 });
+  else if (kind === "bullet") chain.toggleBulletList();
+  else if (kind === "numbered") chain.toggleOrderedList();
+  else if (kind === "quote") chain.toggleBlockquote();
+  else if (kind === "code") chain.setCodeBlock();
+  return chain.run();
 }
 
 // blockKeys: Alt+Shift+↑/↓ moves the block with the caret, the keyboard way

@@ -14,7 +14,7 @@ import {
   slashQuery,
   type SlashItem,
 } from "./markdown-editor/slash";
-import { moveBlock } from "./markdown-editor/blocks";
+import { moveBlock, turnInto, turnableKind } from "./markdown-editor/blocks";
 import type { EditorImages } from "./markdown-editor/images";
 
 const FIXTURE = [
@@ -281,6 +281,60 @@ describe("MarkdownEditor", () => {
     w.unmount();
   });
 
+  it("turns a block into another kind, keeping its text, but not a table", async () => {
+    const w = mount(MarkdownEditor, {
+      props: {
+        initialContent:
+          "## Profile\n\n- one\n- two\n\nPlain\n\n| A |\n| --- |\n| 1 |",
+        format: "markdown",
+        blockHandles: true,
+      },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const editor = editorOf(w);
+    const md = () => toMarkdown(editor.getJSON()).trim();
+    const at = (i: number) => {
+      let pos = 0;
+      editor.state.doc.forEach((_n, offset, index) => {
+        if (index === i) pos = offset;
+      });
+      return pos;
+    };
+    expect(turnableKind(editor.state.doc.child(0))).toEqual({ kind: "h2" });
+    expect(turnableKind(editor.state.doc.child(3))).toBeNull();
+    turnInto(editor, at(0), "text");
+    expect(md().startsWith("Profile\n")).toBe(true);
+    turnInto(editor, at(1), "text");
+    expect(md()).toContain("Profile\n\none\n\ntwo\n\nPlain");
+    turnInto(editor, at(0), "h3");
+    turnInto(editor, at(1), "bullet");
+    expect(md()).toContain("### Profile\n\n- one");
+    w.unmount();
+  });
+
+  it("offers Text first in the / menu, which turns a heading back into a paragraph", async () => {
+    const w = mount(MarkdownEditor, {
+      props: { initialContent: "## Profile", format: "markdown", slash: true },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const editor = editorOf(w);
+    editor.commands.focus("end");
+    editor.commands.insertContent(" /");
+    await nextTick();
+    const first = document.body.querySelector(
+      '[data-test^="slash-item-"]'
+    ) as HTMLElement;
+    expect(first.dataset.test).toBe("slash-item-text");
+    first.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    await nextTick();
+    expect(toMarkdown(editor.getJSON()).trim()).toBe("Profile");
+    w.unmount();
+  });
+
   it("moves a top-level block up and down, keeping the caret in it", async () => {
     const w = mount(MarkdownEditor, {
       props: {
@@ -436,6 +490,42 @@ describe("MarkdownEditor", () => {
     expect(
       document.body.querySelector('[data-test="slash-menu"]')
     ).not.toBeNull();
+    w.unmount();
+  });
+
+  it("highlights nothing on a bare /, lands on the first item with ↓ and keeps the highlight in view", async () => {
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    const w = mount(MarkdownEditor, {
+      props: { initialContent: "Intro", format: "markdown", slash: true },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const editor = editorOf(w);
+    const selected = () =>
+      document.body
+        .querySelector('[data-test="slash-menu"] [aria-selected="true"]')
+        ?.getAttribute("data-test") ?? null;
+    const key = (k: string) =>
+      editor.view.dom.dispatchEvent(
+        new KeyboardEvent("keydown", { key: k, bubbles: true })
+      );
+    editor.commands.focus("end");
+    editor.commands.insertContent(" /");
+    await nextTick();
+    expect(selected()).toBeNull();
+    key("ArrowDown");
+    await nextTick();
+    expect(selected()).toBe("slash-item-text");
+    key("ArrowDown");
+    key("ArrowDown");
+    await nextTick();
+    await nextTick();
+    expect(scrolled).toHaveBeenCalledWith({ block: "nearest" });
+    editor.commands.insertContent("head");
+    await nextTick();
+    expect(selected()).toBe("slash-item-h2");
     w.unmount();
   });
 

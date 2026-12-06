@@ -35,8 +35,10 @@ export default {
     list: "Liste à puces",
     slash: "Insérer un bloc",
   },
-  dragBlock: "Glisser pour déplacer (Alt+Maj+↑/↓)",
+  dragBlock: "Cliquer pour transformer, glisser pour déplacer (Alt+Maj+↑/↓)",
+  turnInto: "Transformer en",
   slash: {
+    text: "Texte",
     table: "Tableau",
     inTable: "Ce tableau",
     addRow: "Ajouter une ligne dessous",
