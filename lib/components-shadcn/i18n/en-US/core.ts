@@ -135,6 +135,8 @@ export default {
   },
   tenantConfig: {
     name: "TenantConfig",
+    reasoning: "Reasoning",
+    reasoningDefault: "Model default",
     home: {
       title: "TenantConfigs",
       createLabel: "Create TenantConfig",

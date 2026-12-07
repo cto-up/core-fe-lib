@@ -21,7 +21,53 @@ export type ConfigFieldType =
    * the `lookups[entry.lookup]` function the config page receives. The value
    * stored is the row's id; the form shows its label.
    */
-  | "lookup";
+  | "lookup"
+  /**
+   * An LLM and how much it reasons before answering, stored as JSON
+   * `{"llm": "<llm_key>", "reasoning": "default|off|low|high"}`. Picked like
+   * "llm"; the reasoning choices are what the page's `reasoningLevels`
+   * function offers for the chosen model. A plain llm_key reads as that model
+   * at its default reasoning. Read it with `parseLLMReasoning`.
+   */
+  | "llmReasoning";
+
+/** An "llmReasoning" value. Reasoning "default" leaves the model's own. */
+export interface LLMReasoningValue {
+  llm: string;
+  reasoning: string;
+}
+
+/** Reads an "llmReasoning" value; a plain llm_key is that model at "default". */
+export function parseLLMReasoning(
+  raw: string | null | undefined
+): LLMReasoningValue {
+  const v = (raw ?? "").trim();
+  if (v.startsWith("{")) {
+    try {
+      const o = JSON.parse(v) as Partial<LLMReasoningValue>;
+      return {
+        llm: typeof o.llm === "string" ? o.llm : "",
+        reasoning:
+          typeof o.reasoning === "string" && o.reasoning
+            ? o.reasoning
+            : "default",
+      };
+    } catch {
+      // Not JSON after all: kept as the model key below.
+    }
+  }
+  return { llm: v, reasoning: "default" };
+}
+
+export function stringifyLLMReasoning(v: LLMReasoningValue): string {
+  return JSON.stringify({ llm: v.llm, reasoning: v.reasoning || "default" });
+}
+
+/** The reasoning levels a model can be asked for; a level not listed cannot
+ * be chosen. "default" should always be among them. */
+export type ReasoningLevelsFetcher = (
+  llmKey: string
+) => Promise<Array<{ value: string; label: string }>>;
 
 /** Lists the choices of a "lookup" field: the stored value and its label. */
 export type ConfigLookup = () => Promise<

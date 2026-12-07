@@ -78,7 +78,7 @@
                   <code
                     v-else-if="row.value"
                     class="text-sm font-mono bg-muted px-1.5 py-0.5 rounded"
-                    >{{ row.value }}</code
+                    >{{ shownValue(row) }}</code
                   >
                   <span v-else class="text-muted-foreground text-sm">—</span>
                 </TableCell>
@@ -208,6 +208,7 @@ import {
   type TenantConfigSchemaEntry,
   buildSchemaMap,
   extractCategories,
+  parseLLMReasoning,
 } from "../composables/configSchemaTypes";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -251,6 +252,12 @@ const props = withDefaults(
 
 const schemaMap = computed(() => buildSchemaMap(props.schema));
 const getSchemaEntry = (key: string) => schemaMap.value.get(key);
+/** An "llmReasoning" value reads as its model, then its reasoning. */
+function shownValue(row: { name: string; value?: string }) {
+  if (getSchemaEntry(row.name)?.type !== "llmReasoning") return row.value;
+  const v = parseLLMReasoning(row.value);
+  return v.reasoning === "default" ? v.llm : `${v.llm} · ${v.reasoning}`;
+}
 
 const { dialog } = useDialog();
 const { t } = useI18n();

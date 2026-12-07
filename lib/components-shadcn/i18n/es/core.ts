@@ -137,6 +137,8 @@ export default {
   },
   tenantConfig: {
     name: "Configuración de la organización",
+    reasoning: "Razonamiento",
+    reasoningDefault: "Predeterminado del modelo",
     home: {
       title: "Configuraciones de la organización",
       createLabel: "Crea una configuración de la organización",

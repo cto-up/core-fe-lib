@@ -91,6 +91,20 @@
               @update:model-value="(v) => (tenantConfig.value = v)"
             />
 
+            <LLMReasoningField
+              v-else-if="schemaEntry?.type === 'llmReasoning'"
+              :id="`tenant-config-llm-${tenantConfig.name}`"
+              :model-value="tenantConfig.value"
+              :capability="schemaEntry.requiresCapability ?? 'text'"
+              :provider-endpoint="schemaEntry.providerEndpoint"
+              :task-type="schemaEntry.taskType"
+              :default-llm="schemaEntry.defaultValue"
+              :placeholder="schemaEntry.defaultValue ?? 'Select a model…'"
+              :llm-fetcher="llmFetcher"
+              :reasoning-levels="reasoningLevels"
+              @update:model-value="(v) => (tenantConfig.value = v)"
+            />
+
             <Select
               v-else-if="schemaEntry?.type === 'lookup'"
               :model-value="tenantConfig.value"
@@ -193,6 +207,7 @@ import { useErrors } from "../composables/useErrors";
 import {
   type ConfigLookup,
   type TenantConfigSchemaEntry,
+  type ReasoningLevelsFetcher,
   buildSchemaMap,
 } from "../composables/configSchemaTypes";
 import type {
@@ -214,6 +229,7 @@ import {
 } from "../ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import RegistryLLMSelect from "../primitives/LLMSelect.vue";
+import LLMReasoningField from "../primitives/LLMReasoningField.vue";
 import { Save, ArrowLeft, Trash2, Info } from "lucide-vue-next";
 
 const props = withDefaults(
@@ -221,11 +237,14 @@ const props = withDefaults(
     schema?: TenantConfigSchemaEntry[];
     llmFetcher?: (args: LLMFetcherArgs) => Promise<LLMRegistryEntry[]>;
     lookups?: Record<string, ConfigLookup>;
+    /** The reasoning levels of a model, for an "llmReasoning" field. */
+    reasoningLevels?: ReasoningLevelsFetcher;
   }>(),
   {
     schema: () => [],
     llmFetcher: undefined,
     lookups: () => ({}),
+    reasoningLevels: undefined,
   }
 );
 

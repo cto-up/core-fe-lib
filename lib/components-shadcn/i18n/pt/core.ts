@@ -136,6 +136,8 @@ export default {
   },
   tenantConfig: {
     name: "TenantConfig",
+    reasoning: "Raciocínio",
+    reasoningDefault: "Padrão do modelo",
     home: {
       title: "TenantConfigs",
       createLabel: "Criar TenantConfig",
