@@ -35,6 +35,12 @@ export default {
     list: "Liste à puces",
     slash: "Insérer un bloc",
   },
+  link: {
+    open: "Ouvrir",
+    edit: "Modifier le lien",
+    remove: "Retirer le lien",
+    locked: "Vous ne pouvez pas ouvrir ce lien",
+  },
   dragBlock: "Cliquer pour transformer, glisser pour déplacer (Alt+Maj+↑/↓)",
   turnInto: "Transformer en",
   slash: {
@@ -63,6 +69,7 @@ export default {
     inline: "Gras, italique, code",
     move: "Déplacer le bloc du curseur",
     tableTab: "Dans la dernière cellule d'un tableau : ajouter une ligne",
+    openLink: "Ouvrir le lien sous le pointeur",
   },
   table: {
     label: "Tableau",

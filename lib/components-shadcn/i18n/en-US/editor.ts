@@ -35,6 +35,12 @@ export default {
     list: "Bulleted list",
     slash: "Insert a block",
   },
+  link: {
+    open: "Open",
+    edit: "Edit link",
+    remove: "Remove link",
+    locked: "You can't open this link",
+  },
   dragBlock: "Click to turn into, drag to move (Alt+Shift+↑/↓)",
   turnInto: "Turn into",
   slash: {
@@ -63,6 +69,7 @@ export default {
     inline: "Bold, italic, code",
     move: "Move the block with the caret",
     tableTab: "In a table's last cell: add a row",
+    openLink: "Open the link the pointer is on",
   },
   table: {
     label: "Table",

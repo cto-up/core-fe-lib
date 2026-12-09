@@ -11,7 +11,7 @@
       @mousedown.prevent
     >
       <Button
-        v-for="b in buttons"
+        v-for="b in buttons.filter((b) => !b.shown || b.shown())"
         :key="b.name"
         size="sm"
         :variant="b.active?.() ? 'default' : 'ghost'"
@@ -31,10 +31,22 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Editor } from "@tiptap/core";
-import { Bold, Image as ImageIcon, Italic, List, Slash } from "lucide-vue-next";
+import {
+  ArrowUpRight,
+  Bold,
+  Image as ImageIcon,
+  Italic,
+  List,
+  Slash,
+} from "lucide-vue-next";
 import { Button } from "../../ui/button";
+import { linkAtCaret, linkTarget, type ResolveLink } from "./links";
 
-const props = defineProps<{ editor: Editor; images: boolean }>();
+const props = defineProps<{
+  editor: Editor;
+  images: boolean;
+  resolveLink?: ResolveLink;
+}>();
 const emit = defineEmits<{ pickImage: [] }>();
 const { t } = useI18n();
 const focused = ref(false);
@@ -56,7 +68,22 @@ function slash() {
   props.editor.chain().focus().insertContent(text).run();
 }
 
-const buttons = computed(() => [
+// The link the caret is in, when it opens anything.
+function caretLinkOpen() {
+  const link = linkAtCaret(props.editor.state);
+  return link ? linkTarget(link.href, props.resolveLink).open : undefined;
+}
+
+const buttons = computed<
+  {
+    name: string;
+    label: string;
+    icon: unknown;
+    run: () => void;
+    active?: () => boolean;
+    shown?: () => boolean;
+  }[]
+>(() => [
   {
     name: "bold",
     label: t("editor.format.bold"),
@@ -79,6 +106,13 @@ const buttons = computed(() => [
     run: () => props.editor.chain().focus().toggleBulletList().run(),
   },
   { name: "slash", label: t("editor.format.slash"), icon: Slash, run: slash },
+  {
+    name: "open-link",
+    label: t("editor.link.open"),
+    icon: ArrowUpRight,
+    shown: () => !!caretLinkOpen(),
+    run: () => caretLinkOpen()?.(),
+  },
   ...(props.images
     ? [
         {

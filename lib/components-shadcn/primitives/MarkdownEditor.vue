@@ -1,11 +1,12 @@
 <template>
   <div
     ref="root"
-    :class="
+    :class="[
       document
         ? 'md-doc group/md relative'
-        : 'border rounded-md overflow-hidden'
-    "
+        : 'border rounded-md overflow-hidden',
+      { 'md-modkey': modKey },
+    ]"
   >
     <Teleport
       v-if="(rawToggle && markdown) || tips.length"
@@ -291,12 +292,13 @@
       @choose="slashMenu.choose"
     />
     <template v-if="document && markdown && editor">
-      <SelectionMenu :editor="editor">
+      <SelectionMenu :editor="editor" :resolve-link="resolveLink">
         <slot name="toolbar-end" :editor="editor" />
       </SelectionMenu>
       <KeyboardBar
         :editor="editor"
         :images="!!images"
+        :resolve-link="resolveLink"
         @pick-image="imageInput?.click()"
       />
     </template>
@@ -362,6 +364,7 @@ import { fromMarkdown, toMarkdown } from "../../markdown";
 import CodeBlockView from "./markdown-editor/CodeBlockView.vue";
 import RawMarkdownView from "./markdown-editor/RawMarkdownView.vue";
 import SlashMenu from "./markdown-editor/SlashMenu.vue";
+import { linkOpening, type ResolveLink } from "./markdown-editor/links";
 import SelectionMenu from "./markdown-editor/SelectionMenu.vue";
 import KeyboardBar from "./markdown-editor/KeyboardBar.vue";
 import { emptyLineHint } from "./markdown-editor/hint";
@@ -443,6 +446,12 @@ const props = defineProps({
   tips: {
     type: Array as PropType<{ keys: string; label: string }[]>,
     default: () => [],
+  },
+  // Markdown mode: what a link opens (Cmd/Ctrl-click, Alt+Enter, the link
+  // card's Open). Without it a web address opens in a new tab.
+  resolveLink: {
+    type: Function as PropType<ResolveLink>,
+    default: undefined,
   },
   // Markdown view: a short marker shown instead of a link target it names.
   linkMarker: {
@@ -625,6 +634,9 @@ const allTips = computed(() => [
     ? [{ keys: "Alt+Shift+↑/↓", label: t("editor.tips.move") }]
     : []),
   { keys: "Tab", label: t("editor.tips.tableTab") },
+  ...(markdown.value
+    ? [{ keys: "⌘/Ctrl+click", label: t("editor.tips.openLink") }]
+    : []),
   ...(props.images ? [{ keys: "/image", label: t("editor.image.tip") }] : []),
   ...props.tips,
 ]);
@@ -770,7 +782,16 @@ const activeToolbarActions = computed(() => {
   );
 });
 
+// Cmd/Ctrl held: links show the pointer, since a click then opens them.
+const modKey = ref(false);
+const trackModKey = (e: KeyboardEvent) =>
+  (modKey.value = e.metaKey || e.ctrlKey);
+const dropModKey = () => (modKey.value = false);
+
 onMounted(() => {
+  window.addEventListener("keydown", trackModKey);
+  window.addEventListener("keyup", trackModKey);
+  window.addEventListener("blur", dropModKey);
   editor.value = markdown.value
     ? new Editor({
         content: props.initialDoc ?? parse(props.initialContent),
@@ -803,6 +824,7 @@ onMounted(() => {
             ? [emptyLineHint(() => t("editor.slashHint"))]
             : []),
           ...(props.blockHandles ? [BlockKeys] : []),
+          linkOpening(() => props.resolveLink),
           ...(props.images ? [imageNode(props.images), uploads.extension] : []),
           Table,
           TableRow,
@@ -850,6 +872,9 @@ watch(editor, (ed) => {
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener("keydown", trackModKey);
+  window.removeEventListener("keyup", trackModKey);
+  window.removeEventListener("blur", dropModKey);
   clearTimeout(rawTimer);
   uploads.dispose();
   editor.value?.destroy();
@@ -861,6 +886,9 @@ defineExpose({ editor });
 <style>
 .ProseMirror:focus {
   outline: none;
+}
+.md-modkey .ProseMirror a {
+  cursor: pointer;
 }
 .ProseMirror:focus .md-hint::before {
   content: attr(data-hint);
