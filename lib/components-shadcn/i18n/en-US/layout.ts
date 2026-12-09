@@ -16,6 +16,8 @@ export default {
   },
   sidebar: {
     toggle: "Toggle sidebar",
+    resize:
+      "Resize the sidebar: drag, or use the arrow keys. Double-click resets it.",
     closeMobile: "Close menu",
   },
   header: {

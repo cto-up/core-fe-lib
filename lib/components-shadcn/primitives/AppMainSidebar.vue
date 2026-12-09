@@ -5,7 +5,10 @@
     :sidebar-expanded="sidebarExpanded"
     :is-mobile="isMobile"
     :mobile-open="mobileOpen"
+    :resize-label="labels.resize"
     @update:mobile-open="$emit('update:mobileOpen', $event)"
+    @resize="$emit('resize', $event)"
+    @update:resizing="$emit('update:resizing', $event)"
   >
     <template #default="{ expanded }">
       <template v-for="section in sections" :key="section.title">
@@ -194,7 +197,13 @@ const props = withDefaults(
     canAccess?: (privilege: unknown) => boolean;
     resolveIcon: (name?: string) => Component;
     version?: string;
-    labels?: { version?: string; help?: string; helpCaption?: string };
+    labels?: {
+      version?: string;
+      help?: string;
+      helpCaption?: string;
+      /** Names the drag handle that resizes the sidebar; none, no handle. */
+      resize?: string;
+    };
     sectionStateKey?: string;
     /** Show the "Help & contact" utility entry above the version line. */
     showHelp?: boolean;
@@ -216,6 +225,8 @@ defineEmits<{
   "update:mobileOpen": [value: boolean];
   navigate: [item?: SidebarMenuItem];
   help: [];
+  resize: [width: number | null];
+  "update:resizing": [value: boolean];
 }>();
 
 const { isSectionOpen, setSectionOpen } = useSidebarSectionState(

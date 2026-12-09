@@ -12,6 +12,7 @@ interface IAppStore {
   themePreference: ThemePreference;
   systemDark: boolean;
   sidebarExpand: boolean;
+  sidebarWidth: number;
   wrapperWidth: number;
   wrapperLeftOffset: number;
   navWidth: number | string;
@@ -20,6 +21,8 @@ interface IAppStore {
 const LIGHT = "light";
 const DARK = "dark";
 const EXPAND = 252;
+export const SIDEBAR_MIN = 200;
+export const SIDEBAR_MAX = 420;
 // Collapsed = fully hidden (drawer-style), not an icon rail. Content goes
 // full-width; the navbar toggle brings the sidebar back.
 const SHRINKED = 0;
@@ -38,6 +41,22 @@ function readSidebarExpand(): boolean {
   }
 }
 
+// The width the person dragged the open sidebar to, kept on this device.
+const SIDEBAR_WIDTH_KEY = "app.sidebarWidth";
+
+function clampWidth(width: number): number {
+  return Math.round(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, width)));
+}
+
+function readSidebarWidth(): number {
+  try {
+    const saved = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+    return saved ? clampWidth(saved) : EXPAND;
+  } catch {
+    return EXPAND;
+  }
+}
+
 function writeSidebarExpand(expand: boolean): void {
   try {
     localStorage.setItem(SIDEBAR_KEY, String(expand));
@@ -52,6 +71,7 @@ export const useAppStore = defineStore("app", {
       themePreference: "system",
       systemDark: false,
       sidebarExpand: readSidebarExpand(),
+      sidebarWidth: readSidebarWidth(),
       wrapperWidth: 0,
       wrapperLeftOffset: 0,
       navWidth: "100%",
@@ -74,11 +94,22 @@ export const useAppStore = defineStore("app", {
         this.initWrapper();
       }
     },
+    /** null puts the sidebar back to its default width. */
+    setSidebarWidth(width: number | null) {
+      this.sidebarWidth = width === null ? EXPAND : clampWidth(width);
+      try {
+        if (width === null) localStorage.removeItem(SIDEBAR_WIDTH_KEY);
+        else localStorage.setItem(SIDEBAR_WIDTH_KEY, String(this.sidebarWidth));
+      } catch {
+        // localStorage unavailable: the width lasts until the reload
+      }
+      this.initWrapper();
+    },
     initWrapper() {
       if (window.innerWidth > 1024) {
         if (this.sidebarExpand) {
-          this.wrapperWidth = EXPAND;
-          this.wrapperLeftOffset = EXPAND;
+          this.wrapperWidth = this.sidebarWidth;
+          this.wrapperLeftOffset = this.sidebarWidth;
         } else {
           this.wrapperWidth = SHRINKED;
           this.wrapperLeftOffset = SHRINKED;

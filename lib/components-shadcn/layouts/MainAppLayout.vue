@@ -29,14 +29,18 @@
       :labels="{
         version: t('layout.version'),
         help: t('support.fab'),
+        resize: t('layout.sidebar.resize'),
       }"
+      @resize="appStore.setSidebarWidth($event)"
+      @update:resizing="sidebarResizing = $event"
       @navigate="onNavigate"
       @help="openSupport"
     />
 
     <!-- Main Content Area -->
     <div
-      class="relative z-10 transition-all duration-300"
+      class="relative z-10"
+      :class="sidebarResizing ? '' : 'transition-all duration-300'"
       :style="{
         marginLeft:
           userStore.isLogged && userStore.hasRole && !isMobile
@@ -322,6 +326,7 @@ const { getUserPictureURL } = useLoggedUser();
 const { signMeOut } = useKratosAuth();
 
 const userPictureURL = ref(getUserPictureURL());
+const sidebarResizing = ref(false);
 function displayFallbackImage() {
   userPictureURL.value = "https://picsum.photos/200";
 }

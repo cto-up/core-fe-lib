@@ -16,6 +16,8 @@ export default {
   },
   sidebar: {
     toggle: "Replier/déployer la barre latérale",
+    resize:
+      "Redimensionner la barre latérale : glisser, ou flèches du clavier. Double-clic pour revenir à la largeur par défaut.",
     closeMobile: "Fermer le menu",
   },
   header: {
