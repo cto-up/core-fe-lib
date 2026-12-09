@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="root"
     :class="
       document
         ? 'md-doc group/md relative'
@@ -92,15 +93,20 @@
       </div>
     </Teleport>
     <div
-      v-if="!document || (markdown && editor?.isActive('table'))"
+      v-if="!document || (markdown && tableBar && editor?.isActive('table'))"
       v-show="!raw"
       :class="
         document
           ? [
-              'sticky top-0 z-10 mb-2 flex-wrap items-center gap-0.5 rounded-md border bg-background/95 p-0.5 shadow-ambient backdrop-blur group-focus-within/md:flex',
+              'absolute z-10 -translate-y-full flex-wrap items-center gap-0.5 rounded-md border bg-background/95 p-0.5 shadow-ambient backdrop-blur group-focus-within/md:flex',
               tableMenuOpen ? 'flex' : 'hidden',
             ]
           : 'flex flex-wrap gap-1 p-2 border-b bg-muted/50'
+      "
+      :style="
+        document && tableBar
+          ? { top: `${tableBar.top - 4}px`, left: `${tableBar.left}px` }
+          : undefined
       "
       data-test="md-toolbar"
     >
@@ -544,6 +550,27 @@ const tableActions = computed(() => {
 // The Table menu renders in a portal, outside the editor: while it is open
 // the Table bar must not hide on focus-within, or the menu loses its anchor.
 const tableMenuOpen = ref(false);
+// In a document the Table bar sits just above the table holding the caret,
+// placed from the table's box within the editor's root.
+const root = ref<HTMLElement | null>(null);
+const tableBar = ref<{ top: number; left: number } | null>(null);
+function placeTableBar(ed: Editor) {
+  if (!document.value || !root.value || !ed.isActive("table")) {
+    tableBar.value = null;
+    return;
+  }
+  const at = ed.view.domAtPos(ed.state.selection.from).node;
+  const table = (at instanceof Element ? at : at.parentElement)?.closest(
+    "table"
+  );
+  if (!table) {
+    tableBar.value = null;
+    return;
+  }
+  const r = root.value.getBoundingClientRect();
+  const box = table.getBoundingClientRect();
+  tableBar.value = { top: box.top - r.top, left: box.left - r.left };
+}
 // Back to the cell once the Table menu has closed and given focus away.
 function refocus() {
   setTimeout(() => {
@@ -816,6 +843,10 @@ watch(editor, (ed) => {
   uploads.attach(ed);
   if (props.slash) slashMenu.attach(ed);
   if (props.blockHandles) handle.attach(ed);
+  if (document.value) {
+    ed.on("selectionUpdate", () => placeTableBar(ed));
+    ed.on("update", () => placeTableBar(ed));
+  }
 });
 
 onBeforeUnmount(() => {
