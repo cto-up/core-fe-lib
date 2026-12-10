@@ -21,7 +21,9 @@ const delegatedProps = computed(() => {
 <template>
   <AlertDialogDescription
     v-bind="delegatedProps"
-    :class="cn('text-sm text-muted-foreground', props.class)"
+    :class="
+      cn('text-sm text-muted-foreground [overflow-wrap:anywhere]', props.class)
+    "
   >
     <slot />
   </AlertDialogDescription>
