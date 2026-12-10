@@ -183,6 +183,9 @@ export default {
     features: {
       title: "Funzionalità",
     },
+    plan: {
+      title: "Piano",
+    },
   },
   role: {
     admin: "Admin",

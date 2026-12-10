@@ -109,6 +109,20 @@
                       }}</span>
                     </Button>
                     <Button
+                      v-if="tenantPlanRouteName"
+                      variant="ghost"
+                      size="sm"
+                      data-test="tenant-plan"
+                      @click.stop="
+                        (event: MouseEvent) => onPlanRowSelect(row.id)
+                      "
+                    >
+                      <CreditCard class="h-4 w-4" />
+                      <span class="hidden sm:inline ml-2">{{
+                        t("core.tenant.plan.title")
+                      }}</span>
+                    </Button>
+                    <Button
                       variant="ghost"
                       size="sm"
                       @click.stop="
@@ -184,6 +198,7 @@ import {
   Search,
   Plus,
   Users,
+  CreditCard,
   Grid3x3,
   Trash2,
   Loader2,
@@ -196,6 +211,8 @@ const props = withDefaults(
     editTenantRouteName?: string;
     tenantUsersRouteName?: string;
     tenantFeaturesRouteName?: string;
+    /** A product's plan page per tenant; without it the row has no Plan action. */
+    tenantPlanRouteName?: string;
   }>(),
   {
     newTenantPath: "/super-admin/tenants/new",
@@ -291,6 +308,14 @@ const onUsersRowSelect = (tenantID: string) => {
 const onFeaturesRowSelect = (tenantID: string) => {
   void router.push({
     name: props.tenantFeaturesRouteName,
+    params: { tenantid: tenantID },
+    query: currentQuery.value,
+  });
+};
+
+const onPlanRowSelect = (tenantID: string) => {
+  void router.push({
+    name: props.tenantPlanRouteName,
     params: { tenantid: tenantID },
     query: currentQuery.value,
   });
