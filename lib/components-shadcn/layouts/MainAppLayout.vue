@@ -91,11 +91,7 @@
         <template #avatar>
           <slot name="avatar">
             <Avatar class="h-8 w-8">
-              <AvatarImage
-                :src="userPictureURL"
-                crossorigin="anonymous"
-                @error="displayFallbackImage"
-              />
+              <AvatarImage :src="userPictureURL" crossorigin="anonymous" />
               <AvatarFallback>
                 {{ userStore.user?.email?.charAt(0).toUpperCase() }}
               </AvatarFallback>
@@ -327,9 +323,6 @@ const { signMeOut } = useKratosAuth();
 
 const userPictureURL = ref(getUserPictureURL());
 const sidebarResizing = ref(false);
-function displayFallbackImage() {
-  userPictureURL.value = "https://picsum.photos/200";
-}
 
 // ── Default user-menu items ─────────────────────────────────────────────────
 const defaultUserMenuItems = (): UserMenuItem[] => [

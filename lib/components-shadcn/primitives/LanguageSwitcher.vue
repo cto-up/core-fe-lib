@@ -42,7 +42,7 @@ const currentLocale = computed({
         variant="ghost"
         :aria-label="t('layout.header.language')"
       >
-        <span class="flex items-center gap-2">
+        <span class="!flex items-center gap-2">
           <Languages class="h-4 w-4 shrink-0 text-muted-foreground" />
           <span class="hidden sm:inline"><SelectValue /></span>
         </span>
