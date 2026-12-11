@@ -49,7 +49,9 @@
                     <ArrowUpDown class="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </TableHead>
-                <TableHead class="text-right"> Actions </TableHead>
+                <TableHead class="text-right">{{
+                  $t("actions.title")
+                }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody v-if="!loading && rows.length > 0">

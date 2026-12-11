@@ -141,6 +141,9 @@ export default {
     home: {
       title: "Configurations de l'organisation",
       createLabel: "Créer une configuration de l'organisation",
+      empty: "Aucune configuration définie",
+      available: "Configurations disponibles",
+      unset: "{n} non définie(s)",
     },
     detail: {
       title: "Configuration de l'organisation",
@@ -275,6 +278,7 @@ export default {
     },
     actions: {
       delete: {
+        title: "Supprimer l'utilisateur",
         confirm: "Êtes-vous sûr de vouloir supprimer l'utilisateur {name} ?",
       },
       removeFromTenant: "Retirer de l'organisation",

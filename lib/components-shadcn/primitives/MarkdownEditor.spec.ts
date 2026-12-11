@@ -462,6 +462,25 @@ describe("MarkdownEditor", () => {
     expect(w.element.querySelector(".md-hint")).toBeNull();
     w.unmount();
   });
+  it("an empty document shows the slash hint before it is focused (office#688)", async () => {
+    const w = mount(MarkdownEditor, {
+      props: {
+        initialContent: "One\n\n",
+        format: "markdown",
+        variant: "document",
+        slash: true,
+      },
+      global: { stubs, plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await nextTick();
+    // Emptied, with the selection not in the line (as a page loads with it).
+    editorOf(w).chain().clearContent().selectAll().run();
+    await nextTick();
+    const hint = w.element.querySelector(".ProseMirror > .md-hint");
+    expect(hint?.getAttribute("data-hint")).toBe("Type / for commands");
+    w.unmount();
+  });
 
   it("in document mode shows a keyboard bar while editing whose / opens the block menu", async () => {
     const w = mount(MarkdownEditor, {

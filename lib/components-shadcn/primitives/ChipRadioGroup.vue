@@ -115,7 +115,7 @@ import { startsAWord, type ChipOption } from "./chip-radio-group";
  * its chip is focused. The slot follows the chips ("More…").
  */
 const CHIP =
-  "flex min-h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border px-4 font-normal has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary has-[[data-state=checked]]:text-primary-foreground";
+  "relative flex min-h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border px-4 font-normal has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary has-[[data-state=checked]]:text-primary-foreground";
 
 const props = withDefaults(
   defineProps<{

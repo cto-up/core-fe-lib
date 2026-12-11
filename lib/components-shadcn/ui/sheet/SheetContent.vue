@@ -65,8 +65,9 @@ const portalTarget = usePortalTarget();
         v-if="props.showClose"
         class="pointer-events-none sticky top-0 z-10 flex h-0 justify-end"
       >
+        <!-- m-1 keeps the focus ring inside a p-0 sheet (office#699). -->
         <DialogClose
-          class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-md bg-background/80 text-muted-foreground ring-offset-background transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          class="pointer-events-auto m-1 inline-flex h-11 w-11 items-center justify-center rounded-md bg-background/80 text-muted-foreground ring-offset-background transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
           :aria-label="t('actions.close')"
           data-testid="sheet-close"
         >

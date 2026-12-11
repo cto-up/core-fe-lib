@@ -1,5 +1,7 @@
 export default {
   error: "Authentication Error",
+  showPassword: "Show password",
+  hidePassword: "Hide password",
   noAccess: {
     title: "Access Required",
     subtitle: "You don't have access to this organization yet",

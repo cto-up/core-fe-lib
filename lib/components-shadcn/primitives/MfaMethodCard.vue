@@ -5,14 +5,16 @@
         <h3 class="text-lg font-semibold">
           {{ title }}
         </h3>
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-muted-foreground">
           {{ description }}
         </p>
       </div>
       <span
         :class="[
           'px-3 py-1 rounded-full text-xs font-semibold',
-          enabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800',
+          enabled
+            ? 'bg-success/15 text-foreground'
+            : 'bg-muted text-muted-foreground',
         ]"
       >
         {{ statusText }}

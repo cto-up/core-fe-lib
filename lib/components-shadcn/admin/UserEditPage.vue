@@ -42,15 +42,15 @@
           <!-- User Found - Add to Tenant Alert -->
           <Alert
             v-if="isNew && userExists && !userExists.isMemberOfCurrentTenant"
-            class="border-green-500 bg-green-50"
+            class="border-success/50 bg-success/10"
           >
-            <CheckCircle class="h-4 w-4 text-green-600" />
-            <AlertTitle class="text-green-800">
+            <CheckCircle class="h-4 w-4 text-success" />
+            <AlertTitle>
               {{
                 $t("core.user.messages.userFound", { name: userExists.name })
               }}
             </AlertTitle>
-            <AlertDescription class="text-green-700">
+            <AlertDescription>
               {{
                 $t("core.user.messages.userFoundDescription", {
                   count: userExists.tenantCount,
@@ -82,13 +82,13 @@
           <!-- User Not Found - Create New Alert -->
           <Alert
             v-if="isNew && userChecked && !userExists"
-            class="border-blue-500 bg-blue-50"
+            class="border-primary/40 bg-primary/5"
           >
-            <Info class="h-4 w-4 text-blue-600" />
-            <AlertTitle class="text-blue-800">
+            <Info class="h-4 w-4 text-primary" />
+            <AlertTitle>
               {{ $t("core.user.messages.userNotFound") }}
             </AlertTitle>
-            <AlertDescription class="text-blue-700">
+            <AlertDescription>
               {{ $t("core.user.messages.userNotFoundDescription") }}
             </AlertDescription>
           </Alert>
@@ -189,9 +189,12 @@
               {{ $t("core.user.validation.rolesRequired") }}
             </p>
           </div>
-          <div class="flex flex-wrap gap-10 pt-4">
+          <!-- Wraps tidily on a phone; the menu only for an existing user
+               (office#692). -->
+          <div class="flex flex-wrap items-center gap-2 pt-4">
             <Switch
               v-if="!isNew"
+              class="mr-auto basis-full sm:basis-auto"
               :label="$t('core.user.status.enabled')"
               :disable="disabled"
               :checked="!user.disabled"
@@ -218,7 +221,7 @@
               {{ getSaveButtonText() }}
             </Button>
             <MemberDataRightsMenu
-              v-if="isTenantSubdomain()"
+              v-if="!isNew && isTenantSubdomain()"
               :member="{ id: user.id, name: user.name }"
               :disabled="loading || !user.id"
               @left="backToUserList"
@@ -230,7 +233,7 @@
                 {{ $t("actions.requestPasswordReset") }}
               </DropdownMenuItem>
             </MemberDataRightsMenu>
-            <DropdownMenu v-else>
+            <DropdownMenu v-else-if="!isNew">
               <DropdownMenuTrigger as-child>
                 <Button
                   type="button"

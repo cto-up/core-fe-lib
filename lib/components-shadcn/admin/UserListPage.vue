@@ -42,7 +42,9 @@
                 <TableHead>{{ t("core.user.fields.status") }}</TableHead>
                 <TableHead>{{ t("core.user.fields.lastActive") }}</TableHead>
                 <TableHead>{{ t("core.user.fields.lastSignIn") }}</TableHead>
-                <TableHead class="text-right"> Actions </TableHead>
+                <TableHead class="text-right">{{
+                  t("actions.title")
+                }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody v-if="!loading && rows.length > 0">
@@ -137,7 +139,7 @@
                       v-else
                       variant="ghost"
                       size="sm"
-                      :title="'Delete User'"
+                      :title="t('core.user.actions.delete.title')"
                       @click.stop="deleteUser(row.id, row.name)"
                     >
                       <Trash2 class="h-4 w-4" />

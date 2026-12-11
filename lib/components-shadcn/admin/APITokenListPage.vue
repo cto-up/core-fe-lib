@@ -47,7 +47,9 @@
                   {{ $t("core.apiToken.fields.expiresAt") }}
                 </TableHead>
                 <TableHead>{{ $t("core.apiToken.fields.status") }}</TableHead>
-                <TableHead class="text-right"> Actions </TableHead>
+                <TableHead class="text-right">{{
+                  $t("actions.title")
+                }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody v-if="!loading && rows.length > 0">

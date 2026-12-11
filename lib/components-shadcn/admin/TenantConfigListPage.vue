@@ -2,24 +2,29 @@
   <div class="container mx-auto p-6">
     <div class="space-y-4">
       <!-- Header -->
-      <div class="flex items-center justify-between">
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
         <div>
           <h2 class="text-3xl font-bold tracking-tight">
             {{ $t("core.tenantConfig.home.title") }}
           </h2>
         </div>
         <div class="flex items-center gap-2">
-          <div class="relative">
+          <div class="relative flex-1 sm:flex-none">
             <Search
               class="pointer-events-none absolute left-2.5 top-2.5 z-10 h-4 w-4 text-muted-foreground"
             />
             <Input
               v-model="filter"
               :placeholder="$t('actions.search')"
-              class="pl-9 w-[250px]"
+              class="pl-9 w-full sm:w-[250px]"
             />
           </div>
-          <Button @click="$router.push({ name: newRouteName })">
+          <Button
+            :aria-label="$t('core.tenantConfig.home.createLabel')"
+            @click="$router.push({ name: newRouteName })"
+          >
             <Plus class="h-4 w-4" />
             <span class="hidden sm:inline ml-2">{{
               $t("core.tenantConfig.home.createLabel")
@@ -38,7 +43,9 @@
                 <TableHead>
                   {{ $t("core.tenantConfig.fields.value") }}
                 </TableHead>
-                <TableHead class="text-right"> Actions </TableHead>
+                <TableHead class="text-right">{{
+                  $t("actions.title")
+                }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody v-if="!loading && rows?.length">
@@ -106,7 +113,7 @@
                   :colspan="3"
                   class="text-center py-8 text-muted-foreground"
                 >
-                  No configurations set yet
+                  {{ $t("core.tenantConfig.home.empty") }}
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -123,9 +130,13 @@
             class="text-sm font-medium text-muted-foreground flex items-center gap-2"
           >
             <Lightbulb class="h-4 w-4" />
-            Available configurations
+            {{ $t("core.tenantConfig.home.available") }}
             <Badge variant="outline" class="text-xs">
-              {{ unsetSchemaEntries.length }} unset
+              {{
+                $t("core.tenantConfig.home.unset", {
+                  n: unsetSchemaEntries.length,
+                })
+              }}
             </Badge>
           </span>
           <ChevronsUpDown class="h-4 w-4 shrink-0 text-muted-foreground" />

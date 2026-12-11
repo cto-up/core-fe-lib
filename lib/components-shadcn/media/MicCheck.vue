@@ -35,6 +35,8 @@
         type="button"
         :disabled="disabled"
         class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border bg-background px-3 text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 sm:text-xs"
+        :aria-label="testing ? t('media.mic.stopTest') : t('media.mic.test')"
+        :aria-pressed="testing"
         data-test="mic-check-test"
         @click="testing = !testing"
       >
@@ -85,7 +87,7 @@
     <p
       v-if="probe.error.value"
       role="alert"
-      class="mt-2 text-[11px] text-rose-600 sm:text-xs dark:text-rose-300"
+      class="mt-2 text-[11px] text-error sm:text-xs"
       data-test="mic-check-error"
     >
       {{ t("media.mic.couldNotOpen") }}

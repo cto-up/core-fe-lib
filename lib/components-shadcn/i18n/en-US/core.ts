@@ -138,8 +138,11 @@ export default {
     reasoning: "Reasoning",
     reasoningDefault: "Model default",
     home: {
-      title: "TenantConfigs",
+      title: "Organization configuration",
       createLabel: "Create TenantConfig",
+      empty: "No configurations set yet",
+      available: "Available configurations",
+      unset: "{n} unset",
     },
     detail: {
       title: "TenantConfig",
@@ -273,6 +276,7 @@ export default {
     },
     actions: {
       delete: {
+        title: "Delete user",
         confirm: "Are you sure you want to delete user {name}?",
       },
       removeFromTenant: "Remove from Organization",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Eye, EyeOff, Lock } from "lucide-vue-next";
@@ -23,6 +24,7 @@ withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits(["update:modelValue"]);
 
+const { t } = useI18n({ useScope: "global" });
 const isPasswordVisible = ref(false);
 
 const toggleVisibility = () => {
@@ -54,10 +56,14 @@ const toggleVisibility = () => {
         @update:model-value="emit('update:modelValue', String($event))"
       />
 
+      <!-- Named, reachable by Tab, a 28 px target (office#693). -->
       <button
         type="button"
-        class="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground focus:outline-none transition-colors"
-        tabindex="-1"
+        class="absolute right-1 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        :aria-label="
+          isPasswordVisible ? t('auth.hidePassword') : t('auth.showPassword')
+        "
+        :aria-pressed="isPasswordVisible"
         @click="toggleVisibility"
       >
         <Eye v-if="!isPasswordVisible" class="h-4 w-4" />

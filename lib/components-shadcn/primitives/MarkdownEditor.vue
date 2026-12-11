@@ -890,7 +890,10 @@ defineExpose({ editor });
 .md-modkey .ProseMirror a {
   cursor: pointer;
 }
-.ProseMirror:focus .md-hint::before {
+/* An empty document shows it without focus too, so a new page says where to
+   write (office#688). */
+.ProseMirror:focus .md-hint::before,
+.ProseMirror > .md-hint:only-child::before {
   content: attr(data-hint);
   float: left;
   height: 0;

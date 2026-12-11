@@ -45,7 +45,9 @@
                 <TableHead>{{ t("core.user.fields.email") }}</TableHead>
                 <TableHead>{{ t("core.user.fields.roles") }}</TableHead>
                 <TableHead>{{ t("core.user.fields.status") }}</TableHead>
-                <TableHead class="text-right"> Actions </TableHead>
+                <TableHead class="text-right">{{
+                  $t("actions.title")
+                }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody v-if="!loading && rows.length > 0">

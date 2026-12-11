@@ -36,7 +36,9 @@
     --accent: 220 14.3% 95.9%;
     --accent-foreground: 220.9 39.3% 11%;
 
-    --destructive: 0 84.2% 60.2%;
+    /* One red for a destroy button's fill and for red text on a card: both
+       reach 4.5:1 (office#681; it was 3.6:1). */
+    --destructive: 0 72% 45%;
     --destructive-foreground: 210 20% 98%;
 
     /* Errors are orange, not red. Red belongs to `destructive` — the button
@@ -98,8 +100,10 @@
     --accent: 215 27.9% 16.9%;
     --accent-foreground: 210 20% 98%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
+    /* A light red on dark: 4.8:1 as text on a card (it was 1.4:1), with dark
+       ink on the button fill (5.9:1). */
+    --destructive: 0 90% 68%;
+    --destructive-foreground: 0 0% 9%;
 
     --error: 27 96% 61%;
     --error-foreground: 24 90% 8%;

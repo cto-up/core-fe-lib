@@ -1,4 +1,6 @@
 export default {
+  showPassword: "Afficher le mot de passe",
+  hidePassword: "Masquer le mot de passe",
   error: "Erreur d'Authentification",
   noAccess: {
     title: "Accès Requis",
