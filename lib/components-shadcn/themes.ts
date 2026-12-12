@@ -211,6 +211,8 @@ export function applyTheme(colors: Record<string, string>) {
       : colors.primary;
     const autoFg = hexToHsl(getContrastForeground(hex));
     cssRules.push(`--primary-foreground: ${autoFg} !important;`);
+    // A tenant's links take its own colour, not the product's --link.
+    cssRules.push("--link: var(--primary) !important;");
 
     // Derive the brand-gradient's second stop from the tenant primary (hue
     // +28°) so gradient CTAs/headings follow tenant branding. The first stop
