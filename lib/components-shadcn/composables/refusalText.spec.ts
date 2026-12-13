@@ -55,6 +55,34 @@ describe("a refused text (office#763)", () => {
     );
   });
 
+  it("counts a list over its limit", () => {
+    const tooMany = {
+      status: 422,
+      body: { code: "too_many_items", field: "skills", size: 51, limit: 50 },
+    };
+    expect(show(tooMany, "en-US").description).toBe(
+      "The list of skills has 51 items; the limit is 50. Remove some, then save again."
+    );
+    toasts.value = [];
+    const unknown = { ...tooMany, body: { ...tooMany.body, field: "x" } };
+    expect(show(unknown, "fr").description).toContain("Liste : 51 éléments");
+  });
+
+  it.each([
+    [65_536, "64 kB", "64 ko"],
+    [100_000, "100 kB", "100 ko"],
+    [1_048_576, "1 MB", "1 Mo"],
+    [6_000_000, "6 MB", "6 Mo"],
+    [16_777_216, "16 MB", "16 Mo"],
+  ])("writes a limit of %i bytes as a size", (limit, enSize, frSize) => {
+    const error = { status: 413, body: { code: "request_too_large", limit } };
+    expect(show(error, "en-US").description).toContain(`than ${enSize}.`);
+    toasts.value = [];
+    expect(String(show(error, "fr").description).replace(/\s/g, " ")).toContain(
+      `dépasse ${frSize}.`
+    );
+  });
+
   it("names an unknown field plainly, and explains the other refusals", () => {
     expect(
       show({ ...tooLong, body: { ...tooLong.body, field: "x" } }, "en-US")

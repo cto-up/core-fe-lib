@@ -19,15 +19,27 @@ export default {
     textTooLong:
       "{field}: {over} caratteri di troppo ({size} su {limit}). Accorcia il testo e salva di nuovo.",
     requestTooLarge:
-      "L'invio supera {size} MB. Invia meno testo alla volta o allegalo come file.",
+      "L'invio supera {size}. Invia meno testo alla volta o allegalo come file.",
+    tooManyItems:
+      "{field}: {size} elementi; il limite è {limit}. Rimuovine alcuni e salva di nuovo.",
     hiddenCharacter:
       "Questo testo contiene un carattere invisibile che non può essere salvato. Rimuovilo o incollalo di nuovo come testo semplice.",
     texts: {
+      about: "Presentazione",
       agenda: "Ordine del giorno",
       body: "Messaggio",
+      company: "Azienda",
       description: "Descrizione",
-      result: "Risultato",
+      function: "Funzione",
+      interests: "Interessi",
+      list: "Elenco",
+      name: "Nome",
+      phoneNumber: "Numero di telefono",
       reason: "Motivo",
+      result: "Risultato",
+      skills: "Competenze",
+      socialMedias: "Social network",
+      title: "Titolo",
       other: "Testo",
     },
   },

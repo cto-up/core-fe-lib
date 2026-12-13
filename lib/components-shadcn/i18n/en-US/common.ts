@@ -22,15 +22,27 @@ export default {
     textTooLong:
       "{field} is {over} characters too long ({size} of {limit}). Shorten it, then save again.",
     requestTooLarge:
-      "This is larger than {size} MB. Send less text at once, or attach it as a file.",
+      "This is larger than {size}. Send less text at once, or attach it as a file.",
+    tooManyItems:
+      "{field} has {size} items; the limit is {limit}. Remove some, then save again.",
     hiddenCharacter:
       "This text holds a hidden character that cannot be saved. Remove it, or paste it again as plain text.",
     texts: {
+      about: "The introduction",
       agenda: "The agenda",
       body: "The message",
+      company: "The company",
       description: "The description",
-      result: "The result",
+      function: "The job function",
+      interests: "The list of interests",
+      list: "This list",
+      name: "The name",
+      phoneNumber: "The phone number",
       reason: "The reason",
+      result: "The result",
+      skills: "The list of skills",
+      socialMedias: "The list of social links",
+      title: "The title",
       other: "This text",
     },
   },

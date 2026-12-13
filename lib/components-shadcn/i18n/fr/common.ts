@@ -22,15 +22,27 @@ export default {
     textTooLong:
       "{field} : {over} caractères de trop ({size} sur {limit}). Raccourcissez le texte, puis enregistrez à nouveau.",
     requestTooLarge:
-      "L'envoi dépasse {size} Mo. Envoyez moins de texte à la fois, ou joignez-le en fichier.",
+      "L'envoi dépasse {size}. Envoyez moins de texte à la fois, ou joignez-le en fichier.",
+    tooManyItems:
+      "{field} : {size} éléments, la limite est de {limit}. Retirez-en, puis enregistrez à nouveau.",
     hiddenCharacter:
       "Ce texte contient un caractère invisible qui ne peut pas être enregistré. Supprimez-le, ou recollez le texte sans mise en forme.",
     texts: {
+      about: "Présentation",
       agenda: "Ordre du jour",
       body: "Message",
+      company: "Entreprise",
       description: "Description",
-      result: "Résultat",
+      function: "Fonction",
+      interests: "Centres d'intérêt",
+      list: "Liste",
+      name: "Nom",
+      phoneNumber: "Numéro de téléphone",
       reason: "Raison",
+      result: "Résultat",
+      skills: "Compétences",
+      socialMedias: "Réseaux sociaux",
+      title: "Titre",
       other: "Texte",
     },
   },

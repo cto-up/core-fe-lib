@@ -19,15 +19,27 @@ export default {
     textTooLong:
       "{field}: {over} Zeichen zu lang ({size} von {limit}). Kürzen Sie den Text und speichern Sie erneut.",
     requestTooLarge:
-      "Die Anfrage ist größer als {size} MB. Senden Sie weniger Text auf einmal oder hängen Sie ihn als Datei an.",
+      "Die Anfrage ist größer als {size}. Senden Sie weniger Text auf einmal oder hängen Sie ihn als Datei an.",
+    tooManyItems:
+      "{field}: {size} Einträge, erlaubt sind {limit}. Entfernen Sie einige und speichern Sie erneut.",
     hiddenCharacter:
       "Dieser Text enthält ein unsichtbares Zeichen, das nicht gespeichert werden kann. Entfernen Sie es oder fügen Sie den Text unformatiert ein.",
     texts: {
+      about: "Vorstellung",
       agenda: "Agenda",
       body: "Nachricht",
+      company: "Unternehmen",
       description: "Beschreibung",
-      result: "Ergebnis",
+      function: "Funktion",
+      interests: "Interessen",
+      list: "Liste",
+      name: "Name",
+      phoneNumber: "Telefonnummer",
       reason: "Grund",
+      result: "Ergebnis",
+      skills: "Fähigkeiten",
+      socialMedias: "Soziale Netzwerke",
+      title: "Titel",
       other: "Text",
     },
   },

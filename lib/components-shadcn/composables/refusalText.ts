@@ -21,25 +21,44 @@ export interface RefusalI18n {
 export function refusalText(error: unknown, i18n: RefusalI18n): string | null {
   const body = (error as { body?: Refusal } | null | undefined)?.body;
   const { t, te, locale } = i18n;
+  const n = (v: number) => new Intl.NumberFormat(locale).format(v);
+  const label = (fallback: string) => {
+    const key = `common.errors.texts.${body?.field}`;
+    return t(te(key) ? key : `common.errors.texts.${fallback}`);
+  };
   switch (body?.code) {
     case "text_too_long": {
-      const n = (v: number) => new Intl.NumberFormat(locale).format(v);
       const { size = 0, limit = 0 } = body;
-      const label = `common.errors.texts.${body.field}`;
       return t("common.errors.textTooLong", {
-        field: t(te(label) ? label : "common.errors.texts.other"),
+        field: label("other"),
         over: n(size - limit),
         size: n(size),
         limit: n(limit),
       });
     }
+    case "too_many_items":
+      return t("common.errors.tooManyItems", {
+        field: label("list"),
+        size: n(body.size ?? 0),
+        limit: n(body.limit ?? 0),
+      });
     case "request_too_large":
       return t("common.errors.requestTooLarge", {
-        size: Math.floor((body.limit ?? 0) / 1_000_000),
+        size: bytes(body.limit ?? 0, locale),
       });
     case "invalid_text":
       return t("common.errors.hiddenCharacter");
     default:
       return null;
   }
+}
+
+/** 6000000 as "6 MB" ("6 Mo" in French), 65536 as "64 kB". */
+function bytes(limit: number, locale: string): string {
+  const mega = limit >= 1_000_000;
+  const kilo = limit % 1024 === 0 ? 1024 : 1000;
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: mega ? "megabyte" : "kilobyte",
+  }).format(Math.floor(limit / (mega ? 1_000_000 : kilo)));
 }
