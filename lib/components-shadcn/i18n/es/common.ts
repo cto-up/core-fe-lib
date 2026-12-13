@@ -15,6 +15,21 @@ export default {
     serverErrorDesc: "Se produjo un error interno del servidor",
     unexpected: "Error",
     unexpectedDesc: "Se produjo un error inesperado",
+    notSaved: "No guardado",
+    textTooLong:
+      "{field}: sobran {over} caracteres ({size} de {limit}). Acorte el texto y guárdelo de nuevo.",
+    requestTooLarge:
+      "El envío supera {size} MB. Envíe menos texto a la vez o adjúntelo como archivo.",
+    hiddenCharacter:
+      "Este texto contiene un carácter invisible que no se puede guardar. Elimínelo o péguelo de nuevo como texto sin formato.",
+    texts: {
+      agenda: "Orden del día",
+      body: "Mensaje",
+      description: "Descripción",
+      result: "Resultado",
+      reason: "Motivo",
+      other: "Texto",
+    },
   },
   multimedia: {
     upload: {

@@ -2,6 +2,7 @@ import { useToast, type ToastVariant } from "../ui/toast/use-toast";
 import { extractKratosError } from "../../authentication/core/kratos-error-processor";
 import { useI18n } from "vue-i18n";
 import { notifyPlanLimit } from "./planLimit";
+import { refusalText, type RefusalI18n } from "./refusalText";
 import {
   captureForReport,
   isErrorReportable,
@@ -58,8 +59,11 @@ function classify(status?: number): ErrorClass {
 export function useErrors() {
   const { toast } = useToast();
   let t: ((key: string, named?: Record<string, unknown>) => string) | null;
+  let refusal: () => RefusalI18n | null = () => null;
   try {
-    t = useI18n().t;
+    const i18n = useI18n();
+    t = i18n.t;
+    refusal = () => ({ t: i18n.t, te: i18n.te, locale: i18n.locale.value });
   } catch {
     t = null;
   }
@@ -206,6 +210,18 @@ export function useErrors() {
         description: t
           ? t("credit.errors.planLimit.description")
           : "You've reached your plan's limit. Upgrade your plan to add more.",
+        variant: "warning",
+      });
+      return;
+    }
+
+    // What the person wrote was refused: they can fix it, nobody else can.
+    const i18n = refusal();
+    const refused = i18n && refusalText(error, i18n);
+    if (refused) {
+      toast({
+        title: tr("common.errors.notSaved", "Not saved"),
+        description: refused,
         variant: "warning",
       });
       return;

@@ -15,6 +15,21 @@ export default {
     serverErrorDesc: "Si è verificato un errore interno del server",
     unexpected: "Errore",
     unexpectedDesc: "Si è verificato un errore imprevisto",
+    notSaved: "Non salvato",
+    textTooLong:
+      "{field}: {over} caratteri di troppo ({size} su {limit}). Accorcia il testo e salva di nuovo.",
+    requestTooLarge:
+      "L'invio supera {size} MB. Invia meno testo alla volta o allegalo come file.",
+    hiddenCharacter:
+      "Questo testo contiene un carattere invisibile che non può essere salvato. Rimuovilo o incollalo di nuovo come testo semplice.",
+    texts: {
+      agenda: "Ordine del giorno",
+      body: "Messaggio",
+      description: "Descrizione",
+      result: "Risultato",
+      reason: "Motivo",
+      other: "Testo",
+    },
   },
   multimedia: {
     upload: {

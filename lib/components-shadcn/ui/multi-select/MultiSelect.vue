@@ -39,6 +39,7 @@
         <Command v-model:search-term="searchQuery">
           <CommandInput
             :placeholder="placeholder || t('common.selector.searchOrAdd')"
+            :maxlength="maxLength"
             @keydown.enter="handleEnter"
             @keydown.delete="handleBackspace"
           />
@@ -137,6 +138,11 @@ const props = defineProps({
   },
   placeholder: {
     type: String,
+    default: undefined,
+  },
+  /** The longest new option, in characters. */
+  maxLength: {
+    type: Number,
     default: undefined,
   },
   allowNew: {

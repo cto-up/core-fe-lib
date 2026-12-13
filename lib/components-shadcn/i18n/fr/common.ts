@@ -18,6 +18,21 @@ export default {
     serverErrorDesc: "Une erreur interne du serveur s'est produite",
     unexpected: "Erreur",
     unexpectedDesc: "Une erreur inattendue s'est produite",
+    notSaved: "Non enregistré",
+    textTooLong:
+      "{field} : {over} caractères de trop ({size} sur {limit}). Raccourcissez le texte, puis enregistrez à nouveau.",
+    requestTooLarge:
+      "L'envoi dépasse {size} Mo. Envoyez moins de texte à la fois, ou joignez-le en fichier.",
+    hiddenCharacter:
+      "Ce texte contient un caractère invisible qui ne peut pas être enregistré. Supprimez-le, ou recollez le texte sans mise en forme.",
+    texts: {
+      agenda: "Ordre du jour",
+      body: "Message",
+      description: "Description",
+      result: "Résultat",
+      reason: "Raison",
+      other: "Texte",
+    },
   },
   multimedia: {
     upload: {

@@ -18,6 +18,21 @@ export default {
     serverErrorDesc: "An internal server error occurred",
     unexpected: "Error",
     unexpectedDesc: "An unexpected error occurred",
+    notSaved: "Not saved",
+    textTooLong:
+      "{field} is {over} characters too long ({size} of {limit}). Shorten it, then save again.",
+    requestTooLarge:
+      "This is larger than {size} MB. Send less text at once, or attach it as a file.",
+    hiddenCharacter:
+      "This text holds a hidden character that cannot be saved. Remove it, or paste it again as plain text.",
+    texts: {
+      agenda: "The agenda",
+      body: "The message",
+      description: "The description",
+      result: "The result",
+      reason: "The reason",
+      other: "This text",
+    },
   },
   multimedia: {
     upload: {
