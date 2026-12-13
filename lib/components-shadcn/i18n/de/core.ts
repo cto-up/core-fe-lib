@@ -246,7 +246,7 @@ export default {
       invalidEmail: "Keine gültige E-Mail-Adresse",
       rolesRequired:
         "Benutzer können mehrere Rollen haben. Es muss mindestens eine Rolle ausgewählt werden.",
-      nameRequired: "Feld erforderlich & max. Länge 50",
+      nameRequired: "Feld erforderlich & max. Länge 100",
     },
     actions: {
       delete: {

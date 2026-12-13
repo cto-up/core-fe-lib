@@ -22,7 +22,7 @@ export function useAPIToken(clientApplicationId: string) {
 
   const loading = ref(false);
   const rules = {
-    name: { required, maxLength: maxLength(50) },
+    name: { required, maxLength: maxLength(100) },
     expiresAt: { required },
   };
 

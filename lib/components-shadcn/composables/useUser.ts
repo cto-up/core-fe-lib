@@ -124,7 +124,7 @@ export function useUser() {
       required,
       $autoDirty: true,
       minLength: minLength(1),
-      maxLength: maxLength(50),
+      maxLength: maxLength(100),
     },
     email: {
       required,
@@ -138,7 +138,7 @@ export function useUser() {
       required,
       $autoDirty: true,
       minLength: minLength(1),
-      maxLength: maxLength(50),
+      maxLength: maxLength(100),
     },
     email: {
       required,

@@ -142,6 +142,7 @@ export class MeService {
             errors: {
                 401: `Unauthorized`,
                 409: `An impact of severity \`decision\` is unresolved`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
                 429: `Rate limited — leave/rejoin is capped per tenant per day`,
                 500: `Internal server error`,
             },
@@ -206,6 +207,7 @@ export class MeService {
                 400: `confirmEmail does not match the caller`,
                 401: `Unauthorized`,
                 409: `A deletion is already scheduled`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
                 500: `Internal server error`,
             },
         });

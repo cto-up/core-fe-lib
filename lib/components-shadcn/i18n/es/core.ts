@@ -249,7 +249,7 @@ export default {
       invalidEmail: "Correo electrónico no válido",
       rolesRequired:
         "Los usuarios pueden tener varios roles. Se debe seleccionar al menos un rol.",
-      nameRequired: "Campo requerido y longitud máxima de 50",
+      nameRequired: "Campo requerido y longitud máxima de 100",
     },
     actions: {
       delete: {

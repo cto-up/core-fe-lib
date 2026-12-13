@@ -19,7 +19,7 @@
                   :class="{ 'border-error': (v$ as any).name.$error }"
                 />
                 <p v-if="(v$ as any).name.$error" class="text-sm text-error">
-                  Field required & max length 50
+                  Field required & max length 100
                 </p>
               </div>
 
@@ -28,7 +28,7 @@
                 <Label for="title">{{
                   t("core.userProfile.fields.title")
                 }}</Label>
-                <Input id="title" v-model="profile.title" />
+                <Input id="title" v-model="profile.title" maxlength="100" />
               </div>
 
               <!-- About Field -->
@@ -36,7 +36,7 @@
                 <Label for="about">{{
                   t("core.userProfile.fields.about")
                 }}</Label>
-                <Textarea id="about" v-model="profile.about" />
+                <Textarea id="about" v-model="profile.about" maxlength="2000" />
               </div>
 
               <!-- Interests Field -->
@@ -45,6 +45,7 @@
                   t("core.userProfile.fields.interests")
                 }}</Label>
                 <MultiSelect
+                  :max-length="100"
                   v-model="profile.interests"
                   :options="[]"
                   placeholder="Add interests"
@@ -57,6 +58,7 @@
                   t("core.userProfile.fields.skills")
                 }}</Label>
                 <MultiSelect
+                  :max-length="100"
                   v-model="profile.skills"
                   :options="[]"
                   placeholder="Add skills"
@@ -129,6 +131,7 @@
                   t("core.userProfile.fields.socialNetworks")
                 }}</Label>
                 <MultiSelect
+                  :max-length="100"
                   v-model="profile.socialMedias"
                   :options="[]"
                   placeholder="Add social links"
@@ -229,7 +232,7 @@ onMounted(() => {
 });
 
 const rules = {
-  name: { required, $autoDirty: true, maxLength: maxLength(50) },
+  name: { required, $autoDirty: true, maxLength: maxLength(100) },
 };
 
 const v$ = useVuelidate(rules, profile as UserProfileSchema);

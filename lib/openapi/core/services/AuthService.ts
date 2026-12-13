@@ -73,6 +73,7 @@ export class AuthService {
             errors: {
                 400: `Invalid request. \`code\` is check_failed (the check against bots) or address_unreachable (the domain receives no email).
                 `,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
                 429: `Too many addresses from this network: {code: too_many_addresses, retryAfterMinutes}
                 `,
                 500: `Internal server error`,

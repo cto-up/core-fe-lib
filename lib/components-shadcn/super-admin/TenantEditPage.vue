@@ -35,7 +35,7 @@
               @keydown.enter.prevent
             />
             <p v-if="(v$ as any).subdomain.$error" class="text-sm text-error">
-              Field required & max length 50
+              Lowercase letters, digits and hyphens only, 44 characters at most
             </p>
           </div>
 

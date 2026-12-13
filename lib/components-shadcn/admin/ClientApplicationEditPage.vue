@@ -18,7 +18,7 @@
               @keydown.enter.prevent
             />
             <p v-if="(v$ as any).name.$error" class="text-sm text-error">
-              Field required & max length 50
+              Field required & max length 100
             </p>
           </div>
 
@@ -34,7 +34,7 @@
               @keydown.enter.prevent
             />
             <p v-if="(v$ as any).description.$error" class="text-sm text-error">
-              Field required & max length 50
+              Field required & max length 500
             </p>
           </div>
 

@@ -281,7 +281,7 @@ export default {
       invalidEmail: "Email non valide",
       rolesRequired:
         "Les utilisateurs peuvent avoir plusieurs rôles. Au moins un rôle doit être sélectionné.",
-      nameRequired: "Champ requis et longueur maximale de 50",
+      nameRequired: "Champ requis et longueur maximale de 100",
     },
     actions: {
       delete: {

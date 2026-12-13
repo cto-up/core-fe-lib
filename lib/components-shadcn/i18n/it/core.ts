@@ -246,7 +246,7 @@ export default {
       invalidEmail: "Email non valida",
       rolesRequired:
         "Gli utenti possono avere più ruoli. Deve essere selezionato almeno un ruolo.",
-      nameRequired: "Campo obbligatorio e lunghezza massima di 50",
+      nameRequired: "Campo obbligatorio e lunghezza massima di 100",
     },
     actions: {
       delete: {

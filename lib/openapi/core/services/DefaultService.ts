@@ -91,6 +91,9 @@ export class DefaultService {
             url: '/superadmin-api/v1/configs/global-configs',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -129,6 +132,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -195,6 +201,9 @@ export class DefaultService {
             url: '/api/v1/configs/tenant-configs',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -233,6 +242,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -336,6 +348,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -593,10 +608,13 @@ export class DefaultService {
             url: '/api/v1/users',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
-     * Import users from CSV file
+     * Imports users from a CSV file of at most 1 MiB and 1,000 rows. The answer is a stream of progress messages; the last one lists the errors.
      * @param formData CSV file containing user data
      * @returns any Import results
      * @throws ApiError
@@ -641,6 +659,10 @@ export class DefaultService {
             url: '/api/v1/users/import',
             formData: formData,
             mediaType: 'multipart/form-data',
+            errors: {
+                413: `The request is larger than its route takes. Nothing was saved.`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -755,6 +777,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1013,6 +1038,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1052,6 +1080,9 @@ export class DefaultService {
             url: '/api/v1/me/profile',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1170,6 +1201,7 @@ export class DefaultService {
             mediaType: 'application/json',
             errors: {
                 400: `Invalid request; \`code\` is check_failed when the check against bots was not solved`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
                 429: `Too many addresses from this network: {code: too_many_addresses, retryAfterMinutes}
                 `,
             },
@@ -1230,6 +1262,7 @@ export class DefaultService {
             errors: {
                 400: `Invalid input`,
                 403: `Sign up not allowed for this tenant`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }
@@ -1522,6 +1555,9 @@ export class DefaultService {
             url: '/superadmin-api/v1/tenants',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1560,6 +1596,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1701,6 +1740,9 @@ export class DefaultService {
             url: '/admin-api/v1/client-applications',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1739,6 +1781,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1831,6 +1876,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1895,6 +1943,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -2386,6 +2437,7 @@ export class DefaultService {
                 403: `The caller acted on themselves, or on somebody who outranks them`,
                 404: `The user is not an active member of this tenant`,
                 409: `An impact of severity \`decision\` is unresolved`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }
@@ -2415,6 +2467,7 @@ export class DefaultService {
                 404: `The user is not an active member of this tenant`,
                 409: `Refused: \`member_of_other_tenants\` when a tenant ADMIN (not a SUPER_ADMIN) acts on somebody who also belongs to another active organization; \`deletion_already_scheduled\` when a closure is already pending.
                 `,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }
@@ -2525,6 +2578,7 @@ export class DefaultService {
                 403: `The caller acted on themselves, or on somebody who outranks them`,
                 404: `The user is not an active member of this tenant`,
                 409: `An impact of severity \`decision\` is unresolved`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }
@@ -2557,6 +2611,7 @@ export class DefaultService {
                 404: `The user is not an active member of this tenant`,
                 409: `Refused: \`member_of_other_tenants\` when a tenant ADMIN (not a SUPER_ADMIN) acts on somebody who also belongs to another active organization; \`deletion_already_scheduled\` when a closure is already pending.
                 `,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }
@@ -2648,6 +2703,7 @@ export class DefaultService {
                 400: `Invalid input`,
                 401: `Unauthorized`,
                 403: `Forbidden`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }
@@ -2733,6 +2789,7 @@ export class DefaultService {
                 401: `Unauthorized`,
                 403: `Forbidden`,
                 404: `Translation not found`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }

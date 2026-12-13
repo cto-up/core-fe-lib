@@ -278,7 +278,7 @@ export default {
       invalidEmail: "Not a valid email",
       rolesRequired:
         "Users can have multiple roles. At least one role must be selected.",
-      nameRequired: "Field required & max length 50",
+      nameRequired: "Field required & max length 100",
     },
     actions: {
       delete: {

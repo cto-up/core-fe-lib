@@ -41,8 +41,8 @@ export function useTenant() {
     subdomain: {
       required,
       $autoDirty: true,
-      maxLength: maxLength(50),
-      validSubdomain: helpers.regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/),
+      maxLength: maxLength(44),
+      validSubdomain: helpers.regex(/^[a-z0-9](?:[a-z0-9-]{0,42}[a-z0-9])?$/),
     },
   };
 

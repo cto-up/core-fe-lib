@@ -30,8 +30,8 @@ export function useClientApplication() {
   const { t } = useI18n();
   const loading = ref(false);
   const rules = {
-    name: { required, $autoDirty: true, maxLength: maxLength(50) },
-    description: { required, $autoDirty: true, maxLength: maxLength(50) },
+    name: { required, $autoDirty: true, maxLength: maxLength(100) },
+    description: { required, $autoDirty: true, maxLength: maxLength(500) },
     active: { required, $autoDirty: true, maxLength: maxLength(50) },
   };
 

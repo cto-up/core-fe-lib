@@ -28,6 +28,7 @@ export { EmailDeliveryStatus } from './models/EmailDeliveryStatus';
 export type { ErrorSchema } from './models/ErrorSchema';
 export { HealthResponse } from './models/HealthResponse';
 export type { Identify } from './models/Identify';
+export type { InputRefusal } from './models/InputRefusal';
 export { LeaveDecision } from './models/LeaveDecision';
 export { LeaveImpact } from './models/LeaveImpact';
 export type { LeaveTenantPreview } from './models/LeaveTenantPreview';

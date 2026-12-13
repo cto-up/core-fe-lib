@@ -247,7 +247,7 @@ export default {
       invalidEmail: "Não é um email válido",
       rolesRequired:
         "Os utilizadores podem ter várias funções. Deve ser selecionada pelo menos uma função.",
-      nameRequired: "Campo obrigatório e comprimento máximo de 50",
+      nameRequired: "Campo obrigatório e comprimento máximo de 100",
     },
     actions: {
       delete: {

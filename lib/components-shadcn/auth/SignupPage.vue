@@ -371,7 +371,7 @@ function startResendCooldown(): void {
 onUnmounted(stopResendCooldown);
 
 const rules = computed(() => ({
-  email: { required, emailVerif, $autoDirty: true, maxLength: maxLength(100) },
+  email: { required, emailVerif, $autoDirty: true, maxLength: maxLength(254) },
 }));
 
 const $v = useVuelidate(rules, { email });
