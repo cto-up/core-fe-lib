@@ -1,10 +1,49 @@
 <template>
   <template v-for="item in items" :key="keyOf(item)">
-    <li
-      v-if="!item.items?.length"
-      class="rounded-md"
-      :class="!item.panel && 'flex items-center'"
-    >
+    <!-- The chevron shows once the app has put something in the panel. -->
+    <li v-if="item.panel && !item.items?.length" class="group/panel rounded-md">
+      <div class="flex items-center">
+        <div class="min-w-0 flex-1">
+          <SidebarLink
+            :title="item.title"
+            :link="item.link"
+            :active-paths="item.activePaths"
+            :caption="item.caption"
+            :badge="item.badge"
+            :icon-component="resolveIcon(item.icon)"
+            :expanded="expanded"
+            @click="
+              setPanelOpen(item.panel, true);
+              $emit('navigate', item);
+            "
+          />
+        </div>
+        <button
+          v-if="expanded"
+          type="button"
+          class="ml-1 hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-has-[[data-sidebar-panel]>*]/panel:flex"
+          :aria-label="item.title"
+          :aria-expanded="isPanelOpen(item.panel)"
+          :data-test="`sidebar-panel-toggle-${item.panel}`"
+          @click="setPanelOpen(item.panel, !isPanelOpen(item.panel))"
+        >
+          <ChevronDown
+            class="h-4 w-4 transition-transform duration-200"
+            :class="isPanelOpen(item.panel) && 'rotate-180'"
+          />
+        </button>
+      </div>
+      <!-- Closed, it hides its content, not itself: an app finds the panel on
+           screen by its being displayed. -->
+      <div
+        v-show="expanded"
+        :id="`sidebar-panel-${item.panel}`"
+        data-sidebar-panel
+        :class="!isPanelOpen(item.panel) && '[&>*]:hidden'"
+        :data-test="`sidebar-panel-${item.panel}`"
+      />
+    </li>
+    <li v-else-if="!item.items?.length" class="flex items-center rounded-md">
       <SidebarLink
         :title="item.title"
         :link="item.link"
@@ -14,12 +53,6 @@
         :icon-component="resolveIcon(item.icon)"
         :expanded="expanded"
         @click="$emit('navigate', item)"
-      />
-      <div
-        v-if="item.panel"
-        v-show="expanded"
-        :id="`sidebar-panel-${item.panel}`"
-        :data-test="`sidebar-panel-${item.panel}`"
       />
     </li>
     <li v-else class="space-y-1">
@@ -112,6 +145,10 @@ defineEmits<{ navigate: [item?: MenuItem] }>();
 // reloads.
 const { isSectionOpen, setSectionOpen, hasSectionChoice } =
   useSidebarSectionState("sidebar-branches-open", { defaultOpen: false });
+
+// A panel starts open, and the link above it opens it again.
+const { isSectionOpen: isPanelOpen, setSectionOpen: setPanelOpen } =
+  useSidebarSectionState("sidebar-panels-open");
 
 const keyOf = (item: MenuItem) => item.id ?? item.title;
 

@@ -171,4 +171,25 @@ describe("SidebarItemTree", () => {
     expect(panel?.children.length).toBe(0);
     wrapper.unmount();
   });
+
+  it("folds a panel from its chevron, remembers it, and opens it again from the link", async () => {
+    const items = [{ title: "Boards", link: "/boards", panel: "boards" }];
+    const { wrapper } = await mountTree(items, "/home");
+    const toggle = wrapper.get('[data-test="sidebar-panel-toggle-boards"]');
+    const panel = () => wrapper.get("#sidebar-panel-boards");
+    expect(toggle.attributes("aria-expanded")).toBe("true");
+
+    await toggle.trigger("click");
+    expect(toggle.attributes("aria-expanded")).toBe("false");
+    expect(panel().classes()).toContain("[&>*]:hidden");
+    expect(panel().attributes("style")).toBeUndefined();
+    expect(localStorage.getItem("sidebar-panels-open")).toBe(
+      '{"boards":false}'
+    );
+
+    await wrapper.get("a").trigger("click");
+    await flushPromises();
+    expect(toggle.attributes("aria-expanded")).toBe("true");
+    wrapper.unmount();
+  });
 });
