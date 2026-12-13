@@ -114,7 +114,8 @@
             <div class="space-y-4">
               <!-- Image Uploader -->
               <BUploader
-                accept=".jpg,.jpeg,.png,.gif,.bmp,.tiff,.tif,.webp,.svg,.heic"
+                accept="image/png,image/jpeg,image/webp"
+                :max-file-size="5 * 1024 * 1024"
                 :aspect-ratio="1"
                 :post-end-point="postEndPoint"
                 :get-end-point="getUserPictureURL()"

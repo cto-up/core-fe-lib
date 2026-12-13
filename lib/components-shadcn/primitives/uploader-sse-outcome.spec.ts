@@ -80,12 +80,19 @@ describe("BFileUploader settles on what the stream said", () => {
 });
 
 describe("BUploader settles on what the stream said", () => {
-  async function upload(text: string) {
-    serverStreams(text);
-    const w = mount(BUploader, {
-      props: { postEndPoint: "/up" },
+  const mountUploader = (props = {}) =>
+    mount(BUploader, {
+      props: { postEndPoint: "/up", ...props },
       global: { plugins: [i18n] },
     });
+
+  function upload(text: string) {
+    serverStreams(text);
+    return drop();
+  }
+
+  async function drop(props = {}) {
+    const w = mountUploader(props);
     await w
       .find(".b-uploader > div")
       .trigger("drop", { dataTransfer: { files: [pdf()] } });
@@ -104,6 +111,37 @@ describe("BUploader settles on what the stream said", () => {
     await upload(TRUNCATED);
     expect(titles().join()).not.toContain("File uploaded successfully.");
     expect(titles().join()).toContain("ended before the server confirmed it");
+  });
+
+  it("takes a plain JSON answer as the outcome", async () => {
+    vi.mocked(axios).mockResolvedValue({
+      data: '{"message":"stored"}',
+      headers: { "content-type": "application/json; charset=utf-8" },
+    } as never);
+    const w = await drop();
+    expect(titles().join()).toContain("File uploaded successfully.");
+    expect(w.emitted("uploaded")).toHaveLength(1);
+  });
+
+  it("shows why the server refused the file", async () => {
+    vi.mocked(axios).mockRejectedValue({
+      message: "Request failed with status code 400",
+      response: { data: '{"message":"only PNG images are accepted"}' },
+    });
+    const w = await drop({ imageMode: true, accept: "image/png" });
+    await vi.waitFor(() =>
+      expect(titles().join()).toContain("only PNG images are accepted")
+    );
+    expect(w.text()).toContain("only PNG images are accepted");
+  });
+
+  it("says the limit and the types beside a picture", () => {
+    const w = mountUploader({
+      imageMode: true,
+      accept: "image/png,image/jpeg,image/webp",
+      maxFileSize: 5 * 1024 * 1024,
+    });
+    expect(w.text()).toContain("Max 5 MB • PNG, JPEG, WEBP");
   });
 });
 

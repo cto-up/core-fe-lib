@@ -151,6 +151,20 @@
               >
                 {{ t("common.uploader.orDragAndDrop") }}
               </p>
+              <p
+                v-if="!isDragging && showText"
+                class="text-xs text-muted-foreground mt-1"
+              >
+                {{
+                  t("common.uploader.maxSize", {
+                    size: formatFileSize(maxFileSize),
+                  })
+                }}
+                • {{ acceptDescription }}
+              </p>
+              <p v-if="hasError" class="text-sm text-error mt-2">
+                {{ errorMessage }}
+              </p>
             </div>
           </div>
         </template>
@@ -617,12 +631,19 @@ const uploadFile = async (file: File) => {
         handleSSEProgress(progressEvent, lastPos, fullText, sseOptions);
       },
     });
-    flushSSEProgress(
-      String(response.data ?? ""),
-      lastPos,
-      fullText,
-      sseOptions
-    );
+    const type = String(response.headers?.["content-type"] ?? "");
+    if (type.startsWith("application/json")) {
+      // A route that answers once, as the profile picture's, streams nothing.
+      completed = true;
+      emit("uploaded");
+    } else {
+      flushSSEProgress(
+        String(response.data ?? ""),
+        lastPos,
+        fullText,
+        sseOptions
+      );
+    }
 
     if (!serverError && !completed) {
       serverError = t("common.uploader.uploadEndedEarly");

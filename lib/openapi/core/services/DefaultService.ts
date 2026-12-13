@@ -1055,8 +1055,8 @@ export class DefaultService {
         });
     }
     /**
-     * Upload user profile picture
-     * @param formData User to add to the store
+     * Replaces the caller's profile picture. The bytes must be PNG, JPEG or WebP, at most 5 MB.
+     * @param formData The picture
      * @returns User user response
      * @throws ApiError
      */
@@ -1070,6 +1070,10 @@ export class DefaultService {
             url: '/api/v1/me/profile/picture',
             formData: formData,
             mediaType: 'multipart/form-data',
+            errors: {
+                400: `No picture field, no tenant on the request, or the bytes are not a picture of an accepted type.`,
+                413: `The picture exceeds 5 MB.`,
+            },
         });
     }
     /**
@@ -1341,7 +1345,7 @@ export class DefaultService {
             formData: formData,
             mediaType: 'multipart/form-data',
             errors: {
-                400: `No picture field, no tenant on the request, or the bytes are not a WebP image.`,
+                400: `No picture field, no tenant on the request, or the bytes are not a picture of an accepted type.`,
                 403: `Only a tenant administrator, a super admin or an acting reseller may change the tenant pictures.`,
                 413: `The picture exceeds 5 MB.`,
             },
@@ -1383,7 +1387,7 @@ export class DefaultService {
             formData: formData,
             mediaType: 'multipart/form-data',
             errors: {
-                400: `No picture field, no tenant on the request, or the bytes are not a WebP image.`,
+                400: `No picture field, no tenant on the request, or the bytes are not a picture of an accepted type.`,
                 403: `Only a tenant administrator, a super admin or an acting reseller may change the tenant pictures.`,
                 413: `The picture exceeds 5 MB.`,
             },
@@ -1425,7 +1429,7 @@ export class DefaultService {
             formData: formData,
             mediaType: 'multipart/form-data',
             errors: {
-                400: `No picture field, no tenant on the request, or the bytes are not a WebP image.`,
+                400: `No picture field, no tenant on the request, or the bytes are not a picture of an accepted type.`,
                 403: `Only a tenant administrator, a super admin or an acting reseller may change the tenant pictures.`,
                 413: `The picture exceeds 5 MB.`,
             },

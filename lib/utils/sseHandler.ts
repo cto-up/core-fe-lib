@@ -392,7 +392,15 @@ export function uploadFailureReason(error: unknown, fallback: string): string {
     message?: string;
     response?: { data?: { error?: string; message?: string } | string };
   };
-  const data = e?.response?.data;
+  let data = e?.response?.data;
+  if (typeof data === "string") {
+    // The upload asks for text, so a JSON refusal arrives unparsed.
+    try {
+      data = JSON.parse(data);
+    } catch {
+      data = undefined;
+    }
+  }
   if (data && typeof data === "object") {
     if (data.error) return data.error;
     if (data.message) return data.message;
