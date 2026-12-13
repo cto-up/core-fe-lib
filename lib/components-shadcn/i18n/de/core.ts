@@ -138,6 +138,12 @@ export default {
     name: "TenantConfig",
     reasoning: "Denkaufwand",
     reasoningDefault: "Modellstandard",
+    settings: "Parameter (JSON)",
+    settingsHint:
+      "Optional. Die Parameternamen des Anbieters. Leer: Standardwerte des Modells.",
+    settingsInvalid: "Kein gültiges JSON-Objekt: Speichern nicht möglich.",
+    settingsTooLong:
+      "{size} Zeichen; die Grenze ist {limit}. Entfernen Sie einige Parameter.",
     home: {
       title: "TenantConfigs",
       createLabel: "TenantConfig erstellen",

@@ -137,6 +137,12 @@ export default {
     name: "TenantConfig",
     reasoning: "Reasoning",
     reasoningDefault: "Model default",
+    settings: "Parameters (JSON)",
+    settingsHint:
+      "Optional. The provider's own parameter names. Empty: the model's defaults.",
+    settingsInvalid: "Not a valid JSON object: it cannot be saved.",
+    settingsTooLong:
+      "{size} characters; the limit is {limit}. Remove some parameters.",
     home: {
       title: "Organization configuration",
       createLabel: "Create TenantConfig",

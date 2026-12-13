@@ -220,6 +220,7 @@ import {
   buildSchemaMap,
   extractCategories,
   parseLLMReasoning,
+  parseLLMSettings,
 } from "../composables/configSchemaTypes";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -263,9 +264,16 @@ const props = withDefaults(
 
 const schemaMap = computed(() => buildSchemaMap(props.schema));
 const getSchemaEntry = (key: string) => schemaMap.value.get(key);
-/** An "llmReasoning" value reads as its model, then its reasoning. */
+/** A model with its reasoning or its settings reads as "model · the rest". */
 function shownValue(row: { name: string; value?: string }) {
-  if (getSchemaEntry(row.name)?.type !== "llmReasoning") return row.value;
+  const type = getSchemaEntry(row.name)?.type;
+  if (type === "llmSettings") {
+    const { llm, settings } = parseLLMSettings(row.value);
+    return Object.keys(settings).length
+      ? `${llm} · ${JSON.stringify(settings)}`
+      : llm;
+  }
+  if (type !== "llmReasoning") return row.value;
   const v = parseLLMReasoning(row.value);
   return v.reasoning === "default" ? v.llm : `${v.llm} · ${v.reasoning}`;
 }

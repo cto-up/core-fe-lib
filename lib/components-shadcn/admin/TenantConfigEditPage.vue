@@ -105,6 +105,18 @@
               @update:model-value="(v) => (tenantConfig.value = v)"
             />
 
+            <LLMSettingsField
+              v-else-if="schemaEntry?.type === 'llmSettings'"
+              :id="`tenant-config-llm-${tenantConfig.name}`"
+              :model-value="tenantConfig.value"
+              :capability="schemaEntry.requiresCapability ?? 'text'"
+              :provider-endpoint="schemaEntry.providerEndpoint"
+              :task-type="schemaEntry.taskType"
+              :placeholder="schemaEntry.defaultValue ?? 'Select a model…'"
+              :llm-fetcher="llmFetcher"
+              @update:model-value="(v) => (tenantConfig.value = v)"
+            />
+
             <Select
               v-else-if="schemaEntry?.type === 'lookup'"
               :model-value="tenantConfig.value"
@@ -230,6 +242,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import RegistryLLMSelect from "../primitives/LLMSelect.vue";
 import LLMReasoningField from "../primitives/LLMReasoningField.vue";
+import LLMSettingsField from "../primitives/LLMSettingsField.vue";
 import { Save, ArrowLeft, Trash2, Info } from "lucide-vue-next";
 
 const props = withDefaults(

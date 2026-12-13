@@ -29,7 +29,14 @@ export type ConfigFieldType =
    * function offers for the chosen model. A plain llm_key reads as that model
    * at its default reasoning. Read it with `parseLLMReasoning`.
    */
-  | "llmReasoning";
+  | "llmReasoning"
+  /**
+   * An LLM and its own parameters, stored as JSON
+   * `{"llm": "<llm_key>", "settings": {…}}`. Picked like "llm"; the parameters
+   * are a JSON object in the provider's names. A plain llm_key reads as that
+   * model without parameters. Read it with `parseLLMSettings`.
+   */
+  | "llmSettings";
 
 /** An "llmReasoning" value. Reasoning "default" leaves the model's own. */
 export interface LLMReasoningValue {
@@ -61,6 +68,38 @@ export function parseLLMReasoning(
 
 export function stringifyLLMReasoning(v: LLMReasoningValue): string {
   return JSON.stringify({ llm: v.llm, reasoning: v.reasoning || "default" });
+}
+
+/** An "llmSettings" value; no settings leaves the model's defaults. */
+export interface LLMSettingsValue {
+  llm: string;
+  settings: Record<string, unknown>;
+}
+
+/** The longest JSON of parameters an "llmSettings" field accepts. */
+export const MAX_LLM_SETTINGS_CHARS = 4000;
+
+export function isSettingsObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/** Reads an "llmSettings" value; a plain llm_key has no settings. */
+export function parseLLMSettings(
+  raw: string | null | undefined
+): LLMSettingsValue {
+  const v = (raw ?? "").trim();
+  if (v.startsWith("{")) {
+    try {
+      const o = JSON.parse(v) as Partial<LLMSettingsValue>;
+      return {
+        llm: typeof o.llm === "string" ? o.llm : "",
+        settings: isSettingsObject(o.settings) ? o.settings : {},
+      };
+    } catch {
+      // Not JSON after all: kept as the model key below.
+    }
+  }
+  return { llm: v, settings: {} };
 }
 
 /** The reasoning levels a model can be asked for; a level not listed cannot

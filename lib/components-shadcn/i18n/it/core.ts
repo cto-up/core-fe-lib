@@ -138,6 +138,12 @@ export default {
     name: "Configurazione dell'organizzazione",
     reasoning: "Ragionamento",
     reasoningDefault: "Predefinito del modello",
+    settings: "Parametri (JSON)",
+    settingsHint:
+      "Facoltativo. I nomi dei parametri del fornitore. Vuoto: valori predefiniti del modello.",
+    settingsInvalid: "Non è un oggetto JSON valido: impossibile salvare.",
+    settingsTooLong:
+      "{size} caratteri; il limite è {limit}. Rimuovi alcuni parametri.",
     home: {
       title: "Configurazioni dell'organizzazione",
       createLabel: "Crea una configurazione dell'organizzazione",
