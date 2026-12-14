@@ -6,7 +6,13 @@ export type UserProfileSchema = {
     name: string;
     title?: string;
     about?: string;
+    /**
+     * empty, or an address that starts with https://
+     */
     pictureURL?: string;
+    /**
+     * empty, or an address that starts with https://
+     */
     backgroundPictureURL?: string;
     socialMedias?: Array<string>;
     interests?: Array<string>;

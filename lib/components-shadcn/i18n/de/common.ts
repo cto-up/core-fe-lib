@@ -22,6 +22,8 @@ export default {
       "Die Anfrage ist größer als {size}. Senden Sie weniger Text auf einmal oder hängen Sie ihn als Datei an.",
     tooManyItems:
       "{field}: {size} Einträge, erlaubt sind {limit}. Entfernen Sie einige und speichern Sie erneut.",
+    tooLarge:
+      "{field}: {size}, erlaubt sind {limit}. Verringern Sie den Wert und speichern Sie erneut.",
     hiddenCharacter:
       "Dieser Text enthält ein unsichtbares Zeichen, das nicht gespeichert werden kann. Entfernen Sie es oder fügen Sie den Text unformatiert ein.",
     texts: {
@@ -30,6 +32,7 @@ export default {
       body: "Nachricht",
       company: "Unternehmen",
       description: "Beschreibung",
+      expiresAt: "Anzahl der Tage bis zum Ablauf",
       function: "Funktion",
       interests: "Interessen",
       list: "Liste",
@@ -170,6 +173,14 @@ export default {
     next: "Weiter",
     page: "Seite {current}",
     pageOf: "Seite {current} von {total}",
+  },
+  limits: {
+    left: "Noch 1 Zeichen | Noch {n} Zeichen",
+    over: "1 Zeichen zu viel: erlaubt sind {max} | {n} Zeichen zu viel: erlaubt sind {max}",
+    range: "Von {min} bis {max}",
+    atLeast: "Mindestens {min}",
+    atMost: "Höchstens {max}",
+    items: "Höchstens 1 Eintrag | Höchstens {n} Einträge",
   },
   uploader: {
     cropImage: "Bild zuschneiden",

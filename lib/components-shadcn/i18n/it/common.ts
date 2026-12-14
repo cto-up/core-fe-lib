@@ -22,6 +22,8 @@ export default {
       "L'invio supera {size}. Invia meno testo alla volta o allegalo come file.",
     tooManyItems:
       "{field}: {size} elementi; il limite è {limit}. Rimuovine alcuni e salva di nuovo.",
+    tooLarge:
+      "{field}: {size}; il limite è {limit}. Riducilo e salva di nuovo.",
     hiddenCharacter:
       "Questo testo contiene un carattere invisibile che non può essere salvato. Rimuovilo o incollalo di nuovo come testo semplice.",
     texts: {
@@ -30,6 +32,7 @@ export default {
       body: "Messaggio",
       company: "Azienda",
       description: "Descrizione",
+      expiresAt: "Numero di giorni prima della scadenza",
       function: "Funzione",
       interests: "Interessi",
       list: "Elenco",
@@ -170,6 +173,14 @@ export default {
     next: "Successivo",
     page: "Pagina {current}",
     pageOf: "Pagina {current} di {total}",
+  },
+  limits: {
+    left: "1 carattere rimasto | {n} caratteri rimasti",
+    over: "1 carattere di troppo: il limite è {max} | {n} caratteri di troppo: il limite è {max}",
+    range: "Da {min} a {max}",
+    atLeast: "{min} o più",
+    atMost: "{max} o meno",
+    items: "Al massimo 1 elemento | Al massimo {n} elementi",
   },
   uploader: {
     cropImage: "Ritaglia l'immagine",

@@ -10,8 +10,11 @@ import { useToast } from "../ui/toast/use-toast";
 import { useDialog } from "../composables/useDialog";
 import { useErrors } from "../composables/useErrors";
 import useVuelidate from "@vuelidate/core";
-import { helpers, minLength, maxLength, required } from "@vuelidate/validators";
+import { helpers, maxLength, required } from "@vuelidate/validators";
 import { useI18n } from "vue-i18n";
+
+// The server's limit, in characters.
+export const MAX_NAME_CHARS = 128;
 
 export function useTenant() {
   const route = useRoute();
@@ -35,8 +38,10 @@ export function useTenant() {
     name: {
       required,
       $autoDirty: true,
-      minLength: minLength(4),
-      maxLength: maxLength(20),
+      maxLength: helpers.withParams(
+        { type: "maxLength", max: MAX_NAME_CHARS },
+        (value: string) => [...(value ?? "")].length <= MAX_NAME_CHARS
+      ),
     },
     subdomain: {
       required,
@@ -46,14 +51,6 @@ export function useTenant() {
     },
   };
 
-  // clean name by applying
-  // Should start with a letter and only consist of letters, digits and hyphens with 4-20 characters
-  const clearName = () => {
-    tenant.name = tenant.name
-      .replaceAll(/[^a-zA-Z0-9-]/g, "")
-      .replaceAll(/-+/g, "-")
-      .replaceAll(/^-|-$/g, "");
-  };
   // clean subdomain by applying
   // all lower case, only accept letters, digits and hyphens
   const clearSubdomain = () => {
@@ -146,7 +143,6 @@ export function useTenant() {
     fetchTenant,
     saveTenant,
     deleteTenant,
-    clearName,
     clearSubdomain,
     backToTenantList,
   };

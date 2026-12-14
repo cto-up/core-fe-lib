@@ -418,6 +418,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -561,10 +564,10 @@ export class DefaultService {
      * Returns all users from the system that the user has access to
      *
      * @param page page number
-     * @param pageSize maximum number of results to return
+     * @param pageSize maximum number of results to return, 10 by default and 100 at most
      * @param sortBy field to sort by
      * @param order sort order
-     * @param q starts with
+     * @param q starts with, 200 characters at most
      * @param detail basic or full (default to full)
      * @param scope On the admin (tenantless) domain, controls which users are returned.
      * "global" (default) lists only holders of a global role (SUPER_ADMIN/ADMIN);
@@ -593,6 +596,9 @@ export class DefaultService {
                 'q': q,
                 'detail': detail,
                 'scope': scope,
+            },
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }
@@ -991,10 +997,10 @@ export class DefaultService {
      *
      * @param tenantid ID of tenant
      * @param page page number
-     * @param pageSize maximum number of results to return
+     * @param pageSize maximum number of results to return, 10 by default and 100 at most
      * @param sortBy field to sort by
      * @param order sort order
-     * @param q starts with
+     * @param q starts with, 200 characters at most
      * @returns User user response
      * @throws ApiError
      */
@@ -1018,6 +1024,9 @@ export class DefaultService {
                 'sortBy': sortBy,
                 'order': order,
                 'q': q,
+            },
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
             },
         });
     }
@@ -1363,6 +1372,9 @@ export class DefaultService {
             url: '/api/v1/tenant/profile',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1656,6 +1668,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**
@@ -1694,6 +1709,9 @@ export class DefaultService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
+            },
         });
     }
     /**

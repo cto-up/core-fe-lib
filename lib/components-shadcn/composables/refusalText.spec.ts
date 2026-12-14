@@ -68,6 +68,20 @@ describe("a refused text (office#763)", () => {
     expect(show(unknown, "fr").description).toContain("Liste : 51 éléments");
   });
 
+  it("says the limit of a number", () => {
+    const tooFar = {
+      status: 422,
+      body: { code: "too_large", field: "expiresAt", size: 400, limit: 365 },
+    };
+    expect(show(tooFar, "en-US").description).toBe(
+      "The number of days before expiry is 400; the limit is 365. Give less, then save again."
+    );
+    toasts.value = [];
+    expect(String(show(tooFar, "fr").description).replace(/\s/g, " ")).toBe(
+      "Nombre de jours avant l'expiration : 400, la limite est de 365. Réduisez, puis enregistrez à nouveau."
+    );
+  });
+
   it.each([
     [65_536, "64 kB", "64 ko"],
     [100_000, "100 kB", "100 ko"],

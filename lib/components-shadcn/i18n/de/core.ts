@@ -136,6 +136,7 @@ export default {
   },
   tenantConfig: {
     name: "TenantConfig",
+    adminMax: "Höchstens {max}. Nur ein Super-Admin kann mehr festlegen.",
     reasoning: "Denkaufwand",
     reasoningDefault: "Modellstandard",
     settings: "Parameter (JSON)",

@@ -25,6 +25,8 @@ export default {
       "This is larger than {size}. Send less text at once, or attach it as a file.",
     tooManyItems:
       "{field} has {size} items; the limit is {limit}. Remove some, then save again.",
+    tooLarge:
+      "{field} is {size}; the limit is {limit}. Give less, then save again.",
     hiddenCharacter:
       "This text holds a hidden character that cannot be saved. Remove it, or paste it again as plain text.",
     texts: {
@@ -33,6 +35,7 @@ export default {
       body: "The message",
       company: "The company",
       description: "The description",
+      expiresAt: "The number of days before expiry",
       function: "The job function",
       interests: "The list of interests",
       list: "This list",
@@ -173,6 +176,14 @@ export default {
     next: "Next",
     page: "Page {current}",
     pageOf: "Page {current} of {total}",
+  },
+  limits: {
+    left: "1 character left | {n} characters left",
+    over: "1 character too many: the limit is {max} | {n} characters too many: the limit is {max}",
+    range: "From {min} to {max}",
+    atLeast: "{min} or more",
+    atMost: "{max} or less",
+    items: "1 entry at most | {n} entries at most",
   },
   uploader: {
     cropImage: "Crop image",

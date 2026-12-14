@@ -35,6 +35,7 @@ export class AuthService {
             },
             errors: {
                 400: `Invalid or expired recovery link`,
+                422: `A text or a list is over its limit, or a text holds a hidden character or breaks its rule. Nothing was saved.`,
                 500: `Internal server error`,
             },
         });

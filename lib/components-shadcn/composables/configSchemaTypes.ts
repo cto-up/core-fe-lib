@@ -168,6 +168,12 @@ export interface TenantConfigSchemaEntry {
    * function lists the choices.
    */
   lookup?: string;
+  /**
+   * Only meaningful for `type: "number"`. The most an administrator of the
+   * organisation may set; a super admin goes higher. The server refuses more
+   * (core-lib's CapTenantSetting): give both the same number.
+   */
+  adminMax?: number;
   defaultValue?: string;
   category: string;
 }

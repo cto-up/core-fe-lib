@@ -2,7 +2,7 @@
   <Dialog :open="open" @update:open="(v: boolean) => emit('update:open', v)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>
+        <DialogTitle class="[overflow-wrap:anywhere]">
           {{
             t("core.organizations.leave.title", {
               name: membership.tenant_name,

@@ -136,6 +136,8 @@ export default {
   },
   tenantConfig: {
     name: "Configurazione dell'organizzazione",
+    adminMax:
+      "Al massimo {max}. Solo un super amministratore può impostare di più.",
     reasoning: "Ragionamento",
     reasoningDefault: "Predefinito del modello",
     settings: "Parametri (JSON)",

@@ -2,7 +2,10 @@
   <AlertDialog :open="dialogState.show">
     <AlertDialogContent @pointer-down-outside="onPointerDownOutside">
       <AlertDialogHeader>
-        <AlertDialogTitle v-if="dialogState.title">
+        <AlertDialogTitle
+          v-if="dialogState.title"
+          class="[overflow-wrap:anywhere]"
+        >
           {{ dialogState.title }}
         </AlertDialogTitle>
         <AlertDialogDescription>

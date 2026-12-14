@@ -13,12 +13,14 @@
               id="name"
               v-model="tenant.name"
               :class="{ 'border-error': (v$ as any).name.$error }"
-              @update:model-value="clearName"
               @keydown.enter.prevent
             />
             <p v-if="(v$ as any).name.$error" class="text-sm text-error">
-              Should start with a letter and only consist of letters, digits and
-              hyphens with 4-20 characters
+              {{
+                tenant.name.trim()
+                  ? $t("validation.maxLength", { length: MAX_NAME_CHARS })
+                  : $t("validation.required")
+              }}
             </p>
           </div>
 
@@ -115,7 +117,7 @@
 
 <script lang="ts" setup>
 import { onMounted } from "vue";
-import { useTenant } from "../composables/useTenant";
+import { MAX_NAME_CHARS, useTenant } from "../composables/useTenant";
 import { useErrors } from "../composables/useErrors";
 import { useRouter } from "vue-router";
 import { Button } from "../ui/button";
@@ -146,7 +148,6 @@ const {
   saveTenant,
   deleteTenant,
   fetchTenant,
-  clearName,
   clearSubdomain,
   backToTenantList,
   v$,

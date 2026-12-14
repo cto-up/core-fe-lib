@@ -157,7 +157,9 @@
               >
                 {{
                   t("common.uploader.maxSize", {
-                    size: formatFileSize(maxFileSize),
+                    size: formatFileSize(
+                      cropEnabled ? pickedLimit : maxFileSize
+                    ),
                   })
                 }}
                 • {{ acceptDescription }}
@@ -270,6 +272,10 @@
           </p>
         </div>
 
+        <p v-if="hasError" role="alert" class="px-6 py-3 text-sm text-error">
+          {{ errorMessage }}
+        </p>
+
         <div class="crop-modal-footer">
           <Button
             variant="outline"
@@ -330,7 +336,10 @@ const props = withDefaults(
     getEndPoint?: string;
     postEndPoint: string;
     accept?: string;
+    /** The largest file sent, in bytes. */
     maxFileSize?: number;
+    /** In image mode, the largest picture that can be opened to be cropped. */
+    maxPickedFileSize?: number;
     thresholdImageSize?: number;
     showText?: boolean;
     aspectRatio?: number;
@@ -340,6 +349,7 @@ const props = withDefaults(
   {
     accept: "*/*",
     maxFileSize: 50 * 1024 * 1024,
+    maxPickedFileSize: 25 * 1024 * 1024,
     thresholdImageSize: 2 * 1024 * 1024,
     showText: true,
     aspectRatio: undefined,
@@ -417,6 +427,10 @@ const isCropableImage = (file: File) => {
     file.type
   );
 };
+
+const pickedLimit = computed(() =>
+  Math.max(props.maxPickedFileSize, props.maxFileSize)
+);
 
 const hasContent = computed(() => {
   if (isImageMode.value) {
@@ -551,17 +565,14 @@ const compressImage = async (file: File): Promise<File> => {
 };
 
 // ── Validation ─────────────────────────────────────────────────────────────
-const validateFile = (file: File): boolean => {
-  if (file.size > props.maxFileSize) {
+const validateSize = (size: number, limit: number): boolean => {
+  if (size > limit) {
     errorMessage.value = t("common.uploader.fileTooLarge", {
-      max: formatFileSize(props.maxFileSize),
+      max: formatFileSize(limit),
     });
     hasError.value = true;
     toast({
-      title: t("common.uploader.fileTooLarge", {
-        max: formatFileSize(props.maxFileSize),
-      }),
-      description: errorMessage.value,
+      title: errorMessage.value,
       variant: "destructive",
     });
     return false;
@@ -678,13 +689,16 @@ const uploadFile = async (file: File) => {
 
 // ── Process file ───────────────────────────────────────────────────────────
 const processFile = async (file: File) => {
-  if (!validateFile(file)) return;
+  const crops = cropEnabled.value && isCropableImage(file);
+  const limit =
+    crops && isImageMode.value ? pickedLimit.value : props.maxFileSize;
+  if (!validateSize(file.size, limit)) return;
 
   selectedFileName.value = file.name;
   selectedFileSize.value = file.size;
   selectedFileType.value = file.type;
 
-  if (cropEnabled.value && isCropableImage(file)) {
+  if (crops) {
     // Open crop dialog
     revokeImgSource();
     imgSource.value = await readAsDataURL(file);
@@ -723,7 +737,7 @@ const handleCropUpload = async () => {
     );
 
     // Compress if still over threshold
-    const threshold = props.thresholdImageSize;
+    const threshold = Math.min(props.thresholdImageSize, props.maxFileSize);
     if (blob.size > threshold) {
       const QUALITIES = [0.85, 0.7, 0.55];
       for (const q of QUALITIES) {
@@ -734,6 +748,9 @@ const handleCropUpload = async () => {
         if (blob.size <= threshold) break;
       }
     }
+
+    // Still open, so that a smaller part can be chosen.
+    if (!validateSize(blob.size, props.maxFileSize)) return;
 
     const fileName = selectedFileName.value.replace(/\.[^.]+$/, ".jpg");
     const file = new File([blob], fileName, { type: "image/jpeg" });

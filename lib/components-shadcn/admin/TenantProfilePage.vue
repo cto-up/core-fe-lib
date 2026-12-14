@@ -529,13 +529,13 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { applyTheme } from "../themes";
 import { useDark } from "../composables/useDark";
-import { onMounted, reactive, ref, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import {
   DefaultService,
   type ColorSchema,
   type TenantProfile,
 } from "../../openapi/core";
-import { maxLength, required } from "@vuelidate/validators";
+import { required } from "@vuelidate/validators";
 import useVuelidate from "@vuelidate/core";
 import { useI18n } from "vue-i18n";
 import { Sun, Moon, Save } from "lucide-vue-next";
@@ -626,6 +626,7 @@ onMounted(() => {
   DefaultService.getTenantProfile()
     .then((data) => {
       Object.assign(profile, data);
+      storedNameChars.value = [...(data.displayName ?? "")].length;
       Object.assign(profile.lightColors, data.lightColors);
       Object.assign(profile.darkColors, data.darkColors);
       // Initial theme application
@@ -639,9 +640,16 @@ onMounted(() => {
     });
 });
 
-const rules = {
-  displayName: { required, $autoDirty: true, maxLength: maxLength(50) },
-};
+// An organisation starts with its own name, which may be longer.
+const storedNameChars = ref(0);
+const rules = computed(() => ({
+  displayName: {
+    required,
+    $autoDirty: true,
+    maxLength: (value: string) =>
+      [...(value ?? "")].length <= Math.max(50, storedNameChars.value),
+  },
+}));
 
 const v$ = useVuelidate(rules, profile);
 const { t } = useI18n();

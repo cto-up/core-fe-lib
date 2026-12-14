@@ -30,7 +30,9 @@
           :key="tenant.tenantId"
           class="rounded-md border border-border p-3 space-y-2"
         >
-          <p class="text-sm font-medium">{{ tenant.tenantName }}</p>
+          <p class="break-words text-sm font-medium">
+            {{ tenant.tenantName }}
+          </p>
           <div
             v-for="impact in decisionsOf(tenant)"
             :key="impact.key"

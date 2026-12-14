@@ -164,13 +164,28 @@
             </Select>
 
             <!-- Number -->
-            <Input
-              v-else-if="schemaEntry?.type === 'number'"
-              id="value"
-              v-model="tenantConfig.value"
-              type="number"
-              @keydown.enter.prevent
-            />
+            <template v-else-if="schemaEntry?.type === 'number'">
+              <Input
+                id="value"
+                v-model="tenantConfig.value"
+                type="number"
+                :max="most"
+                :aria-describedby="
+                  most === undefined ? undefined : 'value-most'
+                "
+                :aria-invalid="overMost"
+                @keydown.enter.prevent
+              />
+              <p
+                v-if="most !== undefined"
+                id="value-most"
+                data-test="config-admin-max"
+                class="text-sm"
+                :class="overMost ? 'text-error' : 'text-muted-foreground'"
+              >
+                {{ $t("core.tenantConfig.adminMax", { max: $n(most) }) }}
+              </p>
+            </template>
 
             <!-- String / unknown (fallback) -->
             <Input
@@ -192,7 +207,7 @@
               <ArrowLeft class="mr-2 h-4 w-4" />
               {{ $t("actions.backToList") }}
             </Button>
-            <Button type="submit" :disabled="loading">
+            <Button type="submit" :disabled="loading || overMost">
               <Save class="mr-2 h-4 w-4" />
               {{ $t("actions.save") }}
             </Button>
@@ -216,6 +231,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useTenantConfig } from "../composables/useTenantConfig";
 import { useErrors } from "../composables/useErrors";
+import { useUserStore } from "../../stores/user-store";
 import {
   type ConfigLookup,
   type TenantConfigSchemaEntry,
@@ -278,6 +294,20 @@ const { handleError } = useErrors();
 
 const schemaEntry = computed(() => getSchemaEntry(tenantConfig.name));
 
+// What the server lets this person set: the cap, or the stored value when a
+// super admin gave more.
+const userStore = useUserStore();
+const storedNumber = ref(0);
+const most = computed(() => {
+  const cap = schemaEntry.value?.adminMax;
+  return cap === undefined || userStore.isSuperAdmin
+    ? undefined
+    : Math.max(cap, storedNumber.value);
+});
+const overMost = computed(
+  () => most.value !== undefined && Number(tenantConfig.value) > most.value
+);
+
 const lookupRows = ref<Array<{ value: string; label: string }>>([]);
 watch(
   () => (schemaEntry.value?.type === "lookup" ? schemaEntry.value.lookup : ""),
@@ -303,6 +333,10 @@ const lookupOptions = computed(() => {
 });
 
 onMounted(() => {
-  fetchTenantConfig().catch((error) => handleError(error));
+  fetchTenantConfig()
+    .then(() => {
+      if (tenantConfig.id) storedNumber.value = Number(tenantConfig.value) || 0;
+    })
+    .catch((error) => handleError(error));
 });
 </script>

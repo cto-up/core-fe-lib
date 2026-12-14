@@ -65,7 +65,9 @@
                 <TableCell class="font-medium">
                   {{ row.tenant_id }}
                 </TableCell>
-                <TableCell>{{ row.name }}</TableCell>
+                <TableCell class="max-w-xs break-words">{{
+                  row.name
+                }}</TableCell>
                 <TableCell>{{ row.subdomain }}</TableCell>
                 <TableCell>
                   <Badge

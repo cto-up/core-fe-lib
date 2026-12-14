@@ -42,7 +42,9 @@
         <div class="bg-muted/50 rounded-lg p-6 space-y-3">
           <p class="text-sm text-muted-foreground">
             {{ $t("auth.noAccess.message1") }}
-            <span class="font-semibold text-foreground">{{ tenantName }}</span>
+            <span class="break-words font-semibold text-foreground">{{
+              tenantName
+            }}</span>
             {{ $t("auth.noAccess.message2") }}
           </p>
           <p class="text-sm text-muted-foreground">

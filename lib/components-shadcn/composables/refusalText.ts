@@ -42,6 +42,12 @@ export function refusalText(error: unknown, i18n: RefusalI18n): string | null {
         size: n(body.size ?? 0),
         limit: n(body.limit ?? 0),
       });
+    case "too_large":
+      return t("common.errors.tooLarge", {
+        field: label("other"),
+        size: n(body.size ?? 0),
+        limit: n(body.limit ?? 0),
+      });
     case "request_too_large":
       return t("common.errors.requestTooLarge", {
         size: bytes(body.limit ?? 0, locale),

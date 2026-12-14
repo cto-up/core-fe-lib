@@ -135,13 +135,108 @@ describe("BUploader settles on what the stream said", () => {
     expect(w.text()).toContain("only PNG images are accepted");
   });
 
-  it("says the limit and the types beside a picture", () => {
+  it("says the limit and the types beside a picture", async () => {
     const w = mountUploader({
       imageMode: true,
       accept: "image/png,image/jpeg,image/webp",
       maxFileSize: 5 * 1024 * 1024,
     });
+    expect(w.text()).toContain("Max 25 MB • PNG, JPEG, WEBP");
+    await w.get('[role="switch"]').trigger("click");
     expect(w.text()).toContain("Max 5 MB • PNG, JPEG, WEBP");
+  });
+
+  // office#865: the limit is the one of the picture sent, not of the photo.
+  describe("a photo that is cropped", () => {
+    const MB = 1024 * 1024;
+    const photo = (size: number, type = "image/jpeg") => {
+      const f = new File(["x"], "me.jpg", { type });
+      Object.defineProperty(f, "size", { value: size });
+      return f;
+    };
+    // sizes: what each try of the canvas weighs, the last one for the rest.
+    async function crop(file: File, ...sizes: number[]) {
+      vi.mocked(axios).mockResolvedValue({
+        data: "{}",
+        headers: { "content-type": "application/json" },
+      } as never);
+      const w = mount(BUploader, {
+        props: {
+          postEndPoint: "/up",
+          imageMode: true,
+          accept: "image/*",
+          maxFileSize: 5 * MB,
+        },
+        global: {
+          plugins: [i18n],
+          stubs: {
+            Cropper: {
+              template: "<div />",
+              setup: () => ({
+                getResult: () => ({
+                  canvas: {
+                    toBlob: (cb: (b: Blob) => void) => {
+                      const b = new Blob(["x"], { type: "image/jpeg" });
+                      const size = sizes.length > 1 ? sizes.shift() : sizes[0];
+                      // A File made of it must weigh the same.
+                      cb(new Blob([new Uint8Array(size ?? 0)], b));
+                    },
+                    toDataURL: () => "data:image/jpeg;base64,",
+                  },
+                }),
+              }),
+            },
+          },
+        },
+      });
+      await w
+        .find(".b-uploader > div")
+        .trigger("drop", { dataTransfer: { files: [file] } });
+      await vi.waitFor(() => {
+        if (!w.find(".upload-btn").exists() && !toasts.value.length)
+          throw new Error("neither opened nor refused");
+      });
+      if (w.find(".upload-btn").exists()) {
+        await w.get(".upload-btn").trigger("click");
+        await flushPromises();
+      }
+      return w;
+    }
+    const sent = () =>
+      (
+        vi.mocked(axios).mock.calls[0][0] as unknown as { data: FormData }
+      ).data.get("file") as File;
+
+    it("sends the crop of a 9 MB photo", async () => {
+      const w = await crop(photo(9 * MB), 300_000);
+      expect(w.emitted("uploaded")).toHaveLength(1);
+      expect(sent().size).toBe(300_000);
+    });
+
+    it("makes a crop over the limit smaller", async () => {
+      const w = await crop(photo(9 * MB), 6 * MB, 4 * MB, MB);
+      expect(w.emitted("uploaded")).toHaveLength(1);
+      expect(sent().size).toBe(MB);
+    });
+
+    it("refuses a crop that stays over the limit, and keeps it open", async () => {
+      const w = await crop(photo(9 * MB), 6 * MB);
+      expect(axios).not.toHaveBeenCalled();
+      expect(titles().join()).toContain("File too large. Max 5 MB.");
+      expect(w.find(".upload-btn").exists()).toBe(true);
+    });
+
+    it("refuses a file over 25 MB before opening it", async () => {
+      const w = await crop(photo(25 * MB + 1), 300_000);
+      expect(w.find(".upload-btn").exists()).toBe(false);
+      expect(titles().join()).toContain("File too large. Max 25 MB.");
+    });
+
+    it("keeps the limit of a picture it cannot crop", async () => {
+      const w = await crop(photo(9 * MB, "image/gif"), 300_000);
+      expect(w.find(".upload-btn").exists()).toBe(false);
+      expect(titles().join()).toContain("File too large. Max 5 MB.");
+    });
   });
 });
 

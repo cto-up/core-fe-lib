@@ -29,6 +29,10 @@
             (v: string | number) => setSecretRef(field.name, String(v) || null)
           "
         />
+        <SchemaLimitNote
+          :schema="field.schema"
+          :value="secretRefValue(field.name) ?? ''"
+        />
       </slot>
 
       <template v-else>
@@ -87,6 +91,15 @@
           "
         />
 
+        <MultiSelect
+          v-else-if="field.type === 'array'"
+          :model-value="listValue(field.name)"
+          :options="itemsOf(field).enum ?? []"
+          :allow-new="!itemsOf(field).enum"
+          :max-length="itemsOf(field).maxLength"
+          @update:model-value="(v: string[]) => setConfig(field.name, v)"
+        />
+
         <!-- string default -->
         <Input
           v-else
@@ -98,6 +111,10 @@
           "
         />
 
+        <SchemaLimitNote
+          :schema="field.schema"
+          :value="modelValue?.config?.[field.name]"
+        />
         <p
           v-if="field.description && field.type !== 'boolean'"
           class="text-xs text-muted-foreground"
@@ -113,6 +130,8 @@
 import { computed } from "vue";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { MultiSelect } from "../ui/multi-select";
+import SchemaLimitNote from "./SchemaLimitNote.vue";
 
 // JsonSchemaForm renders an editable form for a tiny subset of JSON Schema:
 // only top-level `object` with `properties`. Each property may be:
@@ -120,6 +139,11 @@ import { Label } from "../ui/label";
 //     password input)
 //   - integer / number → number input
 //   - boolean → checkbox
+//   - array of strings → multi-select
+//
+// maxLength, minimum, maximum and maxItems are shown beside the field, in red
+// once broken. Nothing typed is cut: the screen asks withinSchemaLimits before
+// it sends.
 //
 // Secret fields (names listed in `secretFields`) are not stored inline in
 // `value.config`; instead the form tracks `value.secretRefs[name]` (a secret
@@ -127,7 +151,7 @@ import { Label } from "../ui/label";
 // caller fills the `secret-field` scoped slot (typically with SecretPicker)
 // so consumers stay decoupled from any specific secrets backend.
 //
-// Out of scope (intentionally): arrays, oneOf/anyOf, $ref, nested objects.
+// Out of scope (intentionally): arrays of anything else, oneOf/anyOf, $ref, nested objects.
 // When you need those, write a bespoke form — schema-driven beyond this
 // depth becomes more confusing than helpful.
 
@@ -214,6 +238,15 @@ const fields = computed<FieldDef[]>(() => {
 function configValue(name: string): string | number | undefined {
   const v = props.modelValue?.config?.[name];
   return typeof v === "string" || typeof v === "number" ? v : undefined;
+}
+
+function listValue(name: string): string[] {
+  const v = props.modelValue?.config?.[name];
+  return Array.isArray(v) ? v : [];
+}
+
+function itemsOf(field: FieldDef): { enum?: string[]; maxLength?: number } {
+  return (field.schema.items as object | undefined) ?? {};
 }
 
 // configValue narrows to what an Input renders, which drops booleans. An unset

@@ -22,6 +22,7 @@ export default {
       "O envio ultrapassa {size}. Envie menos texto de cada vez ou anexe-o como ficheiro.",
     tooManyItems:
       "{field}: {size} elementos; o limite é {limit}. Remova alguns e guarde novamente.",
+    tooLarge: "{field}: {size}; o limite é {limit}. Reduza e guarde novamente.",
     hiddenCharacter:
       "Este texto contém um carácter invisível que não pode ser guardado. Remova-o ou cole-o novamente como texto simples.",
     texts: {
@@ -30,6 +31,7 @@ export default {
       body: "Mensagem",
       company: "Empresa",
       description: "Descrição",
+      expiresAt: "Número de dias até expirar",
       function: "Função",
       interests: "Interesses",
       list: "Lista",
@@ -172,6 +174,14 @@ export default {
     next: "Seguinte",
     page: "Página {current}",
     pageOf: "Página {current} de {total}",
+  },
+  limits: {
+    left: "Resta 1 carácter | Restam {n} caracteres",
+    over: "1 carácter a mais: o limite é {max} | {n} caracteres a mais: o limite é {max}",
+    range: "De {min} a {max}",
+    atLeast: "{min} ou mais",
+    atMost: "{max} ou menos",
+    items: "1 elemento no máximo | {n} elementos no máximo",
   },
   uploader: {
     cropImage: "Recortar imagem",

@@ -2,7 +2,7 @@
   <div class="container mx-auto p-6">
     <div class="space-y-4">
       <!-- Tenant Name Header -->
-      <h1 v-if="tenant" class="text-2xl font-bold">
+      <h1 v-if="tenant" class="break-words text-2xl font-bold">
         Tenant: {{ tenant.name }}
       </h1>
 
