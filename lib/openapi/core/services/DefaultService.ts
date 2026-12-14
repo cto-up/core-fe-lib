@@ -2113,7 +2113,7 @@ export class DefaultService {
     public static listAgentUsers(): CancelablePromise<Array<AgentUser>> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/admin-api/v1/agent-users',
+            url: '/api/v1/users/agents',
             errors: {
                 403: `the caller does not administer this organization`,
             },
@@ -2131,7 +2131,7 @@ export class DefaultService {
     ): CancelablePromise<AgentUser> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/admin-api/v1/agent-users',
+            url: '/api/v1/users/agents',
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -2152,7 +2152,7 @@ export class DefaultService {
     ): CancelablePromise<void> {
         return __request(OpenAPI, {
             method: 'DELETE',
-            url: '/admin-api/v1/agent-users/{id}',
+            url: '/api/v1/users/agents/{id}',
             path: {
                 'id': id,
             },
