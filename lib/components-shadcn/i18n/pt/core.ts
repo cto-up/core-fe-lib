@@ -220,6 +220,12 @@ export default {
     },
   },
   user: {
+    agent: {
+      badge: "Agente de IA",
+      hint: "Um agente de IA adicionado por um administrador. Não pode iniciar sessão.",
+      confirmDelete:
+        "Eliminar o agente de IA «{name}»? As suas chaves deixam logo de funcionar.",
+    },
     home: {
       title: "Utilizadores",
       createLabel: "Criar",

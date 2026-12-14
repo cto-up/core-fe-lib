@@ -54,12 +54,19 @@
                 :class="
                   isActive(row) ? 'hover:bg-muted/50' : 'text-muted-foreground'
                 "
-                :clickable="isActive(row)"
+                :clickable="isActive(row) && !isAgent(row)"
                 :data-testid="`user-row-${row.id}`"
                 @activate="onRowSelect(row.id)"
               >
                 <TableCell class="font-medium">
                   {{ row.name }}
+                  <Badge
+                    v-if="isAgent(row)"
+                    variant="secondary"
+                    class="ml-2"
+                    :title="t('core.user.agent.hint')"
+                    >{{ t("core.user.agent.badge") }}</Badge
+                  >
                 </TableCell>
                 <TableCell>
                   <span class="inline-flex items-center gap-1.5">
@@ -104,8 +111,18 @@
                 </TableCell>
                 <TableCell class="text-right">
                   <div class="flex items-center justify-end gap-1">
+                    <Button
+                      v-if="isAgent(row)"
+                      variant="ghost"
+                      size="sm"
+                      :aria-label="t('actions.delete')"
+                      :title="t('actions.delete')"
+                      @click.stop="deleteAgent(row)"
+                    >
+                      <Trash2 class="h-4 w-4" />
+                    </Button>
                     <template
-                      v-if="
+                      v-else-if="
                         isTenantSubdomain() &&
                         row.membership_status === 'inactive'
                       "
@@ -194,7 +211,7 @@
 import {
   type CancelablePromise,
   DefaultService,
-  type User,
+  User,
 } from "../../openapi/core";
 import { onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -320,6 +337,9 @@ const statusOf = (
       variant: membership === "pending" ? "secondary" : "destructive",
     };
   }
+  if (isAgent(user)) {
+    return { label: t("core.user.status.active"), variant: "outline" };
+  }
   if (user.auth_state === "inactive") {
     return { label: t("core.user.status.inactive"), variant: "destructive" };
   }
@@ -408,6 +428,25 @@ const reload = () => onRequest({ pagination: pagination.value, getCellValue });
 // detail page for them to open.
 const isActive = (user: User) =>
   (user.membership_status ?? "active") === "active";
+
+// An AI agent has no account to open or to check (office#520).
+const isAgent = (user: User) => user.kind === User.kind.AGENT;
+
+const deleteAgent = async (agent: User) => {
+  const confirmed = await dialog({
+    message: t("core.user.agent.confirmDelete", { name: agent.name }),
+    cancel: t("actions.cancel"),
+    ok: t("actions.delete"),
+    destructive: true,
+  });
+  if (!confirmed) return;
+  try {
+    await DefaultService.deleteAgentUser(agent.id);
+    reload();
+  } catch (err) {
+    handleError(err);
+  }
+};
 
 const reactivating = ref<string>();
 const erasing = ref<User>();

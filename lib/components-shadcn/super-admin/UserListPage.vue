@@ -57,12 +57,19 @@
                 :class="
                   isActive(row) ? 'hover:bg-muted/50' : 'text-muted-foreground'
                 "
-                :clickable="isActive(row)"
+                :clickable="isActive(row) && !isAgent(row)"
                 :data-testid="`user-row-${row.id}`"
                 @activate="onRowSelect(row.id)"
               >
                 <TableCell class="font-medium">
                   {{ row.name }}
+                  <Badge
+                    v-if="isAgent(row)"
+                    variant="secondary"
+                    class="ml-2"
+                    :title="t('core.user.agent.hint')"
+                    >{{ t("core.user.agent.badge") }}</Badge
+                  >
                 </TableCell>
                 <TableCell>{{ row.email }}</TableCell>
                 <TableCell>
@@ -106,7 +113,7 @@
                       </Button>
                     </template>
                     <MemberDataRightsMenu
-                      v-else-if="isActive(row)"
+                      v-else-if="isActive(row) && !isAgent(row)"
                       :member="{ id: row.id, name: row.name }"
                       :tenant-id="route.params.tenantid as string"
                       @left="reload"
@@ -172,7 +179,7 @@ import {
   type CancelablePromise,
   DefaultService,
   type Tenant,
-  type User,
+  User,
 } from "../../openapi/core";
 import { onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -309,6 +316,9 @@ const reload = () => onRequest({ pagination: pagination.value, getCellValue });
 // list shows it. Only an active member has a detail page to open.
 const isActive = (user: User) =>
   (user.membership_status ?? "active") === "active";
+
+// An AI agent has no account to open (office#520).
+const isAgent = (user: User) => user.kind === User.kind.AGENT;
 
 const statusOf = (
   user: User

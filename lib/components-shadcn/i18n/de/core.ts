@@ -219,6 +219,12 @@ export default {
     },
   },
   user: {
+    agent: {
+      badge: "KI-Agent",
+      hint: "Ein von einem Administrator hinzugefügter KI-Agent. Er kann sich nicht anmelden.",
+      confirmDelete:
+        "KI-Agent „{name}“ löschen? Seine Schlüssel funktionieren sofort nicht mehr.",
+    },
     home: {
       title: "Benutzer",
       createLabel: "Hinzufügen",

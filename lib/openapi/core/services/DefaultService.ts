@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { AccountDeletion } from '../models/AccountDeletion';
 import type { ActivityEntry } from '../models/ActivityEntry';
+import type { AgentUser } from '../models/AgentUser';
 import type { APIToken } from '../models/APIToken';
 import type { APITokenAuditLog } from '../models/APITokenAuditLog';
 import type { APITokenCreated } from '../models/APITokenCreated';
@@ -17,6 +18,7 @@ import type { LeaveTenantPreview } from '../models/LeaveTenantPreview';
 import type { LeaveTenantRequest } from '../models/LeaveTenantRequest';
 import type { MailSender } from '../models/MailSender';
 import type { MemberAccountDeletionRequest } from '../models/MemberAccountDeletionRequest';
+import type { NewAgentUser } from '../models/NewAgentUser';
 import type { NewAPIToken } from '../models/NewAPIToken';
 import type { NewClientApplication } from '../models/NewClientApplication';
 import type { NewConfig } from '../models/NewConfig';
@@ -2100,6 +2102,63 @@ export class DefaultService {
             query: {
                 'page': page,
                 'pageSize': pageSize,
+            },
+        });
+    }
+    /**
+     * The agent users of the organization, oldest first.
+     * @returns AgentUser agent users
+     * @throws ApiError
+     */
+    public static listAgentUsers(): CancelablePromise<Array<AgentUser>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/admin-api/v1/agent-users',
+            errors: {
+                403: `the caller does not administer this organization`,
+            },
+        });
+    }
+    /**
+     * Adds an agent user: an active member with the role USER, without email, sign-in, invitation or seat. At most 50 per organization.
+     *
+     * @param requestBody
+     * @returns AgentUser the agent user
+     * @throws ApiError
+     */
+    public static createAgentUser(
+        requestBody: NewAgentUser,
+    ): CancelablePromise<AgentUser> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/admin-api/v1/agent-users',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `no name, or no organization on this host`,
+                403: `the caller does not administer this organization`,
+                422: `the name is too long, or the organization has its 50 agent users`,
+            },
+        });
+    }
+    /**
+     * Ends the agent user and revokes its keys. What it did keeps its name.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static deleteAgentUser(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/admin-api/v1/agent-users/{id}',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `the caller does not administer this organization`,
+                404: `no such agent user in this organization`,
             },
         });
     }

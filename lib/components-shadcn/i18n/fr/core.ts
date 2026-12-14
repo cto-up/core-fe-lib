@@ -225,6 +225,12 @@ export default {
     },
   },
   user: {
+    agent: {
+      badge: "Agent IA",
+      hint: "Un agent IA ajouté par un administrateur. Il ne peut pas se connecter.",
+      confirmDelete:
+        "Supprimer l'agent IA « {name} » ? Ses clés cessent aussitôt de fonctionner.",
+    },
     home: {
       title: "Utilisateurs",
       createLabel: "Ajouter",

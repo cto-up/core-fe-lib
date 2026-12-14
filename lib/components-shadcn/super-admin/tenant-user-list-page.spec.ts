@@ -27,6 +27,14 @@ const users = [
     roles: [],
     membership_status: "inactive",
   },
+  {
+    id: "bot",
+    name: "Sales agents",
+    email: "",
+    roles: [],
+    membership_status: "active",
+    kind: "agent",
+  },
 ] as unknown as User[];
 
 async function mountPage() {
@@ -72,6 +80,16 @@ describe("super-admin tenant user list", () => {
     expect(removed.text()).toContain("Removed");
 
     await removed.trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.name).not.toBe("super-admin-edit-user");
+  });
+
+  it("marks an AI agent, which has no page and no actions", async () => {
+    const { wrapper, router } = await mountPage();
+    const agent = wrapper.get('[data-testid="user-row-bot"]');
+    expect(agent.text()).toContain("AI agent");
+    expect(agent.findAll("button")).toHaveLength(0);
+    await agent.trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.name).not.toBe("super-admin-edit-user");
   });

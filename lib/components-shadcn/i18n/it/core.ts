@@ -219,6 +219,12 @@ export default {
     },
   },
   user: {
+    agent: {
+      badge: "Agente IA",
+      hint: "Un agente IA aggiunto da un amministratore. Non può accedere.",
+      confirmDelete:
+        "Eliminare l'agente IA «{name}»? Le sue chiavi smettono subito di funzionare.",
+    },
     home: {
       title: "Utenti",
       createLabel: "Aggiungi",

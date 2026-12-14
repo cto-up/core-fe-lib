@@ -88,6 +88,10 @@
         <template #left-extras>
           <slot name="brand" />
         </template>
+        <!-- The product's own header buttons; empty by default. -->
+        <template #right-leading>
+          <slot name="header-actions" />
+        </template>
         <template #avatar>
           <slot name="avatar">
             <Avatar class="h-8 w-8">

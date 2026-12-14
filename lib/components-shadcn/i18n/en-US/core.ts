@@ -222,6 +222,12 @@ export default {
     },
   },
   user: {
+    agent: {
+      badge: "AI agent",
+      hint: "An AI agent added by an administrator. It cannot sign in.",
+      confirmDelete:
+        'Delete the AI agent "{name}"? Its keys stop working at once.',
+    },
     home: {
       title: "Users",
       createLabel: "Add",

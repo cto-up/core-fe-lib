@@ -14,6 +14,10 @@ export type User = {
     roles: Array<Role>;
     created_at?: string;
     /**
+     * "agent" is an AI agent added by an administrator: it has no email, cannot sign in, and acts only through the keys made for it.
+     */
+    kind?: User.kind;
+    /**
      * Membership status (active, inactive, etc.)
      */
     membership_status?: string | null;
@@ -30,4 +34,13 @@ export type User = {
      */
     last_authenticated_at?: string | null;
 };
+export namespace User {
+    /**
+     * "agent" is an AI agent added by an administrator: it has no email, cannot sign in, and acts only through the keys made for it.
+     */
+    export enum kind {
+        PERSON = 'person',
+        AGENT = 'agent',
+    }
+}
 
