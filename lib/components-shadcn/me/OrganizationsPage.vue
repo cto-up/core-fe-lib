@@ -46,11 +46,20 @@
             v-for="m in memberships"
             :key="m.id"
             class="flex flex-wrap items-center justify-between gap-3 py-4"
+            :data-test="`organization-${m.subdomain}`"
           >
-            <div class="min-w-0">
-              <p class="font-medium truncate">{{ m.tenant_name }}</p>
-              <p class="text-sm text-muted-foreground truncate">
-                {{ m.subdomain }}
+            <div class="min-w-0 flex-1 basis-56">
+              <p class="flex items-center gap-2 font-medium">
+                <span class="truncate">{{ m.tenant_name }}</span>
+                <span
+                  v-if="current(m)"
+                  class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground"
+                  data-test="organization-current"
+                  >{{ t("core.organizations.current") }}</span
+                >
+              </p>
+              <p class="text-sm text-muted-foreground break-words">
+                <span class="font-mono">{{ m.subdomain }}</span>
                 <template v-if="m.roles?.length">
                   · {{ m.roles.join(", ") }}</template
                 >
@@ -64,17 +73,31 @@
                 </template>
               </p>
             </div>
-            <Button
-              v-if="canLeave"
-              variant="outline"
-              size="sm"
-              @click="startLeave(m)"
-            >
-              {{ t("core.organizations.leaveAction") }}
-            </Button>
-            <p v-else class="text-sm text-muted-foreground">
-              {{ t("core.organizations.onlyOrganization") }}
-            </p>
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <Button
+                v-if="canSwitch(m)"
+                size="sm"
+                :aria-label="
+                  t('core.organizations.switchTo', { name: m.tenant_name })
+                "
+                data-test="organization-switch"
+                @click="switchOrganization(m)"
+              >
+                {{ t("core.organizations.switchAction") }}
+              </Button>
+              <Button
+                v-if="canLeave"
+                variant="outline"
+                size="sm"
+                data-test="organization-leave"
+                @click="startLeave(m)"
+              >
+                {{ t("core.organizations.leaveAction") }}
+              </Button>
+              <p v-else class="text-sm text-muted-foreground">
+                {{ t("core.organizations.onlyOrganization") }}
+              </p>
+            </div>
           </li>
         </ul>
 
@@ -130,8 +153,15 @@ import CloseAccountDialog from "./CloseAccountDialog.vue";
 import { MeService } from "../../openapi/core/services/MeService";
 import { useUrl } from "../../composables/useUrl";
 import { kratosService } from "../../authentication/vue";
-import type { TenantMembership } from "../../openapi/core/models/TenantMembership";
+import { TenantMembership } from "../../openapi/core/models/TenantMembership";
 import type { AccountDeletion } from "../../openapi/core/models/AccountDeletion";
+
+const props = defineProps<{
+  /** Opens the organization; by default its host, https://<subdomain>.<domain>/. */
+  switchTo?: (m: TenantMembership) => void;
+  /** Which membership is the one in use; by default the request host's. */
+  isCurrent?: (m: TenantMembership) => boolean;
+}>();
 
 const { t, locale } = useI18n();
 const { toast } = useToast();
@@ -163,6 +193,24 @@ function isCurrentTenant(m: TenantMembership): boolean {
   );
 }
 
+const current = (m: TenantMembership) =>
+  (props.isCurrent ?? isCurrentTenant)(m);
+
+const canSwitch = (m: TenantMembership) =>
+  !current(m) && m.status === TenantMembership.status.ACTIVE;
+
+// useUrl owns host parsing (multi-part subdomains, localhost), so the target
+// origin is never re-derived by splitting on dots.
+function hostUrl(m: TenantMembership, path: string): string {
+  const { protocol, port } = window.location;
+  return `${protocol}//${m.subdomain}.${getDomain()}${port ? `:${port}` : ""}${path}`;
+}
+
+function switchOrganization(m: TenantMembership) {
+  if (props.switchTo) props.switchTo(m);
+  else window.location.href = hostUrl(m, "/");
+}
+
 function formatDate(value?: string): string {
   if (!value) return "";
   return new Date(value).toLocaleDateString(locale.value, {
@@ -173,13 +221,8 @@ function formatDate(value?: string): string {
 }
 
 function startLeave(m: TenantMembership) {
-  if (!isCurrentTenant(m)) {
-    // useUrl owns host parsing (multi-part subdomains, localhost), so the
-    // target origin is never re-derived by splitting on dots.
-    const { protocol, port } = window.location;
-    window.location.href = `${protocol}//${m.subdomain}.${getDomain()}${
-      port ? `:${port}` : ""
-    }/user/me/organizations?leave=1`;
+  if (!current(m)) {
+    window.location.href = hostUrl(m, "/user/me/organizations?leave=1");
     return;
   }
   leaving.value = m;
@@ -242,7 +285,7 @@ onMounted(async () => {
   // Arriving from another host's Organizations page: open the dialog straight
   // away rather than making the person find the row again.
   if (new URLSearchParams(window.location.search).get("leave") === "1") {
-    const here = memberships.value.find(isCurrentTenant);
+    const here = memberships.value.find(current);
     if (here) startLeave(here);
   }
 });

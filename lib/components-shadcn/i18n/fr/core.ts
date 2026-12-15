@@ -374,6 +374,9 @@ export default {
     joined: "membre depuis le {date}",
     onlyOrganization:
       "Votre seule organisation — fermez votre compte ci-dessous pour la quitter.",
+    switchAction: "Basculer",
+    switchTo: "Basculer vers {name}",
+    current: "Actuelle",
     leaveAction: "Quitter",
     leftToast: "Vous avez quitté l'organisation.",
     dangerZone: "Zone sensible",

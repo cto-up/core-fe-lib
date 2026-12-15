@@ -368,6 +368,9 @@ export default {
     joined: "joined {date}",
     onlyOrganization:
       "Your only organization — close your account below to leave it.",
+    switchAction: "Switch to",
+    switchTo: "Switch to {name}",
+    current: "Current",
     leaveAction: "Leave",
     leftToast: "You have left the organization.",
     dangerZone: "Danger zone",
