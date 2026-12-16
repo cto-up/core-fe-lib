@@ -43,9 +43,9 @@
 
     <template #right>
       <slot name="right-leading" />
-      <LanguageSwitcher v-if="showLanguageSwitcher" />
+      <LanguageSwitcher v-if="showLanguageSwitcher && !isLoggedIn" />
       <ThemeSwitch
-        v-if="showThemeToggle"
+        v-if="showThemeToggle && !isLoggedIn"
         :model-value="themePreference"
         @update:model-value="$emit('update:themePreference', $event)"
       />
@@ -56,6 +56,10 @@
         :roles="userRoles"
         :items="userMenuItems"
         :sign-out-label="labels.signout"
+        :show-language="showLanguageSwitcher"
+        :show-theme="showThemeToggle"
+        :theme-preference="themePreference"
+        @update:theme-preference="$emit('update:themePreference', $event)"
         @sign-out="$emit('sign-out')"
       >
         <template #avatar>
@@ -100,6 +104,7 @@ onUnmounted(() => {
   globalThis.removeEventListener("offline", setOffline);
 });
 
+import { useStartupLocale } from "../composables/useStartupLocale";
 import AppNavbar from "./AppNavbar.vue";
 import AppUserMenu, { type UserMenuItem } from "./AppUserMenu.vue";
 import LanguageSwitcher from "./LanguageSwitcher.vue";
@@ -123,8 +128,9 @@ export interface AppMainNavbarLabels {
 }
 
 /**
- * Full SaaS navbar pattern: hamburger / home on the left, theme + language
- * switches + user menu (or login button) on the right. Everything that varies
+ * Full SaaS navbar pattern: hamburger / home on the left, the user menu (with
+ * the theme and language submenus) or, signed out, theme + language switches
+ * and the login button on the right. Everything that varies
  * between apps comes in as props or slots:
  *
  *   <AppMainNavbar
@@ -147,7 +153,7 @@ export interface AppMainNavbarLabels {
  *     <template #avatar><Avatar>...</Avatar></template>
  *   </AppMainNavbar>
  */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     navWidth: string | number;
     /** Slide the bar out of view (hide-on-scroll-down). */
@@ -192,6 +198,12 @@ withDefaults(
     labels: () => ({}),
   }
 );
+
+// Signed in, the language lives in the avatar menu, mounted only when opened,
+// so the bar applies the startup locale itself.
+if (props.isLoggedIn && props.showLanguageSwitcher) {
+  useStartupLocale();
+}
 
 defineEmits<{
   "toggle-sidebar": [];

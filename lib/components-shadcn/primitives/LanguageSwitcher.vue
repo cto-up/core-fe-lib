@@ -9,21 +9,15 @@ import {
   SelectValue,
 } from "../ui/select";
 import { Languages } from "lucide-vue-next";
-import { getDefaultLocale } from "../i18n/supported-locales";
 import { useLocaleSwitch } from "../composables/useLocaleSwitch";
+import { useStartupLocale } from "../composables/useStartupLocale";
 
 const { t } = useI18n({ useScope: "global" });
-const { locale, localeOptions, loadLocale, initialLocale, switchLocale } =
-  useLocaleSwitch();
+const { locale, localeOptions, switchLocale } = useLocaleSwitch();
 
 // The navbar stays mounted on every page, even where a route slides it away,
 // so the startup locale is applied here.
-const startLocale = initialLocale();
-if (startLocale !== getDefaultLocale()) {
-  void loadLocale(startLocale);
-} else {
-  locale.value = startLocale;
-}
+useStartupLocale();
 
 const currentLocale = computed({
   get: () => locale.value,
