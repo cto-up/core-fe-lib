@@ -29,6 +29,14 @@ export type UserProfileSchema = {
      */
     readonly timeZoneAutomatic?: boolean;
     /**
+     * Set through /api/v1/me/preferences, ignored by profile saves
+     */
+    readonly theme?: UserProfileSchema.theme;
+    /**
+     * Interface language tag; set through /api/v1/me/preferences, ignored by profile saves
+     */
+    readonly locale?: string;
+    /**
      * Whether the current tenant is a reseller (read-only, derived from auth claims)
      */
     is_reseller?: boolean;
@@ -37,4 +45,14 @@ export type UserProfileSchema = {
      */
     is_acting_reseller?: boolean;
 };
+export namespace UserProfileSchema {
+    /**
+     * Set through /api/v1/me/preferences, ignored by profile saves
+     */
+    export enum theme {
+        LIGHT = 'light',
+        DARK = 'dark',
+        SYSTEM = 'system',
+    }
+}
 

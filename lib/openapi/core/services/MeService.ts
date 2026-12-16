@@ -8,6 +8,7 @@ import type { AccountDeletionRequest } from '../models/AccountDeletionRequest';
 import type { LeaveTenantPreview } from '../models/LeaveTenantPreview';
 import type { LeaveTenantRequest } from '../models/LeaveTenantRequest';
 import type { LeaveTenantResult } from '../models/LeaveTenantResult';
+import type { MePreferences } from '../models/MePreferences';
 import type { MeTimeZone } from '../models/MeTimeZone';
 import type { TenantMembership } from '../models/TenantMembership';
 import type { UserDataExport } from '../models/UserDataExport';
@@ -61,6 +62,27 @@ export class MeService {
             mediaType: 'application/json',
             errors: {
                 400: `Not an IANA time zone name, or no zone with automatic false; nothing is written`,
+            },
+        });
+    }
+    /**
+     * Saves the user's theme and interface language on their profile, so they
+     * follow the user to every device. An omitted field is left as stored.
+     *
+     * @param requestBody
+     * @returns MePreferences The stored preferences
+     * @throws ApiError
+     */
+    public static updateMePreferences(
+        requestBody: MePreferences,
+    ): CancelablePromise<MePreferences> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/me/preferences',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `invalid_preference, naming the field, the value sent and what is allowed; nothing is written`,
             },
         });
     }

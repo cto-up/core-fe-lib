@@ -197,6 +197,7 @@ import { useHideOnScroll } from "../composables/useHideOnScroll";
 import { useShellOfflineBanner } from "../composables/useOfflineBanner";
 import NoMailServerBanner from "../primitives/NoMailServerBanner.vue";
 import { useAppUserMenu } from "../composables/useAppUserMenu";
+import { useSavedPreferences } from "../composables/useSavedPreferences";
 import { useRoleRefresh } from "../composables/useRoleRefresh";
 import { useShellUserMenu } from "../shell/nav-factory";
 import { resolveIcon as resolveIconName } from "../icon-names";
@@ -324,6 +325,8 @@ const appStore = useAppStore();
 const { isTenantSubdomain } = useUrl();
 const { getUserPictureURL } = useLoggedUser();
 const { signMeOut } = useKratosAuth();
+
+useSavedPreferences(() => userStore.user?.id);
 
 const userPictureURL = ref(getUserPictureURL());
 const sidebarResizing = ref(false);

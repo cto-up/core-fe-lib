@@ -5,6 +5,7 @@ import {
   getSupportedLocales,
 } from "../i18n/supported-locales";
 import { serverMessageOf } from "../../utils/server-message";
+import { savePreferences } from "./savePreferences";
 
 const STORAGE_KEY = "user-locale";
 
@@ -68,9 +69,11 @@ export function useLocaleSwitch() {
     return isSupported(saved) ? saved : detectBrowserLocale();
   }
 
-  async function switchLocale(lang: string) {
+  /** save false applies a choice already on the profile without sending it back. */
+  async function switchLocale(lang: string, { save = true } = {}) {
     localStorage.setItem(STORAGE_KEY, lang);
     await loadLocale(lang);
+    if (save && locale.value === lang) savePreferences({ locale: lang });
   }
 
   return { locale, localeOptions, loadLocale, initialLocale, switchLocale };

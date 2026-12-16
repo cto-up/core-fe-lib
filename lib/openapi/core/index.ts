@@ -40,6 +40,7 @@ export { MailSender } from './models/MailSender';
 export type { MailSenderGroup } from './models/MailSenderGroup';
 export type { MemberAccountDeletionRequest } from './models/MemberAccountDeletionRequest';
 export { MemberActionRefusal } from './models/MemberActionRefusal';
+export { MePreferences } from './models/MePreferences';
 export type { MeTimeZone } from './models/MeTimeZone';
 export { MFAStatus } from './models/MFAStatus';
 export type { NewAgentUser } from './models/NewAgentUser';
@@ -78,7 +79,7 @@ export { User } from './models/User';
 export { UserActionSchema } from './models/UserActionSchema';
 export type { UserDataExport } from './models/UserDataExport';
 export type { UserDataExportFailure } from './models/UserDataExportFailure';
-export type { UserProfileSchema } from './models/UserProfileSchema';
+export { UserProfileSchema } from './models/UserProfileSchema';
 
 export { AuthService } from './services/AuthService';
 export { DefaultService } from './services/DefaultService';

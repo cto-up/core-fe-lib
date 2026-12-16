@@ -7,6 +7,8 @@ import {
   systemPrefersDark,
   writeThemePreference,
 } from "../theme-preference";
+import { savePreferences } from "../composables/savePreferences";
+import type { MePreferences } from "../../openapi/core/models/MePreferences";
 
 interface IAppStore {
   themePreference: ThemePreference;
@@ -141,9 +143,14 @@ export const useAppStore = defineStore("app", {
       this.initWrapper();
       await this.refreshTheme();
     },
-    async setThemePreference(preference: ThemePreference) {
+    /** save false applies a choice already on the profile without sending it back. */
+    async setThemePreference(
+      preference: ThemePreference,
+      { save = true } = {}
+    ) {
       this.themePreference = preference;
       writeThemePreference(preference);
+      if (save) savePreferences({ theme: preference as MePreferences.theme });
       await this.refreshTheme();
     },
     async refreshTheme() {
