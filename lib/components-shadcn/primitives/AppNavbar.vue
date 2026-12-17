@@ -6,7 +6,7 @@
     :class="{ '-translate-y-full': collapsed }"
     :style="{ width: navWidth }"
   >
-    <div class="flex items-center gap-4">
+    <div class="flex min-w-0 items-center gap-1 sm:gap-4">
       <slot name="left" />
     </div>
     <div class="flex-1 flex items-center justify-center">
