@@ -1,11 +1,7 @@
 import { onScopeDispose, ref, watch, type Ref } from "vue";
 
 import { audioInputConstraints } from "./audioInput";
-
-// The voice-relevant band, matching what a call measures, so the pre-call
-// meter and the in-call meter read the same for the same voice.
-const MIN_VOICE_FREQUENCY = 100;
-const MAX_VOICE_FREQUENCY = 8_000;
+import { openLevelMeter, type LevelMeter } from "./trackLevel";
 
 /**
  * Opens the given microphone while `active` is true and exposes its live
@@ -22,41 +18,20 @@ export function useMicProbe(
   const level = ref(0);
   const error = ref<Error | null>(null);
   let stream: MediaStream | null = null;
-  let ctx: AudioContext | null = null;
-  let analyser: AnalyserNode | null = null;
-  let buffer: Uint8Array | null = null;
-  let frame = 0;
+  let meter: LevelMeter | null = null;
+  let follow: (() => void) | null = null;
   // A microphone can take seconds to open (the permission prompt): one that
   // opens after its probe was stopped is closed at once.
   let turn = 0;
 
-  const readLevel = () => {
-    if (!analyser || !buffer) return;
-    analyser.getByteFrequencyData(buffer as Uint8Array<ArrayBuffer>);
-    const hzPerBin = analyser.context.sampleRate / 2 / buffer.length;
-    const minBin = Math.floor(MIN_VOICE_FREQUENCY / hzPerBin);
-    const maxBin = Math.min(
-      Math.ceil(MAX_VOICE_FREQUENCY / hzPerBin),
-      buffer.length
-    );
-    if (maxBin <= minBin) {
-      level.value = 0;
-      return;
-    }
-    let total = 0;
-    for (let i = minBin; i < maxBin; i++) total += buffer[i] / 255;
-    level.value = total / (maxBin - minBin);
-  };
-
   const stop = () => {
     turn++;
-    cancelAnimationFrame(frame);
+    follow?.();
+    follow = null;
+    meter?.close();
+    meter = null;
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
-    void ctx?.close().catch(() => undefined);
-    ctx = null;
-    analyser = null;
-    buffer = null;
     level.value = 0;
   };
 
@@ -76,16 +51,9 @@ export function useMicProbe(
           return;
         }
         stream = opened;
-        ctx = new AudioContext();
-        analyser = ctx.createAnalyser();
-        analyser.fftSize = 1024;
-        ctx.createMediaStreamSource(stream).connect(analyser);
-        buffer = new Uint8Array(analyser.frequencyBinCount);
-        const tick = () => {
-          readLevel();
-          frame = requestAnimationFrame(tick);
-        };
-        tick();
+        const m = openLevelMeter(opened);
+        meter = m;
+        follow = watch(m.level, (v) => (level.value = v));
       } catch (e) {
         if (mine !== turn) return;
         error.value = e instanceof Error ? e : new Error(String(e));

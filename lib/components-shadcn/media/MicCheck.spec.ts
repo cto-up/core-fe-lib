@@ -16,6 +16,7 @@ vi.stubGlobal("navigator", {
 });
 
 import MicCheck from "./MicCheck.vue";
+import { LEVEL_READ_MS } from "./trackLevel";
 import { createI18n } from "vue-i18n";
 import enUS from "../i18n/en-US";
 
@@ -34,11 +35,16 @@ import {
 const D = (id: string, label: string, kind = "audioinput") =>
   ({ deviceId: id, label, kind }) as MediaDeviceInfo;
 
+// The level meters share one audio context per page: a check left mounted
+// would keep the last test's context open.
+const mounted: { unmount(): void }[] = [];
 function mountCheck() {
-  return mount(MicCheck, {
+  const w = mount(MicCheck, {
     props: { modelValue: null },
     global: { plugins: [i18nEn] },
   });
+  mounted.push(w);
+  return w;
 }
 
 describe("MicCheck", () => {
@@ -51,7 +57,10 @@ describe("MicCheck", () => {
       D("v1", "Camera", "videoinput"),
     ]);
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    mounted.splice(0).forEach((w) => w.unmount());
+    vi.useRealTimers();
+  });
 
   it("lists the audio inputs, without the Windows comms duplicate", async () => {
     const w = mountCheck();
@@ -86,7 +95,10 @@ describe("MicCheck", () => {
     };
     const ctx = {
       createAnalyser: () => analyser,
-      createMediaStreamSource: () => ({ connect: () => undefined }),
+      createMediaStreamSource: () => ({
+        connect: () => undefined,
+        disconnect: () => undefined,
+      }),
       close: async () => undefined,
     };
     // A constructible mock: `new AudioContext()` must return the context.
@@ -129,7 +141,10 @@ describe("MicCheck", () => {
             getByteFrequencyData: (buf: Uint8Array) =>
               buf.fill(loud.value ? 255 : 0),
           }),
-          createMediaStreamSource: () => ({ connect: () => undefined }),
+          createMediaStreamSource: () => ({
+            connect: () => undefined,
+            disconnect: () => undefined,
+          }),
           close: async () => undefined,
         };
       })
@@ -155,7 +170,7 @@ describe("MicCheck", () => {
     expect(w.find('[data-test="mic-check-level"]').exists()).toBe(true);
 
     loud.value = true;
-    next!(16);
+    next!(LEVEL_READ_MS);
     await vi.waitFor(() => expect(status()).toBe("We hear you"));
     await vi.waitFor(() =>
       expect(
@@ -177,7 +192,10 @@ describe("MicCheck", () => {
             context: { sampleRate: 48_000 },
             getByteFrequencyData: () => undefined,
           }),
-          createMediaStreamSource: () => ({ connect: () => undefined }),
+          createMediaStreamSource: () => ({
+            connect: () => undefined,
+            disconnect: () => undefined,
+          }),
           close: async () => undefined,
         };
       })
@@ -205,7 +223,10 @@ describe("MicCheck", () => {
             context: { sampleRate: 48_000 },
             getByteFrequencyData: () => undefined,
           }),
-          createMediaStreamSource: () => ({ connect: () => undefined }),
+          createMediaStreamSource: () => ({
+            connect: () => undefined,
+            disconnect: () => undefined,
+          }),
           close,
         };
       })

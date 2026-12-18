@@ -6,7 +6,8 @@
 -->
 <template>
   <div
-    class="flex h-8 items-center justify-between"
+    class="flex items-center justify-between"
+    :class="small ? 'h-3 gap-px' : 'h-8'"
     role="meter"
     aria-valuemin="0"
     aria-valuemax="100"
@@ -16,7 +17,8 @@
     <span
       v-for="(h, i) in bars"
       :key="i"
-      class="w-[3px] shrink-0 rounded-full bg-current motion-safe:transition-[height,opacity] motion-safe:duration-150"
+      class="shrink-0 rounded-full bg-current motion-safe:transition-[height,opacity] motion-safe:duration-150"
+      :class="small ? 'w-[2px]' : 'w-[3px]'"
       :style="{
         height: `${Math.max(MIN_BAR, h) * 100}%`,
         opacity: 0.35 + h * 0.65,
@@ -36,8 +38,10 @@ const props = withDefaults(
     label: string;
     /** How many moments the wave shows. */
     count?: number;
+    /** Text height, for a name label (a call's video tile). */
+    small?: boolean;
   }>(),
-  { count: 40 }
+  { count: 40, small: false }
 );
 
 /** A silent bar is a dot, so the wave reads as a line, not as nothing. */
