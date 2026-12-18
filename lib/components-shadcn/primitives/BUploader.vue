@@ -167,6 +167,17 @@
               <p v-if="hasError" class="text-sm text-error mt-2">
                 {{ errorMessage }}
               </p>
+              <Button
+                v-if="removable && hasContent"
+                type="button"
+                variant="ghost"
+                class="mt-2 min-h-11"
+                data-test="uploader-remove"
+                @click.stop="removeFile"
+              >
+                <Trash2 class="mr-2 h-4 w-4" />
+                {{ t("common.uploader.removeImage") }}
+              </Button>
             </div>
           </div>
         </template>
@@ -345,6 +356,8 @@ const props = withDefaults(
     aspectRatio?: number;
     imageMode?: boolean;
     previewImage?: boolean;
+    /** In image mode, offers Remove on the picture shown; it emits `removed`. */
+    removable?: boolean;
   }>(),
   {
     accept: "*/*",
@@ -355,6 +368,7 @@ const props = withDefaults(
     aspectRatio: undefined,
     imageMode: false,
     previewImage: true,
+    removable: false,
   }
 );
 

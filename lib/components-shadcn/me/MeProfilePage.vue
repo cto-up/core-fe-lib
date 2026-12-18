@@ -115,14 +115,9 @@
 
             <div class="space-y-4">
               <!-- Image Uploader -->
-              <BUploader
-                accept="image/png,image/jpeg,image/webp"
-                :max-file-size="5 * 1024 * 1024"
-                :aspect-ratio="1"
+              <ProfilePictureUploader
                 :post-end-point="postEndPoint"
                 :get-end-point="getUserPictureURL()"
-                :image-mode="true"
-                @uploaded-with-uri="getUserPictureURL"
               />
 
               <!-- Social Networks Field -->
@@ -154,7 +149,7 @@
 </template>
 
 <script setup lang="ts">
-import BUploader from "../primitives/BUploader.vue";
+import ProfilePictureUploader from "../primitives/ProfilePictureUploader.vue";
 import { required, maxLength } from "@vuelidate/validators";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useToast } from "../ui/toast/use-toast";

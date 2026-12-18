@@ -191,6 +191,7 @@ export default {
     uploading: "Téléchargement…",
     dropImageHere: "Déposer l'image ici",
     clickToReplaceImage: "Cliquer pour remplacer l'image",
+    removeImage: "Retirer l'image",
     clickToUploadImage: "Cliquer pour télécharger une image",
     orDragAndDrop: "ou glisser-déposer",
     uploadFailed: "Échec du téléchargement",

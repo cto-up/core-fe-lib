@@ -2181,6 +2181,56 @@ export class DefaultService {
         });
     }
     /**
+     * Replaces the agent user's profile picture. The bytes must be PNG, JPEG or WebP, at most 5 MB.
+     * @param id
+     * @param formData The picture
+     * @returns any stored; GetProfilePicture serves it
+     * @throws ApiError
+     */
+    public static uploadAgentUserPicture(
+        id: string,
+        formData: {
+            file?: Blob;
+        },
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/users/agents/{id}/picture',
+            path: {
+                'id': id,
+            },
+            formData: formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                400: `No picture field, no tenant on the request, or the bytes are not a picture of an accepted type.`,
+                403: `the caller does not administer this organization`,
+                404: `no such agent user in this organization`,
+                413: `The picture exceeds 5 MB.`,
+            },
+        });
+    }
+    /**
+     * Removes the agent user's profile picture, if it has one.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static deleteAgentUserPicture(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/users/agents/{id}/picture',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `the caller does not administer this organization`,
+                404: `no such agent user in this organization`,
+            },
+        });
+    }
+    /**
      * Lists what the host tenant's email sends did, one row per recipient, newest first (ADR 090 §5). Addresses are masked; an exact address can be searched but never listed. Tenant administrators only.
      *
      * @param status

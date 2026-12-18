@@ -1,11 +1,12 @@
 import { useUserStore } from "../../stores/user-store";
+import { userPictureURL } from "./userPicture";
 
 export default function useLoggedUser() {
   const getUserPictureURL = () => {
     const userStore = useUserStore();
     const user = userStore.getUser;
     if (!user) return "";
-    return `${import.meta.env.VITE_HTTP_API}/public-api/v1/users/${user.id}/profile/picture`;
+    return userPictureURL(user.id);
   };
 
   return { getUserPictureURL };

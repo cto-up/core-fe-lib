@@ -190,6 +190,7 @@ export default {
     uploading: "Uploading…",
     dropImageHere: "Drop image here",
     clickToReplaceImage: "Click to replace image",
+    removeImage: "Remove image",
     clickToUploadImage: "Click to upload image",
     orDragAndDrop: "or drag and drop",
     uploadFailed: "Upload failed",

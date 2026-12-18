@@ -190,6 +190,7 @@ export default {
     uploading: "Subiendo…",
     dropImageHere: "Suelta la imagen aquí",
     clickToReplaceImage: "Haz clic para reemplazar la imagen",
+    removeImage: "Quitar la imagen",
     clickToUploadImage: "Haz clic para subir una imagen",
     orDragAndDrop: "o arrastra y suelta",
     uploadFailed: "Error en la subida",
