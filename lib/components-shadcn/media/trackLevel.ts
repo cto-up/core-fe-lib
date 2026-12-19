@@ -23,16 +23,36 @@ interface Reader {
   heard: boolean;
 }
 
-// One AudioContext for every open meter, closed with the last one: Safari
-// caps how many a page may open.
+// One AudioContext for every open meter and borrower, closed with the last
+// one: Safari caps how many a page may open.
 let ctx: AudioContext | null = null;
+let users = 0;
 const readers = new Set<Reader>();
 let frame = 0;
 let lastRead = -Infinity;
 
-function context(): AudioContext {
+export interface SharedAudio {
+  context: AudioContext;
+  release(): void;
+}
+
+/** The meters' AudioContext, for anything else that reads a call's sound. It
+ * stays open until each borrower has released it. */
+export function borrowAudioContext(): SharedAudio {
   ctx ??= new AudioContext();
-  return ctx;
+  users++;
+  resumeLevelMeters();
+  let released = false;
+  return {
+    context: ctx,
+    release() {
+      if (released) return;
+      released = true;
+      if (--users) return;
+      void ctx?.close().catch(() => undefined);
+      ctx = null;
+    },
+  };
 }
 
 /** A context made before the page's first click starts suspended: call this
@@ -75,8 +95,7 @@ function loop(t: number) {
  * playing it: the analyser goes nowhere. */
 export function openLevelMeter(stream: MediaStream): LevelMeter {
   const level = ref(0);
-  const c = context();
-  resumeLevelMeters();
+  const { context: c, release } = borrowAudioContext();
   const source = c.createMediaStreamSource(stream);
   const analyser = c.createAnalyser();
   analyser.fftSize = 1024;
@@ -99,12 +118,11 @@ export function openLevelMeter(stream: MediaStream): LevelMeter {
       readers.delete(r);
       source.disconnect();
       level.value = 0;
+      release();
       if (readers.size) return;
       cancelAnimationFrame(frame);
       frame = 0;
       lastRead = -Infinity;
-      void ctx?.close().catch(() => undefined);
-      ctx = null;
     },
   };
 }

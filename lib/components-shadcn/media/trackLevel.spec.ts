@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LEVEL_READ_MS, openLevelMeter } from "./trackLevel";
+import {
+  LEVEL_READ_MS,
+  borrowAudioContext,
+  openLevelMeter,
+} from "./trackLevel";
 
 describe("openLevelMeter", () => {
   let loud: boolean;
@@ -47,6 +51,17 @@ describe("openLevelMeter", () => {
     b.close();
     expect(close).not.toHaveBeenCalled();
     c.close();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it("lends the meters' context, open until the borrower releases it too", () => {
+    const meter = openLevelMeter(stream());
+    const lent = borrowAudioContext();
+    expect(AudioContext).toHaveBeenCalledTimes(1);
+    meter.close();
+    expect(close).not.toHaveBeenCalled();
+    lent.release();
+    lent.release();
     expect(close).toHaveBeenCalledTimes(1);
   });
 
