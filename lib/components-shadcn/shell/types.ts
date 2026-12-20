@@ -37,6 +37,25 @@ export interface UserMenuLink {
   link: string;
 }
 
+/** What the person form gives each module's `userFormExtension`. */
+export interface UserFormExtensionProps {
+  /** The form adds a person, with or without an account elsewhere. */
+  isNew: boolean;
+  /** The person's name as typed so far, or their email. */
+  name: string;
+}
+
+/**
+ * What an extension gives the injected `registerSaveCallback`. "validate" runs
+ * before anything is saved: call the injected `setComponentReadiness(false)`
+ * to refuse. "save" runs only once the person is saved, with their id; the
+ * form waits for it before it leaves, and the extension shows its own errors.
+ */
+export type SaveCallback = (
+  phase: "validate" | "save",
+  userId?: string
+) => void | Promise<void>;
+
 export interface HubModule {
   /** Unique identifier, used as i18n namespace key */
   id: string;
@@ -61,6 +80,10 @@ export interface HubModule {
   /** What is the person's own rather than the organization's goes in the
    *  user menu, after Security; gated like `navLinks`. */
   userMenuLinks?: (ctx: AppContext) => UserMenuLink[];
+
+  /** A part a module adds to the form that adds or edits a person, gated like
+   *  `navLinks`: see `UserFormExtensionProps` and `SaveCallback`. */
+  userFormExtension?: () => Promise<{ default: Component }>;
 
   // Routing — module owns its own routes
   routes: (layouts: AppLayouts) => RouteRecordRaw;

@@ -5,7 +5,7 @@ import { useUserStore } from "../../stores/user-store";
 import { useUrl } from "../../composables/useUrl";
 import type { MenuItem, MenuLink } from "../types/menu-link";
 import type { Role } from "../../openapi/core/models/Role";
-import type { AppContext, UserMenuLink } from "./types";
+import type { AppContext, HubModule, UserMenuLink } from "./types";
 import { isModuleEnabled } from "./feature-gate";
 import { arrangeMenu, nameSoleItems } from "./menu-layout";
 import { getModules } from "./registry";
@@ -131,5 +131,17 @@ export function useShellUserMenu(): ComputedRef<UserMenuLink[]> {
     getModules()
       .filter((m) => isModuleEnabled(m, ctx))
       .flatMap((m) => m.userMenuLinks?.(ctx) ?? [])
+  );
+}
+
+/** The parts the registered modules add to the form of a person. */
+export function useUserFormExtensions(): ComputedRef<
+  NonNullable<HubModule["userFormExtension"]>[]
+> {
+  const ctx = useAppContext();
+  return computed(() =>
+    getModules()
+      .filter((m) => isModuleEnabled(m, ctx))
+      .flatMap((m) => m.userFormExtension ?? [])
   );
 }

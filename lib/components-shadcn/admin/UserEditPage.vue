@@ -71,7 +71,7 @@
             <AlertDescription>
               {{ $t("core.user.messages.alreadyMemberDescription") }}
               <router-link
-                :to="`${editUserPathPrefix}/${userExists.id}`"
+                :to="{ name: 'edit-user', params: { id: userExists.id } }"
                 class="underline ml-1"
               >
                 {{ $t("core.user.messages.editUser") }}
@@ -189,6 +189,29 @@
               {{ $t("core.user.validation.rolesRequired") }}
             </p>
           </div>
+
+          <!-- What the product's modules add to the form -->
+          <template
+            v-if="
+              !isNew || (userChecked && !userExists?.isMemberOfCurrentTenant)
+            "
+          >
+            <component
+              :is="extension"
+              v-for="(extension, i) in extensions"
+              :key="i"
+              :is-new="isNew"
+              :name="user.name || user.email"
+            />
+            <p
+              v-if="extensionsFailed"
+              role="alert"
+              class="text-sm text-muted-foreground"
+              data-testid="user-form-part-missing"
+            >
+              {{ $t("core.user.messages.formPartMissing") }}
+            </p>
+          </template>
           <!-- Wraps tidily on a phone; the menu only for an existing user
                (office#692). -->
           <div class="flex flex-wrap items-center gap-2 pt-4">
@@ -203,7 +226,7 @@
             <Button
               type="button"
               variant="outline"
-              :disabled="loading"
+              :disabled="loading || submitting"
               @click="backToUserList"
             >
               {{ $t("actions.backToList") }}
@@ -212,6 +235,8 @@
               type="submit"
               :disabled="
                 loading ||
+                submitting ||
+                !extensionsLoaded ||
                 (isNew && !userChecked) ||
                 userExists?.isMemberOfCurrentTenant
               "
@@ -270,15 +295,21 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, provide } from "vue";
+import {
+  onMounted,
+  provide,
+  ref,
+  shallowRef,
+  watch,
+  type Component,
+} from "vue";
 import { useRoute } from "vue-router";
 import { useUrl } from "../../composables/useUrl";
 import { useUser } from "../composables/useUser";
 import { useErrors } from "../composables/useErrors";
+import { useUserFormExtensions } from "../shell/nav-factory";
+import type { SaveCallback } from "../shell/types";
 
-withDefaults(defineProps<{ editUserPathPrefix?: string }>(), {
-  editUserPathPrefix: "/admin/users",
-});
 import { DefaultService, UserActionSchema } from "../../openapi/core";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
@@ -327,17 +358,31 @@ const {
   requestPasswordResetByAdmin,
   backToUserList,
   getSaveButtonText,
+  resetForm,
   v$,
 } = useUser();
 
 const { isTenantSubdomain } = useUrl();
 // Create a ref to track if all components are ready to save
 const componentsReadyToSave = ref(true);
-// Extension components register a callback here; it is invoked twice per submit,
-// once to validate and once to save. `ref([])` alone infers never[], which made
-// both the registration and the two calls below untyped.
-type SaveCallback = (phase: "validate" | "save") => void | Promise<void>;
 const saveCallbacks = ref<SaveCallback[]>([]);
+
+// Saving waits for the modules' parts, or their "validate" would be skipped;
+// one that cannot load says so and never stops the person being saved.
+const formExtensions = useUserFormExtensions();
+const extensions = shallowRef<Component[]>([]);
+const extensionsLoaded = ref(false);
+const extensionsFailed = ref(false);
+async function loadExtensions() {
+  const loaded = await Promise.allSettled(
+    formExtensions.value.map(async (load) => (await load()).default)
+  );
+  extensions.value = loaded.flatMap((r) =>
+    r.status === "fulfilled" ? [r.value] : []
+  );
+  extensionsFailed.value = loaded.some((r) => r.status === "rejected");
+  extensionsLoaded.value = true;
+}
 
 // Provide a method for child components to register their save callbacks
 provide("registerSaveCallback", (callback: SaveCallback) => {
@@ -350,23 +395,25 @@ provide("setComponentReadiness", (isReady: boolean) => {
     componentsReadyToSave.value = false;
   }
 });
+const submitting = ref(false);
 const onSubmit = async () => {
-  // Reset readiness state
-  componentsReadyToSave.value = true;
+  if (submitting.value || !extensionsLoaded.value) return;
+  submitting.value = true;
+  try {
+    componentsReadyToSave.value = true;
+    await Promise.all(
+      saveCallbacks.value.map((callback) => callback("validate"))
+    );
+    if (!componentsReadyToSave.value) return;
 
-  // Notify all components to validate their data
-  // Each component should call setComponentReadiness(false) if validation fails
-  await Promise.all(
-    saveCallbacks.value.map((callback) => callback("validate"))
-  );
-
-  // Only proceed if all components are ready
-  if (componentsReadyToSave.value) {
-    // First save the main user data
-    await saveUser();
-
-    // Then tell all extension components to save their data
-    await Promise.all(saveCallbacks.value.map((callback) => callback("save")));
+    const userId = await saveUser();
+    if (!userId) return;
+    await Promise.allSettled(
+      saveCallbacks.value.map((callback) => callback("save", userId))
+    );
+    backToUserList();
+  } finally {
+    submitting.value = false;
   }
 };
 
@@ -375,6 +422,7 @@ const onSubmit = async () => {
 const route = useRoute();
 
 onMounted(() => {
+  void loadExtensions();
   const prefill = route.query.email;
   if (typeof prefill === "string" && !route.params.id)
     emailInput.value = prefill;
@@ -386,6 +434,15 @@ onMounted(() => {
       loading.value = false;
     });
 });
+// From "already a member" to that person: the router keeps this page mounted.
+watch(
+  () => route.params.id,
+  (id) => {
+    if (!id) return;
+    resetForm();
+    void fetchUser();
+  }
+);
 const disabled = ref(false);
 
 const onEnabledChange = async (enabled: boolean) => {

@@ -269,6 +269,8 @@ export default {
     messages: {
       emailPlaceholder: "Inserisci l'email per verificare se l'utente esiste",
       userFound: "Utente trovato: {name}",
+      formPartMissing:
+        "Impossibile caricare una parte di questo modulo. Puoi comunque salvare la persona.",
       userFoundDescription:
         "Questo utente esiste ed è membro di {count} organizzazioni. Seleziona i ruoli qui sotto per aggiungerlo a questa organizzazione.",
       alreadyMember: "Già membro",

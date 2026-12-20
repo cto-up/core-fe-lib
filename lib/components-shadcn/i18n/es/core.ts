@@ -272,6 +272,8 @@ export default {
       emailPlaceholder:
         "Introduce el correo electrónico para verificar si el usuario existe",
       userFound: "Usuario encontrado: {name}",
+      formPartMissing:
+        "No se pudo cargar una parte de este formulario. Aun así, puedes guardar a la persona.",
       userFoundDescription:
         "Este usuario existe y es miembro de {count} organización(es). Selecciona los roles a continuación para añadirlo a esta organización.",
       alreadyMember: "Ya es miembro",

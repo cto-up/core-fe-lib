@@ -342,6 +342,8 @@ export default {
     messages: {
       emailPlaceholder: "Enter email to check if user exists",
       userFound: "User Found: {name}",
+      formPartMissing:
+        "Part of this form could not be loaded. You can still save the person.",
       userFoundDescription:
         "This user exists and is a member of {count} organization(s). Select roles below to add them to this organization.",
       alreadyMember: "Already a Member",

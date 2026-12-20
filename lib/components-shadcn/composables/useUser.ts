@@ -68,7 +68,8 @@ export function useUser() {
     profile: {} as UserProfileSchema,
   });
 
-  const isNew = computed(() => !user.id && !userExists.value);
+  // The page decides: a found account (its id set) is still someone to add.
+  const isNew = computed(() => !route.params.id);
 
   const { t, locale } = useI18n();
   const loading = ref(false);
@@ -248,7 +249,8 @@ export function useUser() {
     });
   };
 
-  const saveUser = async () => {
+  /** The saved person's id, or null when the form or the server refused. */
+  const saveUser = async (): Promise<string | null> => {
     const isFormCorrect = await v$.value.$validate();
 
     if (!isFormCorrect) {
@@ -256,7 +258,7 @@ export function useUser() {
         title: t("validation.invalidForm"),
         variant: "destructive",
       });
-      return;
+      return null;
     }
 
     // Ensure at least USER role is selected for tenant
@@ -293,11 +295,6 @@ export function useUser() {
         );
         user.id = addedUser.id;
 
-        // Update state to reflect user is now a member
-        if (userExists.value) {
-          userExists.value.isMemberOfCurrentTenant = true;
-        }
-
         toastSaved(addedUser, "User added to the organization");
       } else if (!user.id) {
         // On the admin/root host there is no current tenant, so we never reach
@@ -326,7 +323,7 @@ export function useUser() {
         });
       }
 
-      router.push({ name: "users", query: route.query });
+      return user.id;
     } catch (e) {
       toast({
         title: "Error",
@@ -334,6 +331,7 @@ export function useUser() {
         variant: "destructive",
       });
       handleError(e);
+      return null;
     } finally {
       loading.value = false;
     }
