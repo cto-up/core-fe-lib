@@ -15,4 +15,14 @@ export default {
     listening: "Fale para testar…",
     hearing: "Estamos a ouvir",
   },
+  // SpeakerCheck.vue: pick where the voices play, then hear it.
+  speaker: {
+    label: "Altifalante",
+    default: "Altifalante predefinido",
+    test: "Testar o altifalante",
+    playing: "A reproduzir…",
+    couldNotPlay: "Não foi possível reproduzir neste altifalante",
+    unsupported:
+      "Este navegador reproduz o som na saída escolhida nas definições do dispositivo.",
+  },
 };

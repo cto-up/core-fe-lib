@@ -30,24 +30,33 @@ export function listAudioInputs(
   devices: MediaDeviceInfo[],
   fallbackLabel = "Microphone"
 ): AudioInputDevice[] {
+  return listDevices(devices, "audioinput", fallbackLabel);
+}
+
+/** The devices of one kind, each once; those the browser hides are left out. */
+export function listDevices(
+  devices: MediaDeviceInfo[],
+  kind: MediaDeviceKind,
+  fallbackLabel: string
+): { deviceId: string; label: string }[] {
   const seen = new Set<string>();
-  const inputs: AudioInputDevice[] = [];
+  const found: { deviceId: string; label: string }[] = [];
 
   for (const device of devices) {
-    if (device.kind !== "audioinput") continue;
+    if (device.kind !== kind) continue;
     if (!device.deviceId) continue;
     if (device.deviceId === COMMUNICATIONS_DEVICE_ID) continue;
     if (seen.has(device.deviceId)) continue;
 
     seen.add(device.deviceId);
-    inputs.push({
+    found.push({
       deviceId: device.deviceId,
       // Labels are empty until the user grants mic permission.
-      label: device.label || `${fallbackLabel} ${inputs.length + 1}`,
+      label: device.label || `${fallbackLabel} ${found.length + 1}`,
     });
   }
 
-  return inputs;
+  return found;
 }
 
 /** The stored device if it is still connected, else null (browser default). */

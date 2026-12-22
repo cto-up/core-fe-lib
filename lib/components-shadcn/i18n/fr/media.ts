@@ -15,4 +15,14 @@ export default {
     listening: "Parlez pour tester…",
     hearing: "On vous entend",
   },
+  // SpeakerCheck.vue: pick where the voices play, then hear it.
+  speaker: {
+    label: "Haut-parleur",
+    default: "Haut-parleur par défaut",
+    test: "Tester le haut-parleur",
+    playing: "Lecture…",
+    couldNotPlay: "Impossible de jouer sur ce haut-parleur",
+    unsupported:
+      "Ce navigateur joue le son sur la sortie choisie dans les réglages de votre appareil.",
+  },
 };

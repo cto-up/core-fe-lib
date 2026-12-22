@@ -14,4 +14,14 @@ export default {
     listening: "Speak to test…",
     hearing: "We hear you",
   },
+  // SpeakerCheck.vue: pick where the voices play, then hear it.
+  speaker: {
+    label: "Speaker",
+    default: "Default speaker",
+    test: "Test speaker",
+    playing: "Playing…",
+    couldNotPlay: "Could not play on this speaker",
+    unsupported:
+      "This browser plays sound on the output chosen in your device's settings.",
+  },
 };

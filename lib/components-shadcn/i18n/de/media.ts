@@ -15,4 +15,14 @@ export default {
     listening: "Sprechen Sie zum Testen…",
     hearing: "Wir hören Sie",
   },
+  // SpeakerCheck.vue: pick where the voices play, then hear it.
+  speaker: {
+    label: "Lautsprecher",
+    default: "Standardlautsprecher",
+    test: "Lautsprecher testen",
+    playing: "Wiedergabe…",
+    couldNotPlay: "Wiedergabe auf diesem Lautsprecher nicht möglich",
+    unsupported:
+      "Dieser Browser gibt den Ton auf dem Ausgang wieder, der in den Einstellungen Ihres Geräts gewählt ist.",
+  },
 };
