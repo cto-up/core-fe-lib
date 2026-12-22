@@ -1,7 +1,5 @@
-import * as lucide from "lucide-vue-next";
 import type { Component } from "vue";
-
-type IconsType = Record<string, Component>;
+import { ICONS } from "./icon-catalogue";
 
 /**
  * Lucide name handling, in ONE place.
@@ -21,7 +19,18 @@ export const toPascalCase = (name: string): string =>
 export function resolveIcon(name?: string | null): Component | undefined {
   if (!name) return undefined;
   const key = /[a-z][A-Z]/.test(name) ? name : toPascalCase(name);
-  return (lucide as unknown as IconsType)[key];
+  const icon = ICONS[key];
+  if (!icon && import.meta.env.DEV) warnMissing(key);
+  return icon;
+}
+
+const warned = new Set<string>();
+function warnMissing(key: string) {
+  if (warned.has(key)) return;
+  warned.add(key);
+  console.warn(
+    `Icon "${key}" is not in core-fe-lib's icon-catalogue.ts: add it there if it is a Lucide icon.`
+  );
 }
 
 const toKebab = (name: string): string =>
@@ -31,14 +40,11 @@ const toKebab = (name: string): string =>
     .toLowerCase();
 
 /**
- * Every lucide glyph, as the kebab name to store.
- *
- * Filtered by round-tripping through `resolveIcon`, which drops the handful
- * (ArrowDownAZ and its three siblings) whose kebab form does not convert back
- * — offering a name that renders blank is worse than offering 1540 instead of
- * 1544.
+ * Every glyph of the catalogue, as the kebab name to store. Filtered by
+ * round-tripping through `resolveIcon`: a name that renders blank is never
+ * offered.
  */
-export const iconNames: string[] = Object.keys(lucide.icons)
+export const iconNames: string[] = Object.keys(ICONS)
   .map(toKebab)
-  .filter((n) => resolveIcon(n))
+  .filter((n) => ICONS[toPascalCase(n)])
   .sort();

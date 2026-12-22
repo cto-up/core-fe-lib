@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, type Component } from "vue";
+import { ref, computed } from "vue";
 import {
   Card,
   CardContent,
@@ -52,7 +52,7 @@ import {
 import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 import { ChevronDown, ChevronUp, Circle } from "lucide-vue-next";
-import * as LucideIcons from "lucide-vue-next";
+import { resolveIcon } from "../icon-names";
 
 const props = withDefaults(
   defineProps<{
@@ -115,8 +115,6 @@ const iconComponent = computed(() => {
   const name = props.icon;
   const lucideName =
     iconMap[name] || name.charAt(0).toUpperCase() + name.slice(1);
-  return (
-    (LucideIcons as unknown as Record<string, Component>)[lucideName] || Circle
-  );
+  return resolveIcon(lucideName) ?? Circle;
 });
 </script>

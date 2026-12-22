@@ -3,6 +3,7 @@
      the rule would rewrite every call site in three apps to buy nothing. -->
 <script setup lang="ts">
 import { computed } from "vue";
+import { Circle } from "lucide-vue-next";
 import { resolveIcon } from "./icon-names";
 
 const props = defineProps({
@@ -19,7 +20,7 @@ const props = defineProps({
   defaultClass: String,
 });
 
-const icon = computed(() => resolveIcon(props.name));
+const icon = computed(() => resolveIcon(props.name) ?? Circle);
 </script>
 
 <template>

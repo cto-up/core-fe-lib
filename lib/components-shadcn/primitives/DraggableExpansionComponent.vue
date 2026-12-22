@@ -45,14 +45,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, type Component } from "vue";
+import { ref, reactive, onMounted, onUnmounted } from "vue";
+import { Circle } from "lucide-vue-next";
+import { resolveIcon } from "../icon-names";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../ui/collapsible";
 import { Card, CardContent } from "../ui/card";
-import * as LucideIcons from "lucide-vue-next";
 
 interface Props {
   label: string;
@@ -100,10 +101,7 @@ const iconMap: Record<string, string> = {
 
 function getIconComponent(iconName: string) {
   const lucideIconName = iconMap[iconName] || iconName;
-  return (
-    (LucideIcons as unknown as Record<string, Component>)[lucideIconName] ||
-    LucideIcons.Circle
-  );
+  return resolveIcon(lucideIconName) ?? Circle;
 }
 
 const startDrag = (event: MouseEvent) => {
