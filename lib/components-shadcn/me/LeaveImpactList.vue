@@ -29,25 +29,35 @@
       :key="impact.key"
       class="rounded-md border border-border p-3 space-y-2"
     >
-      <p class="text-sm font-medium">{{ impactLabel(impact) }}</p>
-      <div class="flex flex-wrap gap-2">
-        <Button
-          v-for="action in impact.actions ?? []"
-          :key="action"
-          size="sm"
-          :variant="
-            chosen[impact.key]?.action === action ? 'default' : 'outline'
-          "
-          @click="choose(impact.key, action)"
-        >
-          {{ t(`core.organizations.leave.actions.${action}`) }}
-        </Button>
-      </div>
-      <Input
-        v-if="chosen[impact.key]?.action === 'transfer'"
-        v-model="chosen[impact.key].targetUserId"
-        :placeholder="t('core.organizations.leave.transferTarget')"
+      <LeaveHandover
+        v-if="impact.targets"
+        v-model="chosen[impact.key]"
+        :impact="impact"
+        :label="impactLabel(impact)"
+        :date="preview?.dormantUntil && formatDate(preview.dormantUntil)"
       />
+      <template v-else>
+        <p class="text-sm font-medium">{{ impactLabel(impact) }}</p>
+        <div class="flex flex-wrap gap-2">
+          <Button
+            v-for="action in impact.actions ?? []"
+            :key="action"
+            size="sm"
+            :variant="
+              chosen[impact.key]?.action === action ? 'default' : 'outline'
+            "
+            :aria-pressed="chosen[impact.key]?.action === action"
+            @click="choose(impact.key, action)"
+          >
+            {{ t(`core.organizations.leave.actions.${action}`) }}
+          </Button>
+        </div>
+        <Input
+          v-if="chosen[impact.key]?.action === 'transfer'"
+          v-model="chosen[impact.key]!.targetUserId"
+          :placeholder="t('core.organizations.leave.transferTarget')"
+        />
+      </template>
     </div>
   </div>
 </template>
@@ -59,6 +69,7 @@ import { Info } from "lucide-vue-next";
 
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import LeaveHandover from "./LeaveHandover.vue";
 import type { LeaveImpact } from "../../openapi/core/models/LeaveImpact";
 import type { LeaveTenantPreview } from "../../openapi/core/models/LeaveTenantPreview";
 import type { LeaveDecision } from "../../openapi/core/models/LeaveDecision";
@@ -85,7 +96,10 @@ const ready = defineModel<boolean>("ready", { default: false });
 const { t, te, locale } = useI18n();
 
 const chosen = reactive<
-  Record<string, { action: LeaveDecision["action"]; targetUserId?: string }>
+  Record<
+    string,
+    { action: LeaveDecision["action"]; targetUserId?: string } | undefined
+  >
 >({});
 
 const infoImpacts = computed(() =>
@@ -142,11 +156,18 @@ watch(
       if (!d) return false;
       return d.action !== "transfer" || !!d.targetUserId;
     });
-    decisions.value = Object.entries(chosen).map(([key, d]) => ({
-      key,
-      action: d.action,
-      targetUserId: d.targetUserId,
-    }));
+    decisions.value = Object.entries(chosen).flatMap(([key, d]) =>
+      d
+        ? [
+            {
+              key,
+              action: d.action,
+              targetUserId:
+                d.action === "transfer" ? d.targetUserId : undefined,
+            },
+          ]
+        : []
+    );
   },
   { deep: true, immediate: true }
 );

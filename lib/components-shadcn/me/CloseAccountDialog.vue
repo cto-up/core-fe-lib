@@ -38,24 +38,37 @@
             :key="impact.key"
             class="space-y-2"
           >
-            <p class="text-sm">{{ impactLabel(impact) }}</p>
-            <div class="flex flex-wrap gap-2">
-              <Button
-                v-for="action in impact.actions ?? []"
-                :key="action"
-                size="sm"
-                :variant="
-                  chosen[`${tenant.tenantId}|${impact.key}`] === action
-                    ? 'default'
-                    : 'outline'
-                "
-                @click="choose(tenant.tenantId, impact.key, action)"
-              >
-                {{ t(`core.organizations.leave.actions.${action}`) }}
-              </Button>
-            </div>
+            <LeaveHandover
+              v-if="impact.targets"
+              v-model="chosen[`${tenant.tenantId}|${impact.key}`]"
+              :impact="impact"
+              :label="impactLabel(impact)"
+              :date="closesOn"
+            />
+            <template v-else>
+              <p class="text-sm">{{ impactLabel(impact) }}</p>
+              <div class="flex flex-wrap gap-2">
+                <Button
+                  v-for="action in impact.actions ?? []"
+                  :key="action"
+                  size="sm"
+                  :variant="
+                    chosen[`${tenant.tenantId}|${impact.key}`]?.action ===
+                    action
+                      ? 'default'
+                      : 'outline'
+                  "
+                  @click="choose(tenant.tenantId, impact.key, action)"
+                >
+                  {{ t(`core.organizations.leave.actions.${action}`) }}
+                </Button>
+              </div>
+            </template>
           </div>
-          <p class="text-xs text-muted-foreground">
+          <p
+            v-if="decisionsOf(tenant).some((i) => !i.targets)"
+            class="text-xs text-muted-foreground"
+          >
             {{ t("core.organizations.close.defaultPolicy") }}
           </p>
         </div>
@@ -86,7 +99,7 @@
           />
         </div>
 
-        <p v-if="error" class="text-sm text-error">{{ error }}</p>
+        <p v-if="error" class="text-sm text-error" role="alert">{{ error }}</p>
       </div>
 
       <DialogFooter>
@@ -126,6 +139,7 @@ import {
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import LeaveHandover from "./LeaveHandover.vue";
 import { downloadJson } from "../utils";
 import { MeService } from "../../openapi/core/services/MeService";
 import type { AccountClosurePreview } from "../../openapi/core/models/AccountClosurePreview";
@@ -142,13 +156,27 @@ const emit = defineEmits<{
   (e: "scheduled"): void;
 }>();
 
-const { t, te } = useI18n();
+const { t, te, locale } = useI18n();
+
+// The server's own grace period; it answers the exact date once scheduled.
+const closesOn = computed(() =>
+  new Date(Date.now() + 30 * 24 * 3600_000).toLocaleDateString(locale.value, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  })
+);
 const confirmEmail = ref("");
 const preview = ref<AccountClosurePreview | null>(null);
 const loadingPreview = ref(false);
 // Keyed "<tenantId>|<impactKey>" so one organization's answer never overwrites
 // another's — the same impact key appears in every tenant.
-const chosen = reactive<Record<string, TenantLeaveDecision["action"]>>({});
+const chosen = reactive<
+  Record<
+    string,
+    { action: TenantLeaveDecision["action"]; targetUserId?: string } | undefined
+  >
+>({});
 
 const decisionTenants = computed(() =>
   (preview.value?.tenants ?? []).filter((t) => decisionsOf(t).length > 0)
@@ -167,7 +195,9 @@ function impactLabel(impact: LeaveImpact): string {
 }
 
 function choose(tenantId: string, key: string, action: string) {
-  chosen[`${tenantId}|${key}`] = action as TenantLeaveDecision["action"];
+  chosen[`${tenantId}|${key}`] = {
+    action: action as TenantLeaveDecision["action"],
+  };
 }
 
 async function loadPreview() {
@@ -205,9 +235,17 @@ async function confirm() {
   try {
     await MeService.scheduleMyAccountDeletion({
       confirmEmail: confirmEmail.value,
-      decisions: Object.entries(chosen).map(([composite, action]) => {
+      decisions: Object.entries(chosen).flatMap(([composite, d]) => {
+        if (!d) return [];
         const [tenantId, key] = composite.split("|");
-        return { tenantId, key, action };
+        return [
+          {
+            tenantId,
+            key,
+            action: d.action,
+            targetUserId: d.action === "transfer" ? d.targetUserId : undefined,
+          },
+        ];
       }),
     });
     emit("scheduled");

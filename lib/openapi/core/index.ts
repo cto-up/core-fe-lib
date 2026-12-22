@@ -33,6 +33,7 @@ export type { Identify } from './models/Identify';
 export type { InputRefusal } from './models/InputRefusal';
 export { LeaveDecision } from './models/LeaveDecision';
 export { LeaveImpact } from './models/LeaveImpact';
+export type { LeaveTarget } from './models/LeaveTarget';
 export type { LeaveTenantPreview } from './models/LeaveTenantPreview';
 export type { LeaveTenantRequest } from './models/LeaveTenantRequest';
 export { LeaveTenantResult } from './models/LeaveTenantResult';

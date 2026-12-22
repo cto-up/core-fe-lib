@@ -396,6 +396,8 @@ export default {
       lms_clonedVoices: "{count} cloned voice(s) of yours",
       lms_activeSubscription:
         "{count} active subscription(s) in this organization",
+      office_private:
+        "Private cards and notes stay private: nobody receives them, and they are deleted with the rest of the data.",
     },
     leave: {
       title: "Leave {name}?",
@@ -404,6 +406,13 @@ export default {
       dormancy:
         "If you do not return before {date}, your learning data here is deleted.",
       confirm: "Leave organization",
+      giveTo: "Give to",
+      findPerson: "Find a person",
+      noPerson: "Nobody by that name.",
+      keepAsIs: "Leave as it is",
+      afterDate: "After {date}: {note}",
+      targetGone:
+        "{name} cannot take this over any more. Choose somebody else.",
       transferTarget: "User ID of the member to transfer to",
       decisionsOutstanding: "Answer the items above before leaving.",
       previewFailed: "Could not check what leaving costs.",

@@ -402,6 +402,8 @@ export default {
       lms_clonedVoices: "{count} voix clonée(s) vous appartenant",
       lms_activeSubscription:
         "{count} abonnement(s) actif(s) dans cette organisation",
+      office_private:
+        "Les cartes et notes privées restent privées : personne ne les reçoit, et elles sont supprimées avec le reste des données.",
     },
     leave: {
       title: "Quitter {name} ?",
@@ -411,6 +413,13 @@ export default {
       dormancy:
         "Si vous ne revenez pas avant le {date}, vos données d'apprentissage ici seront supprimées.",
       confirm: "Quitter l'organisation",
+      giveTo: "Confier à",
+      findPerson: "Chercher une personne",
+      noPerson: "Personne à ce nom.",
+      keepAsIs: "Laisser tel quel",
+      afterDate: "Après le {date} : {note}",
+      targetGone:
+        "{name} ne peut plus reprendre ce travail. Choisissez quelqu'un d'autre.",
       transferTarget: "Identifiant du membre destinataire",
       decisionsOutstanding: "Répondez aux points ci-dessus avant de partir.",
       previewFailed: "Impossible de vérifier ce que vous perdez.",

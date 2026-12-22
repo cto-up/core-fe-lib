@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { LeaveTarget } from './LeaveTarget';
 /**
  * Contributed by the module that owns the data. Core cannot enumerate it, so `key` is open-ended.
  *
@@ -30,6 +31,16 @@ export type LeaveImpact = {
      * Actions this decision accepts, in the order to offer them.
      */
     actions?: Array<'transfer' | 'keep' | 'unpublish' | 'cancelAtPeriodEnd'>;
+    /**
+     * Who may receive a `transfer`, in the order to offer them. Absent: the module does not say, and any member id is passed on to it. Empty: nobody can, so `transfer` is refused.
+     *
+     */
+    targets?: Array<LeaveTarget>;
+    /**
+     * What becomes of it with `keep` once the person's data is deleted, as a sentence in the tenant's language.
+     *
+     */
+    keepNote?: string;
 };
 export namespace LeaveImpact {
     /**
