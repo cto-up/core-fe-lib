@@ -44,7 +44,7 @@
 // Opt-in: an app that passes no tabs renders no bar and is unaffected. The tabs
 // are the consuming app's own destinations — this component owns the shape, the
 // safe-area inset and the active state, never the list.
-import type { Component } from "vue";
+import { computed, type Component } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 export interface MobileTab {
@@ -57,6 +57,9 @@ export interface MobileTab {
    * deeper route (`/lms/study`) would light it up as well as its own tab.
    */
   exact?: boolean;
+  /** Extra path prefixes this tab stands for, as `MenuItem.activePaths` does in
+   *  the sidebar. The longest matching prefix wins between tabs. */
+  activePaths?: string[];
 }
 
 const props = withDefaults(
@@ -67,13 +70,33 @@ const props = withDefaults(
 const route = useRoute();
 const router = useRouter();
 
-function isActive(tab: MobileTab): boolean {
-  if (tab.exact) return route.path === tab.to;
-  return route.path === tab.to || route.path.startsWith(`${tab.to}/`);
+const under = (path: string) =>
+  route.path === path || route.path.startsWith(`${path}/`);
+
+function matchLength(tab: MobileTab): number {
+  const own = tab.exact ? route.path === tab.to : under(tab.to);
+  const matches = (tab.activePaths ?? []).filter(under);
+  if (own) matches.push(tab.to);
+  return Math.max(0, ...matches.map((m) => m.length));
 }
 
+const activeTab = computed(() => {
+  let best: MobileTab | undefined;
+  let length = 0;
+  for (const tab of props.tabs) {
+    const n = matchLength(tab);
+    if (n > length) [best, length] = [tab, n];
+  }
+  return best?.to;
+});
+
+function isActive(tab: MobileTab): boolean {
+  return tab.to === activeTab.value;
+}
+
+// From a deeper page, tapping the lit tab goes back to its root.
 function go(tab: MobileTab) {
-  if (isActive(tab)) return;
+  if (route.path === tab.to) return;
   void router.push(tab.to);
 }
 
