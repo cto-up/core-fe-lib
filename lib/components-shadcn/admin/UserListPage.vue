@@ -54,9 +54,9 @@
                 :class="
                   isActive(row) ? 'hover:bg-muted/50' : 'text-muted-foreground'
                 "
-                :clickable="isActive(row) && !isAgent(row)"
+                :clickable="isActive(row) && (!isAgent(row) || !!agentRoute)"
                 :data-testid="`user-row-${row.id}`"
-                @activate="onRowSelect(row.id)"
+                @activate="onRowSelect(row)"
               >
                 <TableCell class="font-medium">
                   {{ row.name }}
@@ -215,7 +215,7 @@ import {
 } from "../../openapi/core";
 import { onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import useListService, {
   getCellValue,
   type ListService,
@@ -255,10 +255,14 @@ const props = withDefaults(
   defineProps<{
     newUserPath?: string;
     editUserRouteName?: string;
+    /** Where an AI agent's row leads, in the host (office#961); without it
+     * the row opens nothing, as an agent has no account to edit. */
+    agentRoute?: (id: string) => RouteLocationRaw;
   }>(),
   {
     newUserPath: "/users/new",
     editUserRouteName: "edit-user",
+    agentRoute: undefined,
   }
 );
 
@@ -414,10 +418,14 @@ const lastConnectedTitle = (user: User): string =>
       })
     : t("core.user.status.noSessionOnRecord");
 
-const onRowSelect = async (userID: string) => {
+const onRowSelect = async (user: User) => {
+  if (isAgent(user)) {
+    if (props.agentRoute) await router.push(props.agentRoute(user.id));
+    return;
+  }
   await router.push({
     name: props.editUserRouteName,
-    params: { id: userID },
+    params: { id: user.id },
     query: currentQuery.value,
   });
 };
