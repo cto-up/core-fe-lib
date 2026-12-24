@@ -391,6 +391,8 @@ export default {
     keepAccount: "Conserver mon compte",
     deletionCancelled: "Votre compte est conservé.",
     impacts: {
+      core_apiKeys:
+        "{count} clé(s) API cessent de fonctionner, avec les intégrations qui les utilisent",
       lms_enrollments:
         "Vous perdez l'accès à {count} cours dans cette organisation",
       lms_certificates: "{count} certificat(s) restent valides et vérifiables",
