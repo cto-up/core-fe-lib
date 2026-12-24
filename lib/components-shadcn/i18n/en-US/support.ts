@@ -1,6 +1,7 @@
 export default {
   fab: "Help & contact",
   title: "Help & contact",
+  docsFirst: "Read the documentation first",
   subtitle:
     "Tell us what you need. We'll open a pre-filled email you can review before sending.",
   topicLabel: "What is this about?",

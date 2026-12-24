@@ -10,6 +10,19 @@
           {{ t("support.title") }}
         </DialogTitle>
         <DialogDescription>{{ t("support.subtitle") }}</DialogDescription>
+        <p v-if="docsUrl" class="text-sm">
+          <a
+            :href="docsUrl"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-1 rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            data-test="support-docs-link"
+          >
+            {{ t("support.docsFirst") }}
+            <span class="sr-only">{{ t("layout.opensInNewTab") }}</span>
+            <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </p>
       </DialogHeader>
 
       <div class="flex-1 space-y-4 overflow-y-auto py-1">
@@ -194,6 +207,8 @@ const props = withDefaults(
     defaultTopic?: SupportTopic;
     /** App version stamped into the context block. */
     version?: string;
+    /** Home of the documentation: offered before the form. Empty, no link. */
+    docsUrl?: string;
     /** Set when the dialog was opened from a failure: pre-fills the draft with
      *  the reference, status and endpoint so the user only writes what they
      *  were trying to do. */
@@ -209,6 +224,7 @@ const props = withDefaults(
     version: "",
     errorContext: undefined,
     zClass: undefined,
+    docsUrl: "",
   }
 );
 

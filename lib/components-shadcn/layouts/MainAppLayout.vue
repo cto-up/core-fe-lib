@@ -26,9 +26,12 @@
       :resolve-icon="resolveIcon"
       :version="version"
       :show-help="!!supportConfig"
+      :docs-url="docsUrl"
       :labels="{
         version: t('layout.version'),
         help: t('support.fab'),
+        docs: t('layout.docs'),
+        newTab: t('layout.opensInNewTab'),
         resize: t('layout.sidebar.resize'),
       }"
       @resize="appStore.setSidebarWidth($event)"
@@ -160,6 +163,7 @@
       v-if="supportConfig"
       v-model:open="supportOpen"
       :config="supportConfig"
+      :docs-url="docsUrl"
       :topics="supportTopics"
       :version="version"
       :error-context="supportErrorContext"
@@ -285,6 +289,10 @@ const props = withDefaults(
     support?: SupportConfigInput;
     /** Optional: which desks the support dialog offers. */
     supportTopics?: SupportTopic[];
+    /** Home of the documentation. Set, the sidebar gets a "Documentation"
+     *  link above "Help & contact" and the support dialog points to it; both
+     *  open in a new tab. Omit and nothing is rendered. */
+    docsUrl?: string;
     /** Opt-in phone navigation. Pass the app's primary destinations and they
      *  render as a bottom tab bar below `md`, with `main` padded to clear it.
      *  Omit and nothing changes — apps without one keep the drawer alone. */
@@ -311,6 +319,7 @@ const props = withDefaults(
     menuLinksTransform: undefined,
     support: undefined,
     supportTopics: () => ["technical", "sales", "other"] as SupportTopic[],
+    docsUrl: "",
     mobileTabs: undefined,
     autoCloseNav: false,
   }

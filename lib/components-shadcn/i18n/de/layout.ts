@@ -124,4 +124,6 @@ export default {
   },
   backoffice: "Globale Administration",
   version: "Version",
+  docs: "Dokumentation",
+  opensInNewTab: "(öffnet sich in einem neuen Tab)",
 };

@@ -151,3 +151,46 @@ describe("MainAppLayout autoCloseNav", () => {
     expect(wrapper.findComponent(AppSidebar).props("mobileOpen")).toBe(false);
   });
 });
+
+describe("MainAppLayout docsUrl", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1280,
+    });
+  });
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  const docs = () =>
+    aside().querySelector<HTMLAnchorElement>('a[href^="https://docs."]');
+  const utility = () =>
+    [...docs()!.parentElement!.children].map((el) => el.textContent?.trim());
+
+  it("links to the documentation in a new tab, above Help & contact", async () => {
+    await mountLayout({
+      docsUrl: "https://docs.office.test/",
+      support: { domain: "office.test" },
+    });
+    expect(docs()!.tagName).toBe("A");
+    expect(docs()!.getAttribute("href")).toBe("https://docs.office.test/");
+    expect(docs()!.target).toBe("_blank");
+    expect(docs()!.rel).toBe("noopener");
+    expect(docs()!.textContent).toContain("layout.opensInNewTab");
+    expect(utility()).toEqual([
+      expect.stringContaining("layout.docs"),
+      "support.fab",
+    ]);
+  });
+
+  it("shows the link without a support desk, and none without docsUrl", async () => {
+    await mountLayout({ docsUrl: "https://docs.office.test/" });
+    expect(docs()).not.toBeNull();
+    document.body.innerHTML = "";
+    await mountLayout({ support: { domain: "office.test" } });
+    expect(docs()).toBeNull();
+    expect(aside().textContent).toContain("support.fab");
+  });
+});
