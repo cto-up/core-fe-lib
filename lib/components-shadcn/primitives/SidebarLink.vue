@@ -5,9 +5,9 @@
         <component
           :is="link ? RouterLink : href ? 'a' : 'button'"
           :to="link ? link : undefined"
-          :href="!link && href ? href : undefined"
-          :target="!link && href ? '_blank' : undefined"
-          :rel="!link && href ? 'noopener' : undefined"
+          v-bind="
+            !link && href ? { href, target: '_blank', rel: 'noopener' } : {}
+          "
           :aria-current="isActive ? 'page' : undefined"
           :class="
             cn(
