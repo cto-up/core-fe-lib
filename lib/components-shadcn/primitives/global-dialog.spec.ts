@@ -108,4 +108,27 @@ describe("GlobalDialog", () => {
     await nextTick();
     expect(buttonLabels()).toEqual([frActions.cancel, "Retirer"]);
   });
+
+  const escape = () =>
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+
+  it("cancels on Escape", async () => {
+    wrapper = mountDialog();
+    const answer = useDialog().confirmDialog({ message: "Sure?" });
+    await nextTick();
+    await nextTick();
+    escape();
+    expect(await answer).toBe(false);
+  });
+
+  it("keeps a persistent dialog open on Escape", async () => {
+    wrapper = mountDialog();
+    void useDialog().confirmDialog({ message: "Copied?", persistent: true });
+    await nextTick();
+    await nextTick();
+    escape();
+    expect(useDialog().dialogState.value.show).toBe(true);
+  });
 });

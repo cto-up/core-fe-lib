@@ -1,6 +1,9 @@
 <template>
   <AlertDialog :open="dialogState.show">
-    <AlertDialogContent @pointer-down-outside="onPointerDownOutside">
+    <AlertDialogContent
+      @escape-key-down="dismiss"
+      @pointer-down-outside="dismiss"
+    >
       <AlertDialogHeader>
         <AlertDialogTitle
           v-if="dialogState.title"
@@ -44,7 +47,7 @@ import {
 const { t } = useI18n();
 const { dialogState, confirm, cancel } = useDialog();
 
-const onPointerDownOutside = (event: Event) => {
+const dismiss = (event: Event) => {
   if (dialogState.value.persistent) {
     event.preventDefault();
   } else {
