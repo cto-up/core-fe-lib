@@ -104,17 +104,8 @@
       <slot name="footer">
         <!-- Utility zone: not navigation, so it sits below the sections and
              stays put while the menu scrolls. -->
-        <div v-if="showHelp || docsUrl" class="px-2 pb-3">
+        <div v-if="showHelp" class="px-2 pb-3">
           <SidebarLink
-            v-if="docsUrl"
-            :title="labels.docs ?? 'Documentation'"
-            :href="docsUrl"
-            :new-tab-hint="labels.newTab ?? '(opens in a new tab)'"
-            :icon-component="BookOpen"
-            :expanded="expanded"
-          />
-          <SidebarLink
-            v-if="showHelp"
             :title="labels.help ?? 'Help & contact'"
             :caption="labels.helpCaption"
             :icon-component="LifeBuoy"
@@ -144,7 +135,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../ui/collapsible";
-import { BookOpen, ChevronDown, LifeBuoy } from "lucide-vue-next";
+import { ChevronDown, LifeBuoy } from "lucide-vue-next";
 import { useSidebarSectionState } from "../composables/useSidebarSectionState";
 import { promoteSoleItems } from "../shell/menu-layout";
 import type { SidebarLinkPath } from "./SidebarLink.vue";
@@ -210,16 +201,12 @@ const props = withDefaults(
       version?: string;
       help?: string;
       helpCaption?: string;
-      docs?: string;
-      newTab?: string;
       /** Names the drag handle that resizes the sidebar; none, no handle. */
       resize?: string;
     };
     sectionStateKey?: string;
     /** Show the "Help & contact" utility entry above the version line. */
     showHelp?: boolean;
-    /** Home of the documentation: a link above "Help & contact". Empty, none. */
-    docsUrl?: string;
   }>(),
   {
     mobileOpen: false,
@@ -231,7 +218,6 @@ const props = withDefaults(
     labels: () => ({}),
     sectionStateKey: "sidebar-sections-open",
     showHelp: false,
-    docsUrl: "",
   }
 );
 

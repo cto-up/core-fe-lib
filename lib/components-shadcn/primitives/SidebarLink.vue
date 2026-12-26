@@ -3,11 +3,8 @@
     <Tooltip :delay-duration="0">
       <TooltipTrigger as-child class="w-full">
         <component
-          :is="link ? RouterLink : href ? 'a' : 'button'"
+          :is="link ? RouterLink : 'button'"
           :to="link ? link : undefined"
-          v-bind="
-            !link && href ? { href, target: '_blank', rel: 'noopener' } : {}
-          "
           :aria-current="isActive ? 'page' : undefined"
           :class="
             cn(
@@ -31,14 +28,6 @@
           <transition name="fade" :duration="300">
             <span v-show="expanded" class="truncate">{{ title }}</span>
           </transition>
-          <template v-if="!link && href">
-            <span v-if="newTabHint" class="sr-only">{{ newTabHint }}</span>
-            <ExternalLink
-              v-if="expanded"
-              class="ml-auto h-3.5 w-3.5 flex-shrink-0"
-              aria-hidden="true"
-            />
-          </template>
           <span
             v-if="badge && badge > 0 && expanded"
             class="ml-auto flex-shrink-0 h-4 min-w-4 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center px-1 leading-none"
@@ -67,7 +56,6 @@ export interface SidebarLinkPath {
 <script lang="ts" setup>
 import { computed, inject, ref, type Component, type Ref } from "vue";
 import { RouterLink, useRoute } from "vue-router";
-import { ExternalLink } from "lucide-vue-next";
 import {
   Tooltip,
   TooltipContent,
@@ -91,10 +79,6 @@ import { cn } from "../utils";
 const props = defineProps<{
   title: string;
   link?: string;
-  /** A page outside the app: rendered as a link that opens in a new tab. */
-  href?: string;
-  /** Read after the title of an `href` row, for people who cannot see its icon. */
-  newTabHint?: string;
   /** Extra route prefixes that also make this link active. */
   activePaths?: string[];
   iconComponent?: Component;

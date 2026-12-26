@@ -136,6 +136,5 @@ export default {
   },
   backoffice: "Administration Globale",
   version: "Version",
-  docs: "Documentation",
   opensInNewTab: "(s'ouvre dans un nouvel onglet)",
 };

@@ -26,12 +26,9 @@
       :resolve-icon="resolveIcon"
       :version="version"
       :show-help="!!supportConfig"
-      :docs-url="docsUrl"
       :labels="{
         version: t('layout.version'),
         help: t('support.fab'),
-        docs: t('layout.docs'),
-        newTab: t('layout.opensInNewTab'),
         resize: t('layout.sidebar.resize'),
       }"
       @resize="appStore.setSidebarWidth($event)"
@@ -289,9 +286,7 @@ const props = withDefaults(
     support?: SupportConfigInput;
     /** Optional: which desks the support dialog offers. */
     supportTopics?: SupportTopic[];
-    /** Home of the documentation. Set, the sidebar gets a "Documentation"
-     *  link above "Help & contact" and the support dialog points to it; both
-     *  open in a new tab. Omit and nothing is rendered. */
+    /** Home of the documentation, linked in the support dialog. Empty, no link. */
     docsUrl?: string;
     /** Opt-in phone navigation. Pass the app's primary destinations and they
      *  render as a bottom tab bar below `md`, with `main` padded to clear it.
