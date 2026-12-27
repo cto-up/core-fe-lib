@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { createI18n } from "vue-i18n";
 import enUS from "../i18n/en-US";
 import fr from "../i18n/fr";
-import JsonSchemaForm from "./JsonSchemaForm.vue";
+import JsonSchemaForm, { type JsonSchemaFormValue } from "./JsonSchemaForm.vue";
 import { withinSchemaLimits } from "./schemaLimits";
 
 const i18n = (locale = "en-US") =>
@@ -147,5 +147,119 @@ describe("JsonSchemaForm limits", () => {
       { tags: ["a", "b", "c"] },
     ])
       expect(withinSchemaLimits(limited, { ...ok, ...over })).toBe(false);
+  });
+});
+
+// office#1265: what a form asking a person several facts needs.
+describe("JsonSchemaForm date, long text, options and errors", () => {
+  const asked = {
+    type: "object",
+    required: ["start"],
+    properties: {
+      start: { type: "string", format: "date" },
+      note: { type: "string", format: "long-text", maxLength: 5 },
+      plan: { type: "string", format: "options", enum: ["Basic", "Pro"] },
+      extras: {
+        type: "array",
+        format: "options",
+        items: { type: "string", enum: ["A", "B"] },
+      },
+      size: { type: "string", enum: ["S", "M"] },
+    },
+  };
+  const mountAsked = (
+    config: Record<string, unknown>,
+    errors?: Record<string, string>
+  ) =>
+    mount(JsonSchemaForm, {
+      props: {
+        schema: asked,
+        modelValue: { config, secretRefs: {} },
+        errors,
+        idPrefix: "q1",
+      },
+      global: { plugins: [i18n()] },
+    });
+  const last = (w: ReturnType<typeof mountAsked>) =>
+    (w.emitted("update:modelValue")!.at(-1)![0] as { config: unknown }).config;
+
+  it("sends a date as year-month-day and a long text whole", async () => {
+    const w = mountAsked({});
+    expect(w.get("#q1-start").attributes("type")).toBe("date");
+    await w.get("#q1-start").setValue("2027-01-15");
+    expect(last(w)).toEqual({ start: "2027-01-15" });
+    await w.get("textarea#q1-note").setValue("too long");
+    expect(last(w)).toEqual({ note: "too long" });
+  });
+
+  it("lists every option, one answer or several", async () => {
+    const w = mountAsked({ extras: ["A"] });
+    await w.findAll("#q1-plan input[type=radio]")[1].trigger("change");
+    expect(last(w)).toEqual({ extras: ["A"], plan: "Pro" });
+    const boxes = w.findAll("#q1-extras input[type=checkbox]");
+    await boxes[1].trigger("change");
+    expect(last(w)).toEqual({ extras: ["A", "B"] });
+    await boxes[0].trigger("change");
+    expect(last(w)).toEqual({ extras: [] });
+  });
+
+  it("lets an optional choice be taken back", async () => {
+    const w = mountAsked({ size: "M" });
+    await w.get("#q1-size").setValue("");
+    expect(last(w)).toEqual({ size: undefined });
+  });
+
+  it("says what is wrong under the field, and ties the two together", () => {
+    const w = mountAsked({}, { start: "Start is required" });
+    expect(w.get("#q1-start-error").text()).toBe("Start is required");
+    const input = w.get("#q1-start").attributes();
+    expect(input["aria-invalid"]).toBe("true");
+    expect(input["aria-describedby"]).toBe("q1-start-error");
+    expect(w.find("#q1-note-error").exists()).toBe(false);
+  });
+});
+
+describe("JsonSchemaForm slider", () => {
+  const scale = {
+    type: "object",
+    required: ["formal"],
+    properties: {
+      formal: {
+        type: "number",
+        format: "slider",
+        title: "How formal?",
+        minimum: 1,
+        maximum: 5,
+        examples: ["Pick a value"],
+      },
+    },
+  };
+  const slider = (config: Record<string, unknown>, schema = scale) =>
+    mount(JsonSchemaForm, {
+      props: { schema, modelValue: { config, secretRefs: {} } },
+      global: { plugins: [i18n()] },
+    });
+  const last = (w: ReturnType<typeof slider>) =>
+    w.emitted<[JsonSchemaFormValue]>("update:modelValue")?.at(-1)?.[0].config;
+
+  it("has no value until it is moved", async () => {
+    const w = slider({});
+    expect(w.get("[data-test=slider-value]").text()).toBe("Pick a value");
+    expect(last(w)).toBeUndefined();
+    await w.get("[role=slider]").trigger("keydown", { key: "ArrowRight" });
+    expect(last(w)).toEqual({ formal: 2 });
+  });
+
+  it("shows its value beside it", () => {
+    const w = slider({ formal: 4 });
+    expect(w.get("[data-test=slider-value]").text()).toBe("4");
+    expect(w.get("[role=slider]").attributes("aria-label")).toBe("How formal?");
+  });
+
+  it("is a plain number field without both bounds", () => {
+    const open = { ...scale.properties.formal, maximum: undefined };
+    const w = slider({}, { ...scale, properties: { formal: open } } as never);
+    expect(w.find("[role=slider]").exists()).toBe(false);
+    expect(w.find("input[type=number]").exists()).toBe(true);
   });
 });

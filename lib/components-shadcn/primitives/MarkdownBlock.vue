@@ -7,7 +7,7 @@
 
 <script lang="ts" setup>
 import { computed } from "vue";
-import { marked } from "marked";
+import { marked, Marked } from "marked";
 import DOMPurify from "dompurify";
 
 const props = defineProps({
@@ -15,6 +15,15 @@ const props = defineProps({
     type: String,
     required: true,
     default: "",
+  },
+  /** Shows HTML written in the text as text, instead of cleaning and drawing it. */
+  escapeHtml: Boolean,
+});
+
+const plain = new Marked({
+  renderer: {
+    html: ({ text }) =>
+      text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
   },
 });
 
@@ -45,7 +54,9 @@ function wrapTables(html: string): string {
 
 const renderedMarkdown = computed(() => {
   try {
-    const html = marked.parse(props.content) as string;
+    const html = (props.escapeHtml ? plain : marked).parse(
+      props.content
+    ) as string;
     return wrapTables(DOMPurify.sanitize(html));
   } catch (error) {
     console.error("Markdown parsing error:", error);

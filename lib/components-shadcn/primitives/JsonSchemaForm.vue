@@ -16,12 +16,12 @@
       >
         <!-- Fallback when the consumer didn't fill the slot: render a
              plain text input so the form still works (degraded). -->
-        <Label :for="`jsf-${field.name}`">
+        <Label :for="idFor(field)">
           {{ titleFor(field) }}
           <span v-if="field.required" class="text-error">*</span>
         </Label>
         <Input
-          :id="`jsf-${field.name}`"
+          :id="idFor(field)"
           type="password"
           :model-value="secretRefValue(field.name) ?? ''"
           :placeholder="field.name"
@@ -36,22 +36,53 @@
       </slot>
 
       <template v-else>
-        <Label :for="`jsf-${field.name}`">
+        <Label :id="`${idFor(field)}-label`" :for="idFor(field)">
           {{ titleFor(field) }}
           <span v-if="field.required" class="text-error">*</span>
         </Label>
 
+        <!-- every option in full, one per line -->
+        <div
+          v-if="optionsOf(field).length && field.format === 'options'"
+          :id="idFor(field)"
+          class="space-y-1.5"
+          :role="field.type === 'array' ? 'group' : 'radiogroup'"
+          :aria-labelledby="`${idFor(field)}-label`"
+          :aria-describedby="errorId(field)"
+        >
+          <label
+            v-for="opt in optionsOf(field)"
+            :key="opt"
+            class="flex items-start gap-2 text-sm [overflow-wrap:anywhere]"
+          >
+            <input
+              :type="field.type === 'array' ? 'checkbox' : 'radio'"
+              :name="idFor(field)"
+              class="mt-0.5 shrink-0"
+              :checked="isPicked(field, opt)"
+              @change="pick(field, opt)"
+            />
+            {{ opt }}
+          </label>
+        </div>
+
         <!-- enum: select -->
         <select
-          v-if="field.enum && field.enum.length"
-          :id="`jsf-${field.name}`"
+          v-else-if="field.enum && field.enum.length"
+          :aria-invalid="!!errors?.[field.name] || undefined"
+          :aria-describedby="errorId(field)"
+          :id="idFor(field)"
           class="w-full border rounded-md px-3 py-2 bg-background text-sm"
           :value="configValue(field.name) ?? ''"
           @change="
-            (e) => setConfig(field.name, (e.target as HTMLSelectElement).value)
+            (e) =>
+              setConfig(
+                field.name,
+                (e.target as HTMLSelectElement).value || undefined
+              )
           "
         >
-          <option value="" disabled>
+          <option value="" :disabled="field.required">
             {{ field.placeholder ?? "Select…" }}
           </option>
           <option v-for="opt in field.enum" :key="String(opt)" :value="opt">
@@ -65,7 +96,7 @@
           class="flex items-center gap-2"
         >
           <input
-            :id="`jsf-${field.name}`"
+            :id="idFor(field)"
             type="checkbox"
             :checked="checkedValue(field)"
             @change="
@@ -78,11 +109,41 @@
           </span>
         </label>
 
+        <!-- number on a scale -->
+        <div v-else-if="isSlider(field)" class="flex items-center gap-3">
+          <Slider
+            :id="idFor(field)"
+            :model-value="numberValue(field.name)"
+            :min="Number(field.schema.minimum)"
+            :max="Number(field.schema.maximum)"
+            :step="Number(field.schema.multipleOf ?? 1)"
+            :disabled="disabled"
+            :label="titleFor(field)"
+            :value-text="sliderText(field)"
+            @update:model-value="(v: number) => setConfig(field.name, v)"
+          />
+          <span
+            aria-hidden="true"
+            data-test="slider-value"
+            class="shrink-0 text-right font-mono text-sm"
+            :class="{
+              'text-muted-foreground': numberValue(field.name) === null,
+            }"
+            >{{ sliderText(field) }}</span
+          >
+        </div>
+
         <!-- integer / number -->
         <Input
           v-else-if="field.type === 'integer' || field.type === 'number'"
-          :id="`jsf-${field.name}`"
+          :id="idFor(field)"
           type="number"
+          :step="
+            field.schema.multipleOf ??
+            (field.type === 'number' ? 'any' : undefined)
+          "
+          :aria-invalid="!!errors?.[field.name] || undefined"
+          :aria-describedby="errorId(field)"
           :model-value="configValue(field.name) ?? ''"
           :placeholder="placeholderFor(field)"
           @update:model-value="
@@ -100,10 +161,26 @@
           @update:model-value="(v: string[]) => setConfig(field.name, v)"
         />
 
+        <Textarea
+          v-else-if="field.format === 'long-text'"
+          :id="idFor(field)"
+          rows="4"
+          :aria-invalid="!!errors?.[field.name] || undefined"
+          :aria-describedby="errorId(field)"
+          :model-value="configValue(field.name) ?? ''"
+          :placeholder="placeholderFor(field)"
+          @update:model-value="
+            (v: string | number) => setConfig(field.name, String(v))
+          "
+        />
+
         <!-- string default -->
         <Input
           v-else
-          :id="`jsf-${field.name}`"
+          :id="idFor(field)"
+          :type="field.format === 'date' ? 'date' : 'text'"
+          :aria-invalid="!!errors?.[field.name] || undefined"
+          :aria-describedby="errorId(field)"
           :model-value="configValue(field.name) ?? ''"
           :placeholder="placeholderFor(field)"
           @update:model-value="
@@ -121,6 +198,14 @@
         >
           {{ field.description }}
         </p>
+        <p
+          v-if="errors?.[field.name]"
+          :id="errorId(field)"
+          class="text-xs text-error"
+          data-test="field-error"
+        >
+          {{ errors[field.name] }}
+        </p>
       </template>
     </div>
   </div>
@@ -128,18 +213,24 @@
 
 <script lang="ts" setup>
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { MultiSelect } from "../ui/multi-select";
+import { Slider } from "../ui/slider";
+import { Textarea } from "../ui/textarea";
 import SchemaLimitNote from "./SchemaLimitNote.vue";
 
 // JsonSchemaForm renders an editable form for a tiny subset of JSON Schema:
 // only top-level `object` with `properties`. Each property may be:
 //   - string (text input; with `enum` → select; with `format: password` →
-//     password input)
-//   - integer / number → number input
+//     password input; `date` → date input; `long-text` → text area)
+//   - integer / number → number input; `format: slider`, with a minimum and a
+//     maximum, → slider by `multipleOf`, unset until moved (`examples` says so)
 //   - boolean → checkbox
 //   - array of strings → multi-select
+// A string or an array with a closed set takes `format: options` to show every
+// choice in full, as radio buttons or check boxes.
 //
 // maxLength, minimum, maximum and maxItems are shown beside the field, in red
 // once broken. Nothing typed is cut: the screen asks withinSchemaLimits before
@@ -170,7 +261,10 @@ interface FieldDef {
   description?: string;
   placeholder?: string;
   title?: string;
+  format?: string;
 }
+
+const { n } = useI18n();
 
 const props = defineProps<{
   /**
@@ -184,6 +278,12 @@ const props = defineProps<{
    */
   secretFields?: string[];
   modelValue: JsonSchemaFormValue;
+  /** What is wrong with a field, by name; shown under it. */
+  errors?: Record<string, string>;
+  /** Start of the element ids, for a page with several forms. */
+  idPrefix?: string;
+  /** For the controls a disabled fieldset does not reach. */
+  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -219,6 +319,10 @@ const fields = computed<FieldDef[]>(() => {
         typeof fieldSchema?.description === "string"
           ? (fieldSchema.description as string)
           : undefined,
+      format:
+        typeof fieldSchema?.format === "string"
+          ? (fieldSchema.format as string)
+          : undefined,
       title:
         typeof fieldSchema?.title === "string"
           ? (fieldSchema.title as string)
@@ -240,9 +344,55 @@ function configValue(name: string): string | number | undefined {
   return typeof v === "string" || typeof v === "number" ? v : undefined;
 }
 
+function isSlider({ schema }: FieldDef): boolean {
+  return (
+    schema.format === "slider" &&
+    typeof schema.minimum === "number" &&
+    typeof schema.maximum === "number"
+  );
+}
+
+function numberValue(name: string): number | null {
+  const v = props.modelValue?.config?.[name];
+  return typeof v === "number" ? v : null;
+}
+
+function sliderText(field: FieldDef): string {
+  const v = numberValue(field.name);
+  return v === null ? (field.placeholder ?? "Not set") : n(v);
+}
+
 function listValue(name: string): string[] {
   const v = props.modelValue?.config?.[name];
   return Array.isArray(v) ? v : [];
+}
+
+function idFor(field: FieldDef): string {
+  return `${props.idPrefix ?? "jsf"}-${field.name}`;
+}
+
+function errorId(field: FieldDef): string | undefined {
+  return props.errors?.[field.name] ? `${idFor(field)}-error` : undefined;
+}
+
+function optionsOf(field: FieldDef): string[] {
+  const all = field.type === "array" ? itemsOf(field).enum : field.enum;
+  return (all ?? []).map(String);
+}
+
+function isPicked(field: FieldDef, opt: string): boolean {
+  return field.type === "array"
+    ? listValue(field.name).includes(opt)
+    : configValue(field.name) === opt;
+}
+
+function pick(field: FieldDef, opt: string) {
+  if (field.type !== "array") return setConfig(field.name, opt);
+  const picked = listValue(field.name);
+  setConfig(
+    field.name,
+    picked.includes(opt) ? picked.filter((o) => o !== opt) : [...picked, opt]
+  );
 }
 
 function itemsOf(field: FieldDef): { enum?: string[]; maxLength?: number } {
