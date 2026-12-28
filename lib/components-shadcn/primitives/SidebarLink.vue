@@ -8,7 +8,7 @@
           :aria-current="isActive ? 'page' : undefined"
           :class="
             cn(
-              'w-full overflow-x-hidden justify-start duration-150 inline-flex items-center rounded-md text-sm font-medium text-muted-foreground transition-colors',
+              'sidebar-row-main w-full overflow-x-hidden justify-start duration-150 inline-flex items-center rounded-md text-sm font-medium text-muted-foreground transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               'disabled:pointer-events-none disabled:opacity-50',
               'h-10 px-3',
@@ -22,7 +22,7 @@
             <component
               :is="iconComponent"
               v-if="iconComponent"
-              class="h-4 w-4 flex-shrink-0"
+              class="sidebar-icon h-4 w-4 flex-shrink-0"
             />
           </span>
           <transition name="fade" :duration="300">
@@ -30,7 +30,7 @@
           </transition>
           <span
             v-if="badge && badge > 0 && expanded"
-            class="ml-auto flex-shrink-0 h-4 min-w-4 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center px-1 leading-none"
+            class="sidebar-badge ml-auto flex-shrink-0 h-4 min-w-4 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center px-1 leading-none"
           >
             {{ badge > 99 ? "99+" : badge }}
           </span>

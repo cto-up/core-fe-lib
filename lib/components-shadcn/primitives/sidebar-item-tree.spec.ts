@@ -80,6 +80,21 @@ const library: MenuItem[] = [
 ];
 
 describe("SidebarItemTree", () => {
+  it("holds a link and its chevron in one row, the panel outside it", async () => {
+    const { wrapper } = await mountTree(
+      [{ title: "Boards", link: "/b", panel: "boards" }],
+      "/b"
+    );
+    const row = document.body
+      .querySelector('[aria-current="page"]')!
+      .closest(".sidebar-row")!;
+    expect(
+      row.querySelector('[data-test="sidebar-panel-toggle-boards"]')
+    ).not.toBeNull();
+    expect(row.querySelector("[data-sidebar-panel]")).toBeNull();
+    wrapper.unmount();
+  });
+
   it("draws a line above a separated entry, but not above the first", async () => {
     const { wrapper } = await mountTree(
       [

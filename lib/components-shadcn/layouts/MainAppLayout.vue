@@ -26,6 +26,7 @@
       :resolve-icon="resolveIcon"
       :version="version"
       :show-help="!!supportConfig"
+      :look="sidebarLook"
       :labels="{
         version: t('layout.version'),
         help: t('support.fab'),
@@ -35,7 +36,13 @@
       @update:resizing="sidebarResizing = $event"
       @navigate="onNavigate"
       @help="openSupport"
-    />
+    >
+      <!-- A drawing at the foot of the menu, shown while the entries leave
+           room for it; "tab" look only. -->
+      <template v-if="$slots['sidebar-art']" #art>
+        <slot name="sidebar-art" />
+      </template>
+    </AppMainSidebar>
 
     <!-- Main Content Area -->
     <div
@@ -222,7 +229,7 @@ import type {
   SidebarMenuSection,
   SidebarSubGroup,
 } from "../primitives/AppMainSidebar.vue";
-import type { MenuLink } from "../types/menu-link";
+import type { MenuLink, SidebarLook } from "../types/menu-link";
 import type { UserMenuItem } from "../primitives/AppUserMenu.vue";
 import AppMobileTabBar from "../primitives/AppMobileTabBar.vue";
 import type { MobileTab } from "../primitives/AppMobileTabBar.vue";
@@ -297,6 +304,10 @@ const props = withDefaults(
      *  move focus to the page. Omit and the sidebar stays open as before. The
      *  phone drawer closes on navigation either way. */
     autoCloseNav?: boolean;
+    /** Opt-in: "tab" gives the menu its own colours (--sidebar-*) and makes the
+     *  open entry a tab that runs into the page. A page that fills the window
+     *  with the card colour marks itself `data-page-ground="card"`. */
+    sidebarLook?: SidebarLook;
   }>(),
   {
     brandingText: "App",
@@ -318,6 +329,7 @@ const props = withDefaults(
     docsUrl: "",
     mobileTabs: undefined,
     autoCloseNav: false,
+    sidebarLook: "plain",
   }
 );
 

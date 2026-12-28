@@ -6,6 +6,7 @@
     :is-mobile="isMobile"
     :mobile-open="mobileOpen"
     :resize-label="labels.resize"
+    :look="look"
     @update:mobile-open="$emit('update:mobileOpen', $event)"
     @resize="$emit('resize', $event)"
     @update:resizing="$emit('update:resizing', $event)"
@@ -15,19 +16,21 @@
         <!-- A section with a single entry is that entry, with no header. -->
         <div
           v-if="!section.items?.length"
-          class="border-b"
+          class="sidebar-section border-b"
           :class="expanded ? 'px-4 py-2' : 'p-2'"
         >
-          <SidebarLink
-            :title="section.title"
-            :link="section.link"
-            :active-paths="section.activePaths"
-            :caption="section.caption"
-            :badge="section.badge"
-            :icon-component="resolveIcon(section.icon)"
-            :expanded="expanded"
-            @click="$emit('navigate', section)"
-          />
+          <div class="sidebar-row">
+            <SidebarLink
+              :title="section.title"
+              :link="section.link"
+              :active-paths="section.activePaths"
+              :caption="section.caption"
+              :badge="section.badge"
+              :icon-component="resolveIcon(section.icon)"
+              :expanded="expanded"
+              @click="$emit('navigate', section)"
+            />
+          </div>
         </div>
         <AppSidebarSection
           v-else
@@ -64,12 +67,12 @@
             <li v-else-if="itemsOf(section, sub).length" class="space-y-1">
               <Collapsible v-model:open="subGroupOpen[sub.linkType]">
                 <CollapsibleTrigger
-                  class="flex items-center w-full justify-start rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                  class="sidebar-row sidebar-row-main flex items-center w-full justify-start rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
                   :class="!expanded && 'px-2'"
                 >
                   <component
                     :is="sub.iconComponent"
-                    class="h-4 w-4"
+                    class="sidebar-icon h-4 w-4"
                     :class="expanded && 'mr-2'"
                   />
                   <span v-show="expanded">{{ sub.label }}</span>
@@ -80,18 +83,22 @@
                   />
                 </CollapsibleTrigger>
                 <CollapsibleContent class="space-y-1 pl-4 pt-1">
-                  <SidebarLink
+                  <div
                     v-for="item in itemsOf(section, sub)"
                     :key="item.title"
-                    :title="item.title"
-                    :link="item.link"
-                    :active-paths="item.activePaths"
-                    :caption="item.caption"
-                    :badge="item.badge"
-                    :icon-component="resolveIcon(item.icon)"
-                    :expanded="expanded"
-                    @click="$emit('navigate')"
-                  />
+                    class="sidebar-row"
+                  >
+                    <SidebarLink
+                      :title="item.title"
+                      :link="item.link"
+                      :active-paths="item.activePaths"
+                      :caption="item.caption"
+                      :badge="item.badge"
+                      :icon-component="resolveIcon(item.icon)"
+                      :expanded="expanded"
+                      @click="$emit('navigate')"
+                    />
+                  </div>
                 </CollapsibleContent>
               </Collapsible>
             </li>
@@ -100,22 +107,26 @@
       </template>
     </template>
 
+    <template v-if="$slots.art" #art><slot name="art" /></template>
+
     <template #footer="{ expanded }">
       <slot name="footer">
         <!-- Utility zone: not navigation, so it sits below the sections and
              stays put while the menu scrolls. -->
-        <div v-if="showHelp" class="px-2 pb-3">
-          <SidebarLink
-            :title="labels.help ?? 'Help & contact'"
-            :caption="labels.helpCaption"
-            :icon-component="LifeBuoy"
-            :expanded="expanded"
-            @click="$emit('help')"
-          />
+        <div v-if="showHelp" class="sidebar-help px-2 pb-3">
+          <div class="sidebar-row">
+            <SidebarLink
+              :title="labels.help ?? 'Help & contact'"
+              :caption="labels.helpCaption"
+              :icon-component="LifeBuoy"
+              :expanded="expanded"
+              @click="$emit('help')"
+            />
+          </div>
         </div>
         <p
           v-show="expanded"
-          class="text-xs text-foreground/50 text-center transition-opacity duration-300"
+          class="sidebar-version text-xs text-foreground/50 text-center transition-opacity duration-300"
         >
           {{ labels.version ?? "Version" }} {{ version }}
         </p>
@@ -139,6 +150,7 @@ import { ChevronDown, LifeBuoy } from "lucide-vue-next";
 import { useSidebarSectionState } from "../composables/useSidebarSectionState";
 import { promoteSoleItems } from "../shell/menu-layout";
 import type { SidebarLinkPath } from "./SidebarLink.vue";
+import type { SidebarLook } from "../types/menu-link";
 
 export interface SidebarMenuItem {
   /** Row identity for key + open state (see MenuItem.id). */
@@ -211,6 +223,7 @@ const props = withDefaults(
     sectionStateKey?: string;
     /** Show the "Help & contact" utility entry above the version line. */
     showHelp?: boolean;
+    look?: SidebarLook;
   }>(),
   {
     mobileOpen: false,
@@ -222,6 +235,7 @@ const props = withDefaults(
     labels: () => ({}),
     sectionStateKey: "sidebar-sections-open",
     showHelp: false,
+    look: "plain",
   }
 );
 

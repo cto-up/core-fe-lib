@@ -1,9 +1,12 @@
 <template>
-  <div class="border-b transition-all" :class="expanded ? 'p-4' : 'p-2'">
+  <div
+    class="sidebar-section border-b transition-all"
+    :class="expanded ? 'p-4' : 'p-2'"
+  >
     <Collapsible :open="effectiveOpen" @update:open="onOpenChange">
       <CollapsibleTrigger
         v-show="expanded"
-        class="w-full flex items-center justify-between mb-3 text-muted-foreground/60 hover:text-foreground transition-colors"
+        class="sidebar-title w-full flex items-center justify-between mb-3 text-muted-foreground/60 hover:text-foreground transition-colors"
       >
         <span class="flex items-center gap-2 min-w-0">
           <slot name="icon" />

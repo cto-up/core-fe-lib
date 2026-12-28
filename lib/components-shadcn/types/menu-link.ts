@@ -58,3 +58,7 @@ export interface MenuLink {
    *  move an item also moves the whole section. */
   sectionOrder?: number;
 }
+
+/** How the side menu is drawn: "plain", or "tab", its open entry running into
+ * the page (AppSidebarBody). */
+export type SidebarLook = "plain" | "tab";

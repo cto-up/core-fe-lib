@@ -3,31 +3,21 @@
     <!-- Desktop sidebar -->
     <aside
       v-if="visible"
-      class="sidebar h-screen overflow-hidden bg-background fixed top-0 left-0 z-50 hidden lg:block"
+      class="sidebar h-screen overflow-hidden fixed top-0 left-0 z-50 hidden lg:block"
       :class="[
-        sidebarExpanded ? 'border-r shadow-sm' : '',
+        look === 'tab' ? TAB_FRAME : 'bg-background',
+        sidebarExpanded && look !== 'tab' ? 'border-r shadow-sm' : '',
         resizing ? '' : 'transition-all duration-300',
       ]"
       :style="{ width: `${sidebarWidth}px` }"
     >
-      <div class="relative h-full flex flex-col justify-between">
-        <!-- Body -->
-        <ScrollArea style="height: calc(100vh - 64px)">
-          <div class="py-4">
-            <slot :expanded="sidebarExpanded" />
-          </div>
-        </ScrollArea>
-
-        <!-- Footer. Stays visible when collapsed — it can hold actionable
-             items (help, settings) that must survive the icon-only state; it
-             is up to the slot content to hide its own text labels. -->
-        <div
-          v-if="$slots.footer"
-          class="border-t transition-all duration-300 py-4"
-        >
+      <AppSidebarBody :look="look">
+        <slot :expanded="sidebarExpanded" />
+        <template v-if="$slots.art" #art><slot name="art" /></template>
+        <template v-if="$slots.footer" #footer>
           <slot name="footer" :expanded="sidebarExpanded" />
-        </div>
-      </div>
+        </template>
+      </AppSidebarBody>
       <button
         v-if="resizeLabel && sidebarExpanded"
         type="button"
@@ -53,21 +43,19 @@
       :open="mobileOpen"
       @update:open="$emit('update:mobileOpen', $event)"
     >
-      <SheetContent side="left" class="w-80 p-0" :show-close="false">
-        <div class="relative h-full flex flex-col justify-between">
-          <!-- Body -->
-          <ScrollArea style="height: calc(100vh - 64px)">
-            <div class="py-4">
-              <slot :expanded="true" :is-mobile="true" />
-            </div>
-          </ScrollArea>
-          <div
-            v-if="$slots.footer"
-            class="border-t transition-all duration-300 py-4"
-          >
+      <SheetContent
+        side="left"
+        class="w-80 p-0"
+        :class="look === 'tab' && [TAB_FRAME, 'border-r-0']"
+        :show-close="false"
+      >
+        <AppSidebarBody :look="look" sheet>
+          <slot :expanded="true" :is-mobile="true" />
+          <template v-if="$slots.art" #art><slot name="art" /></template>
+          <template v-if="$slots.footer" #footer>
             <slot name="footer" :expanded="true" />
-          </div>
-        </div>
+          </template>
+        </AppSidebarBody>
       </SheetContent>
     </Sheet>
   </div>
@@ -76,7 +64,8 @@
 <script lang="ts" setup>
 import { ref } from "vue";
 import { Sheet, SheetContent } from "../ui/sheet";
-import { ScrollArea } from "../ui/scroll-area";
+import AppSidebarBody from "./AppSidebarBody.vue";
+import type { SidebarLook } from "../types/menu-link";
 
 /**
  * Generic sidebar shell — desktop fixed + mobile Sheet variants.
@@ -108,6 +97,7 @@ const props = defineProps<{
   mobileOpen?: boolean;
   /** Names the drag handle on the desktop sidebar's edge; none, no handle. */
   resizeLabel?: string;
+  look?: SidebarLook;
 }>();
 
 const emit = defineEmits<{
@@ -116,6 +106,8 @@ const emit = defineEmits<{
   resize: [width: number | null];
   "update:resizing": [value: boolean];
 }>();
+
+const TAB_FRAME = "sidebar-frame bg-sidebar-background";
 
 const resizing = ref(false);
 const STEP = 16;

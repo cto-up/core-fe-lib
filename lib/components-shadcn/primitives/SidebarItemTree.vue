@@ -6,7 +6,7 @@
       class="group/panel"
       :class="i > 0 && item.separated ? SEPARATED : 'rounded-md'"
     >
-      <div class="flex items-center">
+      <div class="sidebar-row flex items-center">
         <div class="min-w-0 flex-1">
           <SidebarLink
             :title="item.title"
@@ -52,16 +52,18 @@
       class="flex items-center"
       :class="i > 0 && item.separated ? SEPARATED : 'rounded-md'"
     >
-      <SidebarLink
-        :title="item.title"
-        :link="item.link"
-        :active-paths="item.activePaths"
-        :caption="item.caption"
-        :badge="item.badge"
-        :icon-component="resolveIcon(item.icon)"
-        :expanded="expanded"
-        @click="$emit('navigate', item)"
-      />
+      <div class="sidebar-row min-w-0 flex-1">
+        <SidebarLink
+          :title="item.title"
+          :link="item.link"
+          :active-paths="item.activePaths"
+          :caption="item.caption"
+          :badge="item.badge"
+          :icon-component="resolveIcon(item.icon)"
+          :expanded="expanded"
+          @click="$emit('navigate', item)"
+        />
+      </div>
     </li>
     <li v-else class="space-y-1" :class="i > 0 && item.separated && SEPARATED">
       <Collapsible
@@ -70,7 +72,7 @@
       >
         <!-- A parent with its own page: the label navigates, the chevron
              alone toggles, so opening the branch never leaves the page. -->
-        <div v-if="item.link" class="flex items-center rounded-md">
+        <div v-if="item.link" class="sidebar-row flex items-center rounded-md">
           <div class="min-w-0 flex-1">
             <SidebarLink
               :title="item.title"
@@ -96,12 +98,12 @@
         </div>
         <CollapsibleTrigger
           v-else
-          class="flex items-center w-full justify-start rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+          class="sidebar-row sidebar-row-main flex items-center w-full justify-start rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
           :class="!expanded && 'px-2'"
         >
           <component
             :is="resolveIcon(item.icon)"
-            class="h-4 w-4 flex-shrink-0"
+            class="sidebar-icon h-4 w-4 flex-shrink-0"
             :class="expanded && 'mr-2'"
           />
           <span v-show="expanded" class="truncate text-left flex-1">
