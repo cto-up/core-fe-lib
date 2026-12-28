@@ -22,6 +22,12 @@ export interface MenuItem {
    *  auto-closing sidebar open, since the panel is what the click reveals.
    *  A filled panel folds from a chevron beside the link. */
   panel?: string;
+  /** Runs in place of a navigation, for an entry without a link: the desktop
+   *  sidebar stays as it is, and the phone's menu closes first. */
+  action?: () => void;
+  /** Draws a thin line above it, unless it is the first: another kind of
+   *  entry starts here. */
+  separated?: boolean;
   items?: MenuItem[];
 }
 

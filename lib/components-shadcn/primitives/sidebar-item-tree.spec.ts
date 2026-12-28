@@ -80,6 +80,23 @@ const library: MenuItem[] = [
 ];
 
 describe("SidebarItemTree", () => {
+  it("draws a line above a separated entry, but not above the first", async () => {
+    const { wrapper } = await mountTree(
+      [
+        { title: "Home", link: "/home", separated: true },
+        { title: "Plan", link: "/plan", separated: true },
+        { title: "Library", separated: true, items: library[0].items },
+        { title: "Map", link: "/map" },
+      ],
+      "/home"
+    );
+    const lines = [...document.body.querySelectorAll("ul > li")].map((li) =>
+      li.classList.contains("border-t")
+    );
+    expect(lines).toEqual([false, true, true, false]);
+    wrapper.unmount();
+  });
+
   it("starts a branch closed when the page is outside it", async () => {
     const { wrapper } = await mountTree(library, "/elsewhere");
     expect(visible("Rooms")).toBe(false);

@@ -172,6 +172,7 @@
 import {
   ref,
   computed,
+  nextTick,
   watch,
   onMounted,
   onUnmounted,
@@ -511,8 +512,12 @@ const mainEl = ref<HTMLElement | null>(null);
 // The clicked link ends up inside a zero-width sidebar, so focus moves to the
 // page rather than staying on something the user can no longer see.
 // An entry with a panel stays open on desktop: the panel is what it reveals.
-function onNavigate(item?: { panel?: string }) {
+function onNavigate(item?: { panel?: string; action?: () => void }) {
   mobileSidebarOpen.value = false;
+  if (item?.action) {
+    void nextTick(item.action);
+    return;
+  }
   if (!props.autoCloseNav || isMobile.value || !appStore.sidebarExpand) return;
   if (item?.panel) return;
   appStore.toggleSidebar({ remember: false });

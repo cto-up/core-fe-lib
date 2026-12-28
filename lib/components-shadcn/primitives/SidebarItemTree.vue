@@ -1,7 +1,11 @@
 <template>
-  <template v-for="item in items" :key="keyOf(item)">
+  <template v-for="(item, i) in items" :key="keyOf(item)">
     <!-- The chevron shows once the app has put something in the panel. -->
-    <li v-if="item.panel && !item.items?.length" class="group/panel rounded-md">
+    <li
+      v-if="item.panel && !item.items?.length"
+      class="group/panel"
+      :class="i > 0 && item.separated ? SEPARATED : 'rounded-md'"
+    >
       <div class="flex items-center">
         <div class="min-w-0 flex-1">
           <SidebarLink
@@ -43,7 +47,11 @@
         :data-test="`sidebar-panel-${item.panel}`"
       />
     </li>
-    <li v-else-if="!item.items?.length" class="flex items-center rounded-md">
+    <li
+      v-else-if="!item.items?.length"
+      class="flex items-center"
+      :class="i > 0 && item.separated ? SEPARATED : 'rounded-md'"
+    >
       <SidebarLink
         :title="item.title"
         :link="item.link"
@@ -55,7 +63,7 @@
         @click="$emit('navigate', item)"
       />
     </li>
-    <li v-else class="space-y-1">
+    <li v-else class="space-y-1" :class="i > 0 && item.separated && SEPARATED">
       <Collapsible
         :open="isSectionOpen(keyOf(item))"
         @update:open="setSectionOpen(keyOf(item), $event)"
@@ -149,6 +157,8 @@ const { isSectionOpen, setSectionOpen, hasSectionChoice } =
 // A panel starts open, and the link above it opens it again.
 const { isSectionOpen: isPanelOpen, setSectionOpen: setPanelOpen } =
   useSidebarSectionState("sidebar-panels-open");
+
+const SEPARATED = "!mt-2 border-t pt-2";
 
 const keyOf = (item: MenuItem) => item.id ?? item.title;
 

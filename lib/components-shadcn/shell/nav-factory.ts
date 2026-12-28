@@ -26,7 +26,7 @@ export function visibleItems(
     .map((i) =>
       i.items?.length ? { ...i, items: visibleItems(i.items, hasPrivilege) } : i
     )
-    .filter((i) => i.link || i.items?.length);
+    .filter((i) => i.link || i.action || i.items?.length);
 }
 
 /**

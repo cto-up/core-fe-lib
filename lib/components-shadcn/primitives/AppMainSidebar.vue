@@ -26,7 +26,7 @@
             :badge="section.badge"
             :icon-component="resolveIcon(section.icon)"
             :expanded="expanded"
-            @click="$emit('navigate')"
+            @click="$emit('navigate', section)"
           />
         </div>
         <AppSidebarSection
@@ -154,6 +154,10 @@ export interface SidebarMenuItem {
   badge?: number;
   /** An element under the link the app fills (see MenuItem.panel). */
   panel?: string;
+  /** See MenuItem.action. */
+  action?: () => void;
+  /** See MenuItem.separated. */
+  separated?: boolean;
   /** Nested children — renders as a Collapsible sub-tree (see SidebarItemTree). */
   items?: SidebarMenuItem[];
 }

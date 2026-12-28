@@ -14,6 +14,8 @@ import { useAppStore } from "../stores/app-store";
  * closes it.
  */
 
+const openAll = vi.hoisted(() => vi.fn());
+
 // Node's own (file-less) localStorage global shadows happy-dom's and has no methods.
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -52,6 +54,7 @@ vi.mock("../composables/useAppNav", () => ({
           { title: "Boards", link: "/boards" },
           { title: "Chat", link: "/chat" },
           { title: "Notebooks", link: "/kb", panel: "notebooks" },
+          { title: "All apps", action: openAll, separated: true },
         ],
       },
     ]),
@@ -125,6 +128,39 @@ describe("MainAppLayout autoCloseNav", () => {
     expect(router.currentRoute.value.path).toBe("/kb");
     expect(useAppStore().sidebarExpand).toBe(true);
     expect(aside().querySelector("#sidebar-panel-notebooks")).not.toBeNull();
+  });
+
+  it("runs an entry's action once, with the sidebar as it was", async () => {
+    const { router } = await mountLayout({ autoCloseNav: true });
+    openAll.mockClear();
+    const row = sectionHeader("All apps");
+    row.focus();
+    row.click();
+    await flushPromises();
+    expect(openAll).toHaveBeenCalledTimes(1);
+    expect(router.currentRoute.value.path).toBe("/boards");
+    expect(useAppStore().sidebarExpand).toBe(true);
+    expect(document.activeElement).toBe(row);
+  });
+
+  it("closes the phone menu before an entry's action", async () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 375,
+    });
+    window.dispatchEvent(new Event("resize"));
+    const { wrapper } = await mountLayout();
+    wrapper
+      .findComponent({ name: "AppMainNavbar" })
+      .vm.$emit("toggle-mobile-sidebar");
+    await flushPromises();
+    const open = () => wrapper.findComponent(AppSidebar).props("mobileOpen");
+    expect(open()).toBe(true);
+    let then: unknown;
+    openAll.mockImplementationOnce(() => (then = open()));
+    sectionHeader("All apps").click();
+    await flushPromises();
+    expect(then).toBe(false);
   });
 
   it("keeps the sidebar open when a section header is toggled", async () => {

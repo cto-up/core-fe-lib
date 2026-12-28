@@ -59,6 +59,17 @@ describe("isModuleEnabledForUser", () => {
 });
 
 describe("visibleItems", () => {
+  it("keeps an entry with an action, and drops one that leads nowhere", () => {
+    const items = [
+      { title: "All apps", action: () => {} },
+      { title: "Nothing" },
+      { title: "Admin", action: () => {}, requiredPrivilege: Role.ADMIN },
+    ];
+    expect(visibleItems(items, can(["USER"]))!.map((i) => i.title)).toEqual([
+      "All apps",
+    ]);
+  });
+
   const pipelineItems = [
     { title: "Runs", link: "/pipeline/runs", requiredPrivilege: Role.ADMIN },
     {
