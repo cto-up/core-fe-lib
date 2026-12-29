@@ -1,10 +1,15 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
+import { createI18n } from "vue-i18n";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Table } from "@tiptap/extension-table";
 import { TableRow } from "@tiptap/extension-table-row";
 import { fromMarkdown, toMarkdown } from "../../../markdown";
+import { MAX_OPERATIONS } from "../../../markdown/table-formula";
+import editorMessages from "../../i18n/en-US/editor";
 import {
   FormulaTableCell,
   FormulaTableHeader,
@@ -13,6 +18,7 @@ import {
   type FormulaHooks,
 } from "./formula";
 import * as edits from "./table-edit";
+import FormulaField from "./FormulaField.vue";
 import { asTable, fillCells, fromTabs, pastedCells } from "./paste-table";
 import { dayOf, sortKind, sortRows, sortedRows } from "./sort";
 import { explain, fromLocal, problemWords, toLocal } from "./table-words";
@@ -163,6 +169,85 @@ describe("a result in the page", () => {
     editor.commands.undo();
     expect(shown()).toEqual(["60", "30"]);
   });
+});
+
+describe("every action", () => {
+  type Change = Parameters<typeof edits.editTable>[2];
+  const actions: Record<string, Change> = {
+    total: (e) => void edits.addTotal(e, 0, "sum", "en", "Total"),
+    "total of each row": (e) => edits.addRowTotals(e, "en", "Total"),
+    "calculated column": (e) =>
+      edits.addColumn(
+        e,
+        { left: { col: 0 }, op: "+", right: { col: 1 } },
+        "Sum",
+        "en"
+      ),
+    format: (e) => edits.setFormat(e, 0, { format: "EUR", decimals: 2 }, "en"),
+    "way of writing numbers": (e) => edits.setStyle(e, "fr"),
+    sort: (e) => sortRows(e, 0, true, "en"),
+    "add a row": (e) => edits.addRow(e, 2),
+    "copy a row": (e) => edits.copyRow(e, 1),
+    "copy a column": (e) => edits.copyColumn(e, 0),
+    "move a row": (e) => edits.moveRow(e, 1, 2),
+    "move a column": (e) => edits.moveColumn(e, 0, 1),
+    paste: (e, at) => fillCells(e, at, [["7", "8"]]),
+  };
+  it.each(Object.entries(actions))("%s: one undo, one redo", (_, change) => {
+    open(
+      md("A | B", "1 | 2", "3 | 4", '[1](=SUM(ABOVE) "en") | [1](=B2*2 "en")'),
+      [1, 0]
+    );
+    const before = text();
+    edit(change);
+    const after = text();
+    expect(after).not.toBe(before);
+    editor.commands.undo();
+    expect(text()).toBe(before);
+    editor.commands.redo();
+    expect(text()).toBe(after);
+  });
+});
+
+it("a formula over the limit is refused with the limit, and stays as typed", async () => {
+  open(PRICES, [1, 1]);
+  const w = mount(FormulaField, {
+    props: {
+      table: table(),
+      at: { row: 1, col: 1 },
+      base: { lang: "en" },
+      look: "en",
+      dom: editor.view.dom as HTMLElement,
+      cellRect: () => null,
+    },
+    global: {
+      plugins: [
+        createI18n({
+          legacy: false,
+          locale: "en",
+          messages: { en: { editor: editorMessages } },
+        }),
+      ],
+    },
+  });
+  const part = <T extends HTMLElement>(name: string) =>
+    document.querySelector<T>(`[data-test="md-formula-${name}"]`)!;
+  const input = part<HTMLInputElement>("input");
+  const type = async (formula: string) => {
+    input.value = formula;
+    input.dispatchEvent(new Event("input"));
+    await nextTick();
+  };
+  await type("=1" + "+1".repeat(MAX_OPERATIONS));
+  expect(part<HTMLButtonElement>("save").disabled).toBe(false);
+  const over = "=1" + "+1".repeat(MAX_OPERATIONS + 1);
+  await type(over);
+  expect(part<HTMLButtonElement>("save").disabled).toBe(true);
+  expect(part("result").textContent).toContain(String(MAX_OPERATIONS));
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+  expect(w.emitted("save")).toBeUndefined();
+  expect(input.value).toBe(over);
+  w.unmount();
 });
 
 describe("totals", () => {
