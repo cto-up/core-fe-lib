@@ -381,6 +381,8 @@ async function goToSecuritySettings() {
       ? { ...props.securityRoute, query: { from } }
       : props.securityRoute
   );
+  // A call refused on the way opened it again.
+  cancelAal2Verification();
 }
 async function handleSessionRefreshLogout() {
   cancelAal2Verification();

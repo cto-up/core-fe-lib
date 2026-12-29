@@ -79,7 +79,11 @@ describe("the second-factor dialog", () => {
     const go = [...document.querySelectorAll("button")].find(
       (b) => b.textContent?.trim() === "mfa.aal2.goToSecuritySettings"
     )!;
+    cancel.mockClear();
+    push.mockImplementation(() => expect(cancel).toHaveBeenCalledTimes(1));
     go.click();
+    // Closed again: a call refused during the navigation reopens it.
+    await vi.waitFor(() => expect(cancel).toHaveBeenCalledTimes(2));
     await vi.waitFor(() =>
       expect(push).toHaveBeenCalledWith({
         name: "security-settings",
