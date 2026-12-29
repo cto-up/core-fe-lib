@@ -1,0 +1,928 @@
+{
+  "tables": [
+    {
+      "name": "a total skips an empty cell and words",
+      "rows": [
+        ["Price"],
+        ["10"],
+        [""],
+        ["n/a"],
+        ["30"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A6": {
+          "shown": "40",
+          "used": 2,
+          "empty": 1,
+          "words": 1
+        }
+      }
+    },
+    {
+      "name": "a letter O in a number is a problem, never 0",
+      "rows": [
+        ["Price"],
+        ["10"],
+        ["12,5O"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "fr"
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "problem": "unreadable_number",
+          "cells": ["A3"]
+        }
+      }
+    },
+    {
+      "name": "a number written the other way is a problem",
+      "rows": [
+        ["Price"],
+        ["10"],
+        ["1.440,50"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "problem": "unreadable_number",
+          "cells": ["A3"]
+        }
+      }
+    },
+    {
+      "name": "1,440 in en",
+      "rows": [
+        ["P"],
+        ["1,440"],
+        ["0.5"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "1440.5"
+        }
+      }
+    },
+    {
+      "name": "1,440 in fr",
+      "rows": [
+        ["P"],
+        ["1,440"],
+        ["1 000"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "fr"
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "1001,44"
+        }
+      }
+    },
+    {
+      "name": "a no-break space groups",
+      "rows": [
+        ["P"],
+        ["1 440,50 €"],
+        ["1 000 €"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "fr",
+            "format": "EUR",
+            "decimals": 2
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "2 440,50 €"
+        }
+      }
+    },
+    {
+      "name": "percent",
+      "rows": [
+        ["Rate", "Price", "Tax"],
+        [
+          "12%",
+          "200",
+          {
+            "formula": "A2*B2",
+            "lang": "en",
+            "format": "EUR",
+            "decimals": 2
+          }
+        ]
+      ],
+      "want": {
+        "C2": {
+          "shown": "€24.00"
+        }
+      }
+    },
+    {
+      "name": "negative numbers and signs",
+      "rows": [
+        ["P"],
+        ["-5"],
+        ["−2"],
+        ["+3"],
+        ["-€4"],
+        ["€-1"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A7": {
+          "shown": "-9"
+        }
+      }
+    },
+    {
+      "name": "minus takes an empty cell as nothing",
+      "rows": [
+        ["Planned", "Spent", "Left"],
+        [
+          "100",
+          "",
+          {
+            "formula": "A2-B2",
+            "lang": "en"
+          }
+        ],
+        [
+          "",
+          "",
+          {
+            "formula": "A3-B3",
+            "lang": "en"
+          }
+        ],
+        [
+          "100",
+          "",
+          {
+            "formula": "A4*B4",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "C2": {
+          "shown": "100"
+        },
+        "C3": {
+          "shown": ""
+        },
+        "C4": {
+          "shown": ""
+        }
+      }
+    },
+    {
+      "name": "divided by zero",
+      "rows": [
+        ["A", "B", "C"],
+        [
+          "1",
+          "0",
+          {
+            "formula": "A2/B2",
+            "lang": "en"
+          }
+        ],
+        [
+          "1",
+          "",
+          {
+            "formula": "A3/B3",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "C2": {
+          "problem": "divided_by_zero",
+          "cells": ["B2"]
+        },
+        "C3": {
+          "shown": ""
+        }
+      }
+    },
+    {
+      "name": "an average under a total",
+      "rows": [
+        ["P"],
+        ["10"],
+        ["20"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "AVERAGE(ABOVE)",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "MIN(ABOVE)",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "MAX(ABOVE)",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "COUNT(ABOVE)",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "100-A4",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "30"
+        },
+        "A5": {
+          "shown": "15"
+        },
+        "A6": {
+          "shown": "10"
+        },
+        "A7": {
+          "shown": "20"
+        },
+        "A8": {
+          "shown": "2"
+        },
+        "A9": {
+          "shown": "70"
+        }
+      }
+    },
+    {
+      "name": "counting names",
+      "rows": [
+        ["Guest"],
+        ["Ann"],
+        [""],
+        ["Bob 2"],
+        [
+          {
+            "formula": "COUNTA(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A5": {
+          "shown": "2",
+          "used": 2,
+          "empty": 1
+        }
+      }
+    },
+    {
+      "name": "a number among the titles is said",
+      "rows": [
+        ["10"],
+        ["20"],
+        ["30"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "50",
+          "title": "A1"
+        }
+      }
+    },
+    {
+      "name": "a year among the titles is a title",
+      "rows": [
+        ["Item", "2025"],
+        ["a", "20"],
+        [
+          "b",
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "B3": {
+          "shown": "20",
+          "title": null
+        }
+      }
+    },
+    {
+      "name": "a row's total starts after its title",
+      "rows": [
+        ["", "Jan", "Feb", "All"],
+        [
+          "Rent",
+          "10",
+          "20",
+          {
+            "formula": "SUM(LEFT)",
+            "lang": "en"
+          }
+        ],
+        [
+          "7",
+          "1",
+          "2",
+          {
+            "formula": "SUM(LEFT)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "D2": {
+          "shown": "30",
+          "words": 0
+        },
+        "D3": {
+          "shown": "3",
+          "title": "A3"
+        }
+      }
+    },
+    {
+      "name": "rows' totals under a column",
+      "rows": [
+        ["", "Jan", "All"],
+        [
+          "a",
+          "10",
+          {
+            "formula": "SUM(LEFT)",
+            "lang": "en"
+          }
+        ],
+        [
+          "b",
+          "5",
+          {
+            "formula": "SUM(LEFT)",
+            "lang": "en"
+          }
+        ],
+        [
+          "T",
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          },
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "B4": {
+          "shown": "15"
+        },
+        "C4": {
+          "shown": "15"
+        }
+      }
+    },
+    {
+      "name": "a number with words is a problem",
+      "rows": [
+        ["N"],
+        ["3 nights"],
+        ["2"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "problem": "number_with_words",
+          "cells": ["A2"]
+        }
+      }
+    },
+    {
+      "name": "skip leaves them out and says so",
+      "rows": [
+        ["N"],
+        ["3 nights"],
+        ["2"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en",
+            "skip": true
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "2",
+          "words": 1
+        }
+      }
+    },
+    {
+      "name": "a date is no number",
+      "rows": [
+        ["D"],
+        ["29/12/2026"],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A3": {
+          "problem": "unreadable_number",
+          "cells": ["A2"]
+        }
+      }
+    },
+    {
+      "name": "a formula on itself",
+      "rows": [
+        ["A", "B"],
+        [
+          {
+            "formula": "B2",
+            "lang": "en"
+          },
+          {
+            "formula": "A2",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A2": {
+          "problem": "circular"
+        },
+        "B2": {
+          "problem": "circular"
+        }
+      }
+    },
+    {
+      "name": "a cell that is not there",
+      "rows": [
+        ["A"],
+        [
+          {
+            "formula": "B9",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "#gone+1",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A2": {
+          "problem": "missing_cell"
+        },
+        "A3": {
+          "problem": "missing_cell"
+        }
+      }
+    },
+    {
+      "name": "a problem travels",
+      "rows": [
+        ["A", "B"],
+        [
+          "x1",
+          {
+            "formula": "A2*2",
+            "lang": "en"
+          }
+        ],
+        [
+          "",
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "B2": {
+          "problem": "unreadable_number",
+          "cells": ["A2"]
+        },
+        "B3": {
+          "problem": "unreadable_number",
+          "cells": ["A2"]
+        }
+      }
+    },
+    {
+      "name": "decimal sums and halves",
+      "rows": [
+        ["A", "B"],
+        [
+          "0.1",
+          {
+            "formula": "ROUND(1.005,2)",
+            "lang": "en"
+          }
+        ],
+        [
+          "0.2",
+          {
+            "formula": "ROUND(0-2.5)",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          },
+          {
+            "formula": "ROUND(2.675,2)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "0.3"
+        },
+        "B2": {
+          "shown": "1.01"
+        },
+        "B3": {
+          "shown": "-3"
+        },
+        "B4": {
+          "shown": "2.68"
+        }
+      }
+    },
+    {
+      "name": "decimals shown",
+      "rows": [
+        ["A"],
+        ["1.005"],
+        ["-2.345"],
+        [
+          {
+            "formula": "A2",
+            "lang": "en",
+            "decimals": 2
+          }
+        ],
+        [
+          {
+            "formula": "A3",
+            "lang": "en",
+            "decimals": 2
+          }
+        ],
+        [
+          {
+            "formula": "A2",
+            "lang": "en",
+            "decimals": 0
+          }
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "1.01"
+        },
+        "A5": {
+          "shown": "-2.35"
+        },
+        "A6": {
+          "shown": "1"
+        }
+      }
+    },
+    {
+      "name": "order, brackets, functions",
+      "rows": [
+        ["A", "B"],
+        ["2", "3"],
+        [
+          {
+            "formula": "A2+B2*4",
+            "lang": "en"
+          },
+          {
+            "formula": "(A2+B2)*4",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "IF(A2<B2,ABS(A2-B2),0)",
+            "lang": "en"
+          },
+          {
+            "formula": "-A2+B2",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "sum(a2:b2, 5)",
+            "lang": "en"
+          },
+          {
+            "formula": "IF(A2=B2,1)",
+            "lang": "en"
+          }
+        ],
+        [
+          {
+            "formula": "A2<>B2",
+            "lang": "en"
+          },
+          {
+            "formula": "A2>=2",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A3": {
+          "shown": "14"
+        },
+        "B3": {
+          "shown": "20"
+        },
+        "A4": {
+          "shown": "1"
+        },
+        "B4": {
+          "shown": "1"
+        },
+        "A5": {
+          "shown": "10"
+        },
+        "B5": {
+          "shown": ""
+        },
+        "A6": {
+          "shown": "1"
+        },
+        "B6": {
+          "shown": "1"
+        }
+      }
+    },
+    {
+      "name": "a range either way round",
+      "rows": [
+        ["A", "B"],
+        ["1", "2"],
+        ["3", "4"],
+        [
+          {
+            "formula": "SUM(B3:A2)",
+            "lang": "en"
+          },
+          ""
+        ]
+      ],
+      "want": {
+        "A4": {
+          "shown": "10"
+        }
+      }
+    },
+    {
+      "name": "nothing to add up is empty",
+      "rows": [
+        ["A"],
+        [""],
+        [
+          {
+            "formula": "SUM(ABOVE)",
+            "lang": "en"
+          }
+        ]
+      ],
+      "want": {
+        "A3": {
+          "shown": "",
+          "empty": 1
+        }
+      }
+    },
+    {
+      "name": "formats",
+      "rows": [
+        ["A"],
+        ["1234.5"],
+        [
+          {
+            "formula": "A2",
+            "lang": "en",
+            "format": "group"
+          }
+        ],
+        [
+          {
+            "formula": "A2",
+            "lang": "en",
+            "format": "USD",
+            "decimals": 2
+          }
+        ],
+        [
+          {
+            "formula": "A2",
+            "lang": "en",
+            "format": "CHF",
+            "decimals": 2
+          }
+        ],
+        [
+          {
+            "formula": "A2/10000",
+            "lang": "en",
+            "format": "percent",
+            "decimals": 1
+          }
+        ],
+        [
+          {
+            "formula": "A2",
+            "lang": "en",
+            "format": "GBP"
+          }
+        ]
+      ],
+      "want": {
+        "A3": {
+          "shown": "1,234.5"
+        },
+        "A4": {
+          "shown": "$1,234.50"
+        },
+        "A5": {
+          "shown": "CHF 1,234.50"
+        },
+        "A6": {
+          "shown": "12.3%"
+        },
+        "A7": {
+          "shown": "£1,234.5"
+        }
+      }
+    },
+    {
+      "name": "formats in fr",
+      "rows": [
+        ["A"],
+        ["1234,5"],
+        [
+          {
+            "formula": "A2",
+            "lang": "fr",
+            "format": "group"
+          }
+        ],
+        [
+          {
+            "formula": "A2",
+            "lang": "fr",
+            "format": "CHF",
+            "decimals": 2
+          }
+        ],
+        [
+          {
+            "formula": "0-A2/10000",
+            "lang": "fr",
+            "format": "percent",
+            "decimals": 1
+          }
+        ]
+      ],
+      "want": {
+        "A3": {
+          "shown": "1 234,5"
+        },
+        "A4": {
+          "shown": "1 234,50 CHF"
+        },
+        "A5": {
+          "shown": "-12,3 %"
+        }
+      }
+    }
+  ],
+  "syntax": [
+    {
+      "formula": "SUM(",
+      "at": 4
+    },
+    {
+      "formula": "FOO(A1)",
+      "at": 0
+    },
+    {
+      "formula": "A1 B1",
+      "at": 3
+    },
+    {
+      "formula": "A1+",
+      "at": 3
+    },
+    {
+      "formula": "SUM(A1:)",
+      "at": 7
+    },
+    {
+      "formula": "ABOVE",
+      "at": 0
+    },
+    {
+      "formula": "1+$",
+      "at": 2
+    },
+    {
+      "formula": "ROUND(1,2,3)",
+      "at": 11
+    },
+    {
+      "formula": "",
+      "at": 0
+    },
+    {
+      "formula": "eval(1)",
+      "at": 0
+    },
+    {
+      "formula": "constructor(1)",
+      "at": 0
+    }
+  ]
+}

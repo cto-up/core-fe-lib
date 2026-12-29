@@ -587,47 +587,33 @@ describe("MarkdownEditor", () => {
     const editor = editorOf(w);
     editor.commands.focus("start");
     await nextTick();
-    expect(w.find('[data-test="md-table-menu"]').exists()).toBe(false);
+    expect(w.find('[data-test="md-table-bar"]').exists()).toBe(false);
     let inCell = 0;
     editor.state.doc.descendants((n, pos) => {
       if (n.isText && n.text === "2") inCell = pos;
     });
     editor.chain().focus().setTextSelection(inCell).run();
-    await nextTick();
-    expect(editor.isActive("table")).toBe(true);
     await vi.waitFor(() =>
-      expect(w.find('[data-test="md-table-menu"]').exists()).toBe(true)
+      expect(w.find('[data-test="md-table-bar"]').exists()).toBe(true)
     );
-    // The Table menu lists each action in words, Delete the table last.
+    expect(
+      w.findAll('[data-test="md-table-bar"] button').map((b) => b.text())
+    ).toEqual(["Total", "Calculate", "Format", "Sort", "More"]);
     const choose = async (name: string) => {
-      const trigger = w.get('[data-test="md-table-menu"]');
-      await trigger.trigger("pointerdown", { button: 0, ctrlKey: false });
-      await trigger.trigger("keydown", { key: "Enter" });
-      let item: HTMLElement | null = null;
-      await vi.waitFor(() => {
-        item = document.querySelector(`[data-test="md-table-${name}"]`);
-        expect(item).not.toBeNull();
-      });
-      return item as unknown as HTMLElement;
+      await w.get('[data-test="md-table-more"]').trigger("click");
+      const item = document.querySelector<HTMLElement>(
+        `[data-test="md-table-${name}"]`
+      );
+      // The menu sits in a portal: the bar stays while it is open.
+      expect(w.find('[data-test="md-table-bar"]').exists()).toBe(true);
+      item!.click();
+      await nextTick();
+      expect(
+        document.querySelector('[role="menu"], [role="menuitem"]')
+      ).toBeNull();
     };
-    const first = await choose("add-column");
-    // The menu sits in a portal, so focus has left the editor: the Table bar
-    // stays while it is open, or the menu loses its anchor.
-    expect(w.find('[data-test="md-toolbar"]').exists()).toBe(true);
-    const labels = [
-      ...document.querySelectorAll('[data-test^="md-table-"][role="menuitem"]'),
-    ].map((e) => e.textContent?.trim());
-    expect(labels).toEqual([
-      "Add a row below",
-      "Add a column to the right",
-      "Delete this row",
-      "Delete this column",
-      "Delete the table",
-    ]);
-    first.click();
-    await nextTick();
-    (await choose("add-row")).click();
-    await nextTick();
+    await choose("add-column");
+    await choose("add-row");
     const table = editor.getJSON().content?.[1];
     expect(table?.content).toHaveLength(3);
     expect(table?.content?.[0].content).toHaveLength(3);

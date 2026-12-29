@@ -1,13 +1,16 @@
 import markdownit from "markdown-it";
 import type Token from "markdown-it/lib/token.mjs";
 import type { JSONContent } from "@tiptap/core";
+import { formulaText, linkCells, tableRows } from "./table-doc";
+import { readFormula } from "./table-formula";
 
 /**
  * Markdown in and out of the Tiptap editor, for a fixed set of elements:
  * paragraph, headings 1–4, bold, italic, strike, inline code, link, code block
  * (with language), blockquote, bullet and ordered lists, horizontal rule, hard
  * break, GFM tables with inline content and, for a host that stores them,
- * images. Anything else has no Markdown form and is not offered by the editor
+ * images. In a table a link such as [60](=SUM(ABOVE) "en") is a formula and its
+ * result (office ADR 124). Anything else has no Markdown form and is not offered by the editor
  * in Markdown mode.
  */
 
@@ -50,10 +53,12 @@ function inline(nodes: JSONContent[] = [], inTable = false): string {
     if (node.type === "hardBreak") {
       closeTo(0);
       // A line break inside a paragraph is a plain newline, as typed.
-      out += "\n";
+      // A row of a table is one line.
+      out += inTable ? " " : "\n";
       continue;
     }
     const image = node.type === "image";
+    const formula = node.type === "tableFormula";
     const marks = (node.marks ?? []) as Mark[];
     const code = marks.some((m) => m.type === "code");
     const wanted = marks
@@ -82,7 +87,8 @@ function inline(nodes: JSONContent[] = [], inTable = false): string {
     if (image) {
       const alt = String(node.attrs?.alt ?? "").replace(/\s+/g, " ");
       out += `![${escapeText(alt, inTable)}](${String(node.attrs?.src ?? "")})`;
-    } else if (code) {
+    } else if (formula) out += formulaText(node);
+    else if (code) {
       const fence = text.includes("`") ? "``" : "`";
       out += `${fence}${text}${fence}`;
     } else out += escapeText(text, inTable);
@@ -90,6 +96,12 @@ function inline(nodes: JSONContent[] = [], inTable = false): string {
   closeTo(0);
   return out;
 }
+
+const RULE: Record<string, string> = {
+  left: ":---",
+  center: ":---:",
+  right: "---:",
+};
 
 const indent = (text: string, prefix: string, first = prefix) =>
   text
@@ -136,7 +148,7 @@ function block(node: JSONContent): string {
         .join("\n");
     }
     case "table": {
-      const rows = kids.map((row) =>
+      const rows = tableRows(node).map((row) =>
         (row.content ?? []).map((cell) =>
           (cell.content ?? [])
             .map((p) => inline(p.content ?? [], true))
@@ -147,7 +159,11 @@ function block(node: JSONContent): string {
       const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
       return [
         line(rows[0]),
-        line(rows[0].map(() => "---")),
+        line(
+          (kids[0]!.content ?? []).map(
+            (cell) => RULE[String(cell.attrs?.align ?? "")] ?? "---"
+          )
+        ),
         ...rows.slice(1).map(line),
       ].join("\n");
     }
@@ -206,6 +222,7 @@ export function fromMarkdown(
     stack.push(node);
   };
   const add = (node: JSONContent) => (top().content ??= []).push(node);
+  let inTable = false;
 
   for (const tok of tokens) {
     switch (tok.type) {
@@ -234,6 +251,7 @@ export function fromMarkdown(
         push({ type: "listItem" });
         break;
       case "table_open":
+        inTable = true;
         push({ type: "table" });
         break;
       case "tr_open":
@@ -241,7 +259,15 @@ export function fromMarkdown(
         break;
       case "th_open":
       case "td_open":
-        push({ type: tok.type === "th_open" ? "tableHeader" : "tableCell" });
+        {
+          const align = /text-align:(\w+)/.exec(
+            tok.attrGet("style") ?? ""
+          )?.[1];
+          push({
+            type: tok.type === "th_open" ? "tableHeader" : "tableCell",
+            ...(align ? { attrs: { align } } : {}),
+          });
+        }
         push({ type: "paragraph" });
         break;
       case "th_close":
@@ -256,6 +282,10 @@ export function fromMarkdown(
       case "ordered_list_close":
       case "list_item_close":
       case "table_close":
+        inTable = false;
+        linkCells(top());
+        stack.pop();
+        break;
       case "tr_close":
         stack.pop();
         break;
@@ -273,7 +303,7 @@ export function fromMarkdown(
         add({ type: "horizontalRule" });
         break;
       case "inline": {
-        const content = inlineNodes(tok.children ?? [], ownsImage);
+        const content = inlineNodes(tok.children ?? [], ownsImage, inTable);
         if (content.length) (top().content ??= []).push(...content);
         break;
       }
@@ -293,7 +323,8 @@ export function imageAlt(tok: Token): string {
 
 function inlineNodes(
   children: Token[],
-  ownsImage?: (url: string) => boolean
+  ownsImage?: (url: string) => boolean,
+  inTable = false
 ): JSONContent[] {
   const out: JSONContent[] = [];
   const marks: Mark[] = [];
@@ -310,7 +341,22 @@ function inlineNodes(
     const i = marks.map((m) => m.type).lastIndexOf(type);
     if (i >= 0) marks.splice(i, 1);
   };
-  for (const tok of children) {
+  for (let i = 0; i < children.length; i++) {
+    const tok = children[i]!;
+    const formula =
+      inTable && tok.type === "link_open"
+        ? readFormula(tok.attrGet("href") ?? "", tok.attrGet("title"))
+        : null;
+    if (formula) {
+      // Its words are the last result: it is calculated again.
+      out.push({
+        type: "tableFormula",
+        attrs: { ...formula },
+        ...(marks.length ? { marks: marks.map((m) => ({ ...m })) } : {}),
+      });
+      while (children[i]!.type !== "link_close") i++;
+      continue;
+    }
     switch (tok.type) {
       case "text":
         text(tok.content);

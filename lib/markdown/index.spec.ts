@@ -179,3 +179,76 @@ describe("fromMarkdown", () => {
     ).toBe("```sql\nSELECT 1;\n```");
   });
 });
+
+describe("formulas in a table (ADR 124)", () => {
+  const table = (...rows: string[]) =>
+    ["| Item | Price |", "| --- | ---: |", ...rows].join("\n");
+
+  it("calculates again what is read, and writes places, format and alignment", () => {
+    const md = table(
+      "| a | 10 |",
+      "| b | 20 |",
+      '| **Total** | **[99](=SUM(ABOVE) "en EUR 2")** |',
+      '| Left | [1](=100-B4 "en") |'
+    );
+    const out = roundTrip(md);
+    expect(out).toBe(md.replace("[99]", "[€30.00]").replace("[1]", "[70]"));
+    expect(roundTrip(out)).toBe(out);
+  });
+
+  it("names cells by id in the document, the same for whoever reads it", () => {
+    const md = table("| a | 10 |", '| b | [1](=IF(B2<5,B2,9) "en") |');
+    const doc = fromMarkdown(md);
+    expect(doc).toEqual(fromMarkdown(md));
+    const rows = doc.content![0]!.content!;
+    expect(rows[1]!.content![1]!.attrs).toMatchObject({ id: "b2" });
+    expect(JSON.stringify(rows[2])).toContain("IF(#b2<5,#b2,9)");
+    // A row that comes in between changes the places, not the formula.
+    rows.splice(1, 0, {
+      type: "tableRow",
+      content: rows[1]!.content!.map((c) => ({ ...c, attrs: {} })),
+    });
+    expect(toMarkdown(doc)).toContain('[9](=IF(B3<5,B3,9) "en")');
+  });
+
+  it("writes a dash for a problem and nothing for an empty result", () => {
+    expect(roundTrip(table('| a | [7](=B9 "en") |'))).toContain(
+      '[—](=#gone "en")'
+    );
+    expect(
+      roundTrip(table("| a |  |", '| b | [7](=SUM(ABOVE) "en") |'))
+    ).toContain('[](=SUM(ABOVE) "en")');
+  });
+
+  it("leaves such a link outside a table alone", () => {
+    expect(roundTrip("[60](=SUM(ABOVE))")).toBe("[60](=SUM(ABOVE))");
+  });
+
+  it("never lets a line break in a cell break the table", () => {
+    const cell = (content: object[]) => ({
+      type: "tableCell",
+      content: [{ type: "paragraph", content }],
+    });
+    const doc = {
+      type: "doc",
+      content: [
+        {
+          type: "table",
+          content: [
+            {
+              type: "tableRow",
+              content: [
+                cell([
+                  { type: "text", text: "a" },
+                  { type: "hardBreak" },
+                  { type: "text", text: "b" },
+                ]),
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(toMarkdown(doc)).toBe("| a b |\n| --- |");
+  });
+});

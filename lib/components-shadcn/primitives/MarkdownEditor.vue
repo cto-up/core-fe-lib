@@ -46,7 +46,17 @@
               <dt class="w-28 shrink-0 font-mono text-xs text-muted-foreground">
                 {{ tip.keys }}
               </dt>
-              <dd>{{ tip.label }}</dd>
+              <dd>
+                <a
+                  v-if="tip.href"
+                  :href="tip.href"
+                  target="_blank"
+                  rel="noopener"
+                  class="text-primary underline"
+                  >{{ tip.label }}</a
+                >
+                <template v-else>{{ tip.label }}</template>
+              </dd>
             </div>
           </dl>
         </div>
@@ -94,29 +104,17 @@
       </div>
     </Teleport>
     <div
-      v-if="!document || (markdown && tableBar && editor?.isActive('table'))"
+      v-if="!document"
       v-show="!raw"
-      :class="
-        document
-          ? [
-              'absolute z-10 -translate-y-full flex-wrap items-center gap-0.5 rounded-md border bg-background/95 p-0.5 shadow-ambient backdrop-blur group-focus-within/md:flex',
-              tableMenuOpen ? 'flex' : 'hidden',
-            ]
-          : 'flex flex-wrap gap-1 p-2 border-b bg-muted/50'
-      "
-      :style="
-        document && tableBar
-          ? { top: `${tableBar.top - 4}px`, left: `${tableBar.left}px` }
-          : undefined
-      "
+      class="flex flex-wrap gap-1 p-2 border-b bg-muted/50"
       data-test="md-toolbar"
     >
       <Button
-        v-for="action in document ? [] : activeToolbarActions"
+        v-for="action in activeToolbarActions"
         :key="action.name"
         size="sm"
         :variant="action.isActive() ? 'default' : 'ghost'"
-        :class="document ? 'h-7 w-7 p-0' : 'h-8 w-8 p-0'"
+        class="h-8 w-8 p-0"
         :aria-label="action.label ?? action.name"
         @mousedown.prevent
         @click="action.handler"
@@ -125,11 +123,7 @@
         <span v-else class="text-xs font-semibold">{{ action.label }}</span>
       </Button>
       <template v-if="markdown && editor?.isActive('table')">
-        <span
-          v-if="!document"
-          class="mx-1 h-5 w-px bg-border"
-          aria-hidden="true"
-        />
+        <span class="mx-1 h-5 w-px bg-border" aria-hidden="true" />
         <DropdownMenu v-model:open="tableMenuOpen" :modal="false">
           <DropdownMenuTrigger as-child>
             <Button
@@ -148,7 +142,7 @@
             align="start"
             @close-auto-focus.prevent="refocus"
           >
-            <template v-for="action in tableActions" :key="action.name">
+            <template v-for="action in boxedTableActions" :key="action.name">
               <DropdownMenuSeparator v-if="action.danger" />
               <DropdownMenuItem
                 :class="
@@ -167,10 +161,10 @@
         </DropdownMenu>
       </template>
       <Button
-        v-if="markdown && images && !document"
+        v-if="markdown && images"
         size="sm"
         variant="ghost"
-        :class="document ? 'h-7 w-7 p-0' : 'h-8 w-8 p-0'"
+        class="h-8 w-8 p-0"
         :aria-label="t('editor.image.insert')"
         :title="t('editor.image.insert')"
         data-test="md-image-pick"
@@ -179,7 +173,7 @@
       >
         <ImageIcon class="h-4 w-4" />
       </Button>
-      <slot v-if="!document" name="toolbar-end" :editor="editor" />
+      <slot name="toolbar-end" :editor="editor" />
     </div>
     <template v-if="markdown && images">
       <input
@@ -201,6 +195,17 @@
       />
     </template>
 
+    <p
+      v-if="pasteRefused"
+      class="mb-2 flex items-center gap-2 rounded-md border bg-popover px-3 py-2 text-sm"
+      role="alert"
+      data-test="md-paste-refused"
+    >
+      <span class="flex-1">{{ pasteRefused }}</span>
+      <Button size="sm" variant="ghost" @click="pasteRefused = ''">
+        {{ t("editor.table.close") }}
+      </Button>
+    </p>
     <RawMarkdownView
       v-if="raw"
       v-model="rawText"
@@ -281,7 +286,7 @@
         :editor="editor ?? undefined"
         :class="
           document
-            ? 'prose max-w-none min-h-[12rem]'
+            ? 'md-document prose max-w-none min-h-[12rem]'
             : 'prose prose-sm max-w-none p-4 min-h-[200px]'
         "
       />
@@ -300,6 +305,15 @@
         :images="!!images"
         :resolve-link="resolveLink"
         @pick-image="imageInput?.click()"
+        @table="tools?.openSheet()"
+      />
+      <TableTools
+        v-if="root && !raw"
+        ref="tools"
+        :editor="editor"
+        :root="root"
+        :actions="tableActions"
+        :starters="tableStarters"
       />
     </template>
   </div>
@@ -312,6 +326,7 @@ import {
   ref,
   shallowRef,
   computed,
+  nextTick,
   watch,
   type Component,
   type PropType,
@@ -367,6 +382,17 @@ import SlashMenu from "./markdown-editor/SlashMenu.vue";
 import { linkOpening, type ResolveLink } from "./markdown-editor/links";
 import SelectionMenu from "./markdown-editor/SelectionMenu.vue";
 import KeyboardBar from "./markdown-editor/KeyboardBar.vue";
+import TableTools from "./markdown-editor/TableTools.vue";
+import type { TableAction, TableStarter } from "./markdown-editor/table-items";
+import { cellPos } from "./markdown-editor/table-edit";
+import {
+  FormulaTableCell,
+  FormulaTableHeader,
+  formulaExtension,
+  formulaNode,
+  type FormulaHooks,
+} from "./markdown-editor/formula";
+import { pasteTables, type PasteHooks } from "./markdown-editor/paste-table";
 import { emptyLineHint } from "./markdown-editor/hint";
 import {
   BlockKeys,
@@ -417,7 +443,7 @@ const props = defineProps({
     default: () => [],
   },
   // "document": no frame and no toolbar: a menu over selected text, a bar
-  // above a phone's keyboard, a Table bar while the caret is in a table.
+  // above a phone's keyboard, a table's own bar while the caret is in it.
   // "boxed" keeps its toolbar.
   variant: {
     type: String as PropType<"boxed" | "document">,
@@ -442,9 +468,10 @@ const props = defineProps({
     type: Object as PropType<Record<string, Component>>,
     default: () => ({}),
   },
-  // More lines for the ? list (how to invoke what the consumer adds).
+  // More lines for the ? list (how to invoke what the consumer adds); href is
+  // a guide to open.
   tips: {
-    type: Array as PropType<{ keys: string; label: string }[]>,
+    type: Array as PropType<{ keys: string; label: string; href?: string }[]>,
     default: () => [],
   },
   // Markdown mode: what a link opens (Cmd/Ctrl-click, Alt+Enter, the link
@@ -464,6 +491,16 @@ const props = defineProps({
     type: Object as PropType<EditorImages>,
     default: undefined,
   },
+  // Document mode: more under a table's More menu, such as a download.
+  tableActions: {
+    type: Array as PropType<TableAction[]>,
+    default: () => [],
+  },
+  // Ready-made tables in the "/" menu, in the person's language.
+  tableStarters: {
+    type: Array as PropType<TableStarter[]>,
+    default: () => [],
+  },
 });
 
 const emit = defineEmits<{
@@ -476,13 +513,71 @@ const markdown = computed(() => props.format === "markdown");
 const document = computed(() => props.variant === "document");
 const { t } = useI18n();
 const slashMenu = useSlashMenu(() => [
-  ...(editor.value?.isActive("table")
-    ? tableSlashItems(t, t("editor.slash.inTable"))
-    : []),
+  ...(editor.value?.isActive("table") ? tableItems() : []),
   ...formatSlashItems(t, t("editor.slash.format")),
+  ...starterItems.value,
   ...imageSlashItems.value,
   ...props.slashItems,
 ]);
+// In a page, "/" in a table offers what its bar does. "/row" and "/column"
+// then Enter add one, as they do without the bar.
+const firstInTable = (item: SlashItem) =>
+  item.key === "add-row" || item.key === "add-column" ? 0 : 1;
+function tableItems(): SlashItem[] {
+  if (!tools.value) return tableSlashItems(t, t("editor.slash.inTable"));
+  const items = tools.value.groups().flatMap((g) =>
+    g.items
+      .filter(
+        (i) =>
+          !i.disabled &&
+          (g.key === "total" || g.key === "calculate" || g.key === "more")
+      )
+      .map((i) => ({
+        key: i.key,
+        label: i.label,
+        icon: i.icon ?? g.icon,
+        group: t("editor.slash.inTable"),
+        keywords: ["table", g.label],
+        run: (e: Editor, range: { from: number; to: number }) => {
+          e.chain().focus().deleteRange(range).run();
+          tools
+            .value!.groups()
+            .flatMap((x) => x.items)
+            .find((x) => x.key === i.key)
+            ?.run();
+        },
+      }))
+  );
+  return items.sort((a, b) => firstInTable(a) - firstInTable(b));
+}
+const starterItems = computed<SlashItem[]>(() =>
+  props.tableStarters.map((s) => ({
+    key: s.key,
+    label: s.label,
+    icon: s.icon ?? TableIcon,
+    group: t("editor.table.starters"),
+    keywords: ["table", ...s.keywords],
+    run: (e, range) => {
+      const made = fromMarkdown(s.markdown).content ?? [];
+      e.chain().focus().deleteRange(range).insertContent(made).run();
+      selectFirstRow(e as Editor);
+    },
+  }))
+);
+// The first example is selected, to be typed over.
+function selectFirstRow(e: Editor) {
+  let at = -1;
+  const before = e.state.selection.from;
+  e.state.doc.descendants((node, pos) => {
+    if (node.type.name === "table" && pos < before) at = pos;
+    return !node.isTextblock;
+  });
+  const table = e.state.doc.nodeAt(at);
+  if (table?.type.name !== "table" || table.childCount < 2) return;
+  const cell = cellPos(table, at, { row: 1, col: 0 });
+  const size = table.child(1).child(0).content.size;
+  e.commands.setTextSelection({ from: cell + 2, to: cell + size });
+}
 const uploads = useImageUploads(() => props.images);
 watch(uploads.busy, (on) => emit("uploading", on));
 const imageInput = ref<HTMLInputElement | null>(null);
@@ -520,7 +615,7 @@ function pickImages(e: Event) {
 const parse = (text: string) => fromMarkdown(text, props.images?.owns);
 // While the caret is in a table, the toolbar's Table menu changes its shape,
 // each action in words (office#181).
-const tableActions = computed(() => {
+const boxedTableActions = computed(() => {
   const chain = () => editor.value!.chain().focus();
   return [
     {
@@ -556,29 +651,42 @@ const tableActions = computed(() => {
     },
   ];
 });
-// The Table menu renders in a portal, outside the editor: while it is open
-// the Table bar must not hide on focus-within, or the menu loses its anchor.
 const tableMenuOpen = ref(false);
-// In a document the Table bar sits just above the table holding the caret,
-// placed from the table's box within the editor's root.
 const root = ref<HTMLElement | null>(null);
-const tableBar = ref<{ top: number; left: number } | null>(null);
-function placeTableBar(ed: Editor) {
-  if (!document.value || !root.value || !ed.isActive("table")) {
-    tableBar.value = null;
-    return;
-  }
-  const at = ed.view.domAtPos(ed.state.selection.from).node;
-  const table = (at instanceof Element ? at : at.parentElement)?.closest(
-    "table"
-  );
-  if (!table) {
-    tableBar.value = null;
-    return;
-  }
-  const r = root.value.getBoundingClientRect();
-  const box = table.getBoundingClientRect();
-  tableBar.value = { top: box.top - r.top, left: box.left - r.left };
+const tools = ref<InstanceType<typeof TableTools> | null>(null);
+// What a result, "=" and a paste ask of the table's tools (office ADR 124).
+const formulaHooks: FormulaHooks = {
+  open: (pos, typed) => tools.value?.openResult(pos, typed),
+  write: () => tools.value?.write(),
+  words: {
+    check: (n) => t("editor.table.check", { n }, n),
+    problem: () => t("editor.table.cannot"),
+    skipped: (n) => t("editor.table.skipped", { n }, n),
+    calculated: () => t("editor.table.calculated"),
+  },
+};
+const pasted: PasteHooks = {
+  tooLarge: (size, limit) =>
+    sayAboutTable(t("editor.table.pasteTooLarge", { size, limit })),
+  done: (rows, titles, other) =>
+    sayAboutTable(
+      `${t("editor.table.pasted", { n: rows }, rows)} ${t(titles ? "editor.table.firstIsTitles" : "editor.table.titlesAdded")}`,
+      {
+        label: t(titles ? "editor.table.countIt" : "editor.table.useTitles"),
+        run: other,
+      }
+    ),
+};
+const pasteRefused = ref("");
+function sayAboutTable(
+  text: string,
+  action?: { label: string; run: () => void }
+) {
+  void nextTick(() => {
+    if (editor.value?.isActive("table") && tools.value)
+      tools.value.say(text, action);
+    else pasteRefused.value = text;
+  });
 }
 // Back to the cell once the Table menu has closed and given focus away.
 function refocus() {
@@ -626,20 +734,22 @@ function openTurnInto() {
 }
 const helpOpen = ref(false);
 // The ? list: what the editor itself offers, then the consumer's tips.
-const allTips = computed(() => [
-  ...(props.slash ? [{ keys: "/", label: t("editor.tips.slash") }] : []),
-  { keys: "## · - · 1. · >", label: t("editor.tips.markdown") },
-  { keys: "**b** · *i* · `c`", label: t("editor.tips.inline") },
-  ...(props.blockHandles
-    ? [{ keys: "Alt+Shift+↑/↓", label: t("editor.tips.move") }]
-    : []),
-  { keys: "Tab", label: t("editor.tips.tableTab") },
-  ...(markdown.value
-    ? [{ keys: "⌘/Ctrl+click", label: t("editor.tips.openLink") }]
-    : []),
-  ...(props.images ? [{ keys: "/image", label: t("editor.image.tip") }] : []),
-  ...props.tips,
-]);
+const allTips = computed<{ keys: string; label: string; href?: string }[]>(
+  () => [
+    ...(props.slash ? [{ keys: "/", label: t("editor.tips.slash") }] : []),
+    { keys: "## · - · 1. · >", label: t("editor.tips.markdown") },
+    { keys: "**b** · *i* · `c`", label: t("editor.tips.inline") },
+    ...(props.blockHandles
+      ? [{ keys: "Alt+Shift+↑/↓", label: t("editor.tips.move") }]
+      : []),
+    { keys: "Tab", label: t("editor.tips.tableTab") },
+    ...(markdown.value
+      ? [{ keys: "⌘/Ctrl+click", label: t("editor.tips.openLink") }]
+      : []),
+    ...(props.images ? [{ keys: "/image", label: t("editor.image.tip") }] : []),
+    ...props.tips,
+  ]
+);
 const handle = useBlockHandle();
 const surface = ref<HTMLElement | null>(null);
 const raw = ref(false);
@@ -828,8 +938,11 @@ onMounted(() => {
           ...(props.images ? [imageNode(props.images), uploads.extension] : []),
           Table,
           TableRow,
-          TableCell,
-          TableHeader,
+          FormulaTableCell,
+          FormulaTableHeader,
+          formulaNode(formulaHooks),
+          formulaExtension(formulaHooks),
+          pasteTables(pasted),
           ...props.extensions,
         ],
         onUpdate: () => {
@@ -865,10 +978,6 @@ watch(editor, (ed) => {
   uploads.attach(ed);
   if (props.slash) slashMenu.attach(ed);
   if (props.blockHandles) handle.attach(ed);
-  if (document.value) {
-    ed.on("selectionUpdate", () => placeTableBar(ed));
-    ed.on("update", () => placeTableBar(ed));
-  }
 });
 
 onBeforeUnmount(() => {
@@ -889,6 +998,42 @@ defineExpose({ editor });
 }
 .md-modkey .ProseMirror a {
   cursor: pointer;
+}
+/* Room for the Table bar above a page's first block. */
+@media (min-width: 768px) {
+  .md-document .ProseMirror > :is(table, .tableWrapper):first-child {
+    margin-top: 2.75rem;
+  }
+}
+/* A result: calculated, so tinted and underlined rather than only coloured. */
+.md-result {
+  border-radius: 0.2rem;
+  padding: 0 0.2em;
+  background: hsl(var(--primary) / 0.07);
+  border-bottom: 1px dotted hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.md-result small {
+  color: hsl(var(--muted-foreground));
+  font-weight: 400;
+}
+.md-result-empty {
+  display: inline-block;
+  min-width: 1.5em;
+  min-height: 1.2em;
+}
+.md-result-problem {
+  background: hsl(var(--error) / 0.12);
+  text-decoration: underline wavy hsl(var(--error));
+  text-underline-offset: 3px;
+  border-bottom: 0;
+}
+.md-result.ProseMirror-selectednode {
+  outline: 2px solid hsl(var(--ring));
+}
+.ProseMirror .md-used-cell {
+  outline: 2px dashed hsl(var(--ring));
+  outline-offset: -2px;
 }
 /* An empty document shows it without focus too, so a new page says where to
    write (office#688). */

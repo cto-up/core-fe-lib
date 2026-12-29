@@ -38,6 +38,7 @@ import {
   Italic,
   List,
   Slash,
+  Table as TableIcon,
 } from "lucide-vue-next";
 import { Button } from "../../ui/button";
 import { linkAtCaret, linkTarget, type ResolveLink } from "./links";
@@ -47,7 +48,7 @@ const props = defineProps<{
   images: boolean;
   resolveLink?: ResolveLink;
 }>();
-const emit = defineEmits<{ pickImage: [] }>();
+const emit = defineEmits<{ pickImage: []; table: [] }>();
 const { t } = useI18n();
 const focused = ref(false);
 // The on-screen keyboard's height, so the bar rides on top of it.
@@ -104,6 +105,13 @@ const buttons = computed<
     icon: List,
     active: () => props.editor.isActive("bulletList"),
     run: () => props.editor.chain().focus().toggleBulletList().run(),
+  },
+  {
+    name: "table",
+    label: t("editor.table.label"),
+    icon: TableIcon,
+    shown: () => props.editor.isActive("table"),
+    run: () => emit("table"),
   },
   { name: "slash", label: t("editor.format.slash"), icon: Slash, run: slash },
   {
