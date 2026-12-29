@@ -223,6 +223,12 @@ export default {
     title: "Security Settings",
     subtitle: "Manage your account security and multi-factor authentication",
     signedInAs: "Signed in as {email}",
+    required: {
+      title: "Add a second factor to go on",
+      message:
+        "Your organization requires one. Set up an authenticator app or a security key below, then continue.",
+      goOn: "Continue",
+    },
     otherAccount: {
       title: "The app uses a different account",
       message:

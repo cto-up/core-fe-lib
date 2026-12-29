@@ -71,6 +71,7 @@ export class Aal2Manager {
       lookupCode: "",
       error: "",
       noMfaRegistered: false,
+      mfaRequired: false,
       securityKeyUnusable: false,
       sessionRefreshRequired: false,
     });
@@ -252,6 +253,7 @@ export class Aal2Manager {
       error: "",
       loading: false,
       noMfaRegistered: false,
+      mfaRequired: false,
       securityKeyUnusable: false,
       sessionRefreshRequired: false,
     });

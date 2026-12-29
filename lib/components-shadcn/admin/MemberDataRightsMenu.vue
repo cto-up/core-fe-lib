@@ -27,6 +27,14 @@
         </DropdownMenuItem>
         <DropdownMenuItem
           :disabled="isSelf"
+          data-testid="member-second-factor"
+          @select="secondFactorOpen = true"
+        >
+          <ShieldOff class="mr-2 h-4 w-4" />
+          {{ t("core.user.dataRights.secondFactor.action") }}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          :disabled="isSelf"
           class="text-destructive focus:text-destructive"
           data-testid="member-leave"
           @select="leaveOpen = true"
@@ -52,6 +60,13 @@
       </DropdownMenuContent>
     </DropdownMenu>
 
+    <MemberSecondFactorDialog
+      v-if="secondFactorOpen"
+      v-model:open="secondFactorOpen"
+      :member="member"
+      :tenant-id="tenantId"
+      @reset="onSecondFactorReset"
+    />
     <MemberLeaveDialog
       v-if="leaveOpen"
       v-model:open="leaveOpen"
@@ -72,7 +87,13 @@
 <script lang="ts" setup>
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { Download, MoreVertical, UserMinus, UserX } from "lucide-vue-next";
+import {
+  Download,
+  MoreVertical,
+  ShieldOff,
+  UserMinus,
+  UserX,
+} from "lucide-vue-next";
 
 import { Button } from "../ui/button";
 import {
@@ -87,6 +108,7 @@ import { useErrors } from "../composables/useErrors";
 import { useUserStore } from "../../stores/user-store";
 import { downloadJson } from "../utils";
 import MemberLeaveDialog from "./MemberLeaveDialog.vue";
+import MemberSecondFactorDialog from "./MemberSecondFactorDialog.vue";
 import MemberCloseAccountDialog from "./MemberCloseAccountDialog.vue";
 import {
   memberDataRights,
@@ -95,8 +117,8 @@ import {
 } from "./member-data-rights";
 
 /**
- * A member's actions in Administration → Users: export their data, remove them
- * from the organisation, close their account (ctoup/gordon#98). The default
+ * A member's actions in Administration → Users: export their data, reset a
+ * lost second factor (office#1421), remove them from the organisation, close their account (ctoup/gordon#98). The default
  * slot puts a page's own items first in the same menu.
  */
 const props = defineProps<{
@@ -114,6 +136,7 @@ const { toast } = useToast();
 const { handleError } = useErrors();
 const userStore = useUserStore();
 
+const secondFactorOpen = ref(false);
 const leaveOpen = ref(false);
 const closeOpen = ref(false);
 const exporting = ref(false);
@@ -145,6 +168,14 @@ async function exportData() {
   } finally {
     exporting.value = false;
   }
+}
+
+function onSecondFactorReset() {
+  toast({
+    title: t("core.user.dataRights.secondFactor.done", {
+      name: props.member.name,
+    }),
+  });
 }
 
 function onLeft() {

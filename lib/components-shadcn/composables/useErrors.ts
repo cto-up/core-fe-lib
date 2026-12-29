@@ -136,6 +136,8 @@ export function useErrors() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleError = (error: any, skip404 = false) => {
     if (error?.name === "CancelError" || error?.isCancelled === true) return;
+    // The dialog that asks for a second factor says it.
+    if (error?.body?.code === "mfa_required") return;
 
     // A request that never got a response: no HTTP status, and axios' own
     // English `message` ("Network Error") would otherwise become the toast body.

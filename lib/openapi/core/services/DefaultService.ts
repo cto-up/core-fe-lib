@@ -32,6 +32,7 @@ import type { PendingDeletion } from '../models/PendingDeletion';
 import type { PersonalDataAccess } from '../models/PersonalDataAccess';
 import type { PublicTenantSchema } from '../models/PublicTenantSchema';
 import type { Role } from '../models/Role';
+import type { SecondFactorCoverage } from '../models/SecondFactorCoverage';
 import type { Tenant } from '../models/Tenant';
 import type { TenantFeatureLicenses } from '../models/TenantFeatureLicenses';
 import type { TenantFeatures } from '../models/TenantFeatures';
@@ -264,6 +265,19 @@ export class DefaultService {
             path: {
                 'id': id,
             },
+        });
+    }
+    /**
+     * Count the members without a second factor
+     * For the tenant's administrators: how many people auth.mfa.required and auth.mfa.required_for_admins would stop until they add a second factor.
+     *
+     * @returns SecondFactorCoverage The counts
+     * @throws ApiError
+     */
+    public static getSecondFactorCoverage(): CancelablePromise<SecondFactorCoverage> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/configs/second-factor-coverage',
         });
     }
     /**
@@ -2624,6 +2638,30 @@ export class DefaultService {
         });
     }
     /**
+     * Reset the second factor of a member who lost theirs
+     * Removes every second factor of the member, recovery codes included, signs them out everywhere and tells them by email. The caller gives their own second factor first (403 session_aal2_required). The tenant is the request's host.
+     *
+     * @param userid
+     * @returns void
+     * @throws ApiError
+     */
+    public static resetMemberSecondFactor(
+        userid: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/admin-api/v1/users/{userid}/second-factor-reset',
+            path: {
+                'userid': userid,
+            },
+            errors: {
+                403: `The caller acted on themselves, on somebody who outranks them, or without their own second factor`,
+                404: `The user is not an active member of this tenant`,
+                409: `Refused with \`member_of_other_tenants\`; a super admin can do it`,
+            },
+        });
+    }
+    /**
      * Export a member's data on their behalf
      * The same document as GET /api/v1/users/me/export, for a member of the tenant. The tenant is the one named in the path. Recorded in the personal-data access log as `core.user_export`. Never oneself (use /users/me/export) and never somebody who outranks the caller.
      *
@@ -2767,6 +2805,33 @@ export class DefaultService {
                 404: `The user has no membership in this tenant`,
                 409: `Refused with \`member_still_active\` (or \`pending\`): only a removed member is erased. Remove them first, which also asks about what they own.
                 `,
+            },
+        });
+    }
+    /**
+     * Reset the second factor of a member who lost theirs
+     * Removes every second factor of the member, recovery codes included, signs them out everywhere and tells them by email. The caller gives their own second factor first (403 session_aal2_required). The tenant is the one named in the path.
+     *
+     * @param tenantid
+     * @param userid
+     * @returns void
+     * @throws ApiError
+     */
+    public static resetMemberSecondFactorFromSuperAdmin(
+        tenantid: string,
+        userid: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/superadmin-api/v1/tenants/{tenantid}/users/{userid}/second-factor-reset',
+            path: {
+                'tenantid': tenantid,
+                'userid': userid,
+            },
+            errors: {
+                403: `The caller acted on themselves, on somebody who outranks them, or without their own second factor`,
+                404: `The user is not an active member of this tenant`,
+                409: `Refused with \`member_of_other_tenants\`; a super admin can do it`,
             },
         });
     }

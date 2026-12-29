@@ -232,6 +232,12 @@ export default {
     subtitle:
       "Gestiona la seguridad de tu cuenta y la autenticación multifactor",
     signedInAs: "Sesión iniciada como {email}",
+    required: {
+      title: "Añade un segundo factor para continuar",
+      message:
+        "Tu organización lo exige. Configura abajo una aplicación de autenticación o una llave de seguridad y continúa.",
+      goOn: "Continuar",
+    },
     otherAccount: {
       title: "La aplicación usa otra cuenta",
       message:

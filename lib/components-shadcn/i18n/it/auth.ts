@@ -228,6 +228,12 @@ export default {
     subtitle:
       "Gestisci la sicurezza del tuo account e l'autenticazione a più fattori",
     signedInAs: "Accesso effettuato come {email}",
+    required: {
+      title: "Aggiungi un secondo fattore per continuare",
+      message:
+        "La tua organizzazione lo richiede. Configura qui sotto un'app di autenticazione o una chiave di sicurezza, poi continua.",
+      goOn: "Continua",
+    },
     otherAccount: {
       title: "L'app usa un altro account",
       message:

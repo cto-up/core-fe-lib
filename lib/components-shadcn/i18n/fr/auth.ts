@@ -240,6 +240,12 @@ export default {
     subtitle:
       "Gérez la sécurité de votre compte et l'authentification multi-facteurs",
     signedInAs: "Connecté en tant que {email}",
+    required: {
+      title: "Ajoutez un second facteur pour continuer",
+      message:
+        "Votre organisation le demande. Configurez ci-dessous une application d'authentification ou une clé de sécurité, puis continuez.",
+      goOn: "Continuer",
+    },
     otherAccount: {
       title: "L'application utilise un autre compte",
       message:

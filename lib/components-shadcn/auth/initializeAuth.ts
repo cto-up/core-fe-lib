@@ -14,12 +14,15 @@ import {
   configureKratos,
   kratosService,
   isAal2Required,
+  isMfaRequired,
   isSessionRefreshRequired,
   handleAal2Error,
   useAal2Store,
 } from "../../authentication/vue";
 import type { SessionTokenStore } from "../../authentication/core/kratos-config";
 import type { Router } from "vue-router";
+
+const SECURITY_PATH = "/user/me/security";
 
 export interface InitializeAuthOptions {
   /** Path the user is redirected to on session expiry. Defaults to `/signin`. */
@@ -134,6 +137,13 @@ export function initializeAuth(options: InitializeAuthOptions = {}) {
         console.log("🔐 AAL2 required error detected in interceptor");
         const aal2Store = useAal2Store();
         return handleAal2Error(error, originalRequest, aal2Store);
+      }
+
+      if (isMfaRequired(error)) {
+        // Not on the page where they add one: its own calls all go through.
+        if (globalThis.location.pathname !== SECURITY_PATH)
+          useAal2Store().askToAddSecondFactor();
+        return Promise.reject(error);
       }
 
       // Handle session refresh required (re-authentication needed)

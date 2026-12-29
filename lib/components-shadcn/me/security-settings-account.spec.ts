@@ -67,4 +67,20 @@ describe("the security page and the account the app uses (office#430)", () => {
       from: "/user/me/security?account=a",
     });
   });
+
+  it("says a second factor is required, and leads back", async () => {
+    const assign = vi
+      .spyOn(globalThis.location, "assign")
+      .mockImplementation(() => {});
+    const w = open("from=/office/teams");
+    expect(w.find('[data-test="settings"]').exists()).toBe(true);
+    await w.get('[data-test="second-factor-continue"]').trigger("click");
+    expect(assign).toHaveBeenCalledWith("/office/teams");
+    assign.mockRestore();
+  });
+
+  it("leads nowhere outside the organization", () => {
+    const w = open("from=https://evil.example");
+    expect(w.find('[data-test="second-factor-required"]').exists()).toBe(false);
+  });
 });

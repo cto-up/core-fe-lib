@@ -135,6 +135,14 @@ export default {
     },
   },
   tenantConfig: {
+    secondFactor: {
+      members:
+        "Tutti i membri hanno un secondo fattore. | {n} membro non ha un secondo fattore. | {n} membri non hanno un secondo fattore.",
+      administrators:
+        "Tutti gli amministratori hanno un secondo fattore. | {n} amministratore non ha un secondo fattore. | {n} amministratori non hanno un secondo fattore.",
+      effect:
+        "Una volta attivo, chi non ne ha uno lo aggiunge prima di continuare.",
+    },
     name: "Configurazione dell'organizzazione",
     adminMax:
       "Al massimo {max}. Solo un super amministratore può impostare di più.",

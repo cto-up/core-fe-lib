@@ -32,7 +32,24 @@
       </Button>
     </div>
 
-    <MFASettings v-else />
+    <template v-else>
+      <div
+        v-if="from"
+        class="mb-6 space-y-4 rounded-lg border border-warning/50 bg-warning/10 p-4"
+        data-test="second-factor-required"
+      >
+        <h2 class="font-semibold">
+          {{ t("auth.securitySettings.required.title") }}
+        </h2>
+        <p class="text-sm">
+          {{ t("auth.securitySettings.required.message") }}
+        </p>
+        <Button data-test="second-factor-continue" @click="goOn">
+          {{ t("auth.securitySettings.required.goOn") }}
+        </Button>
+      </div>
+      <MFASettings />
+    </template>
   </div>
 </template>
 
@@ -41,6 +58,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { useKratosAuth } from "../../authentication/vue/use-kratos-auth";
+import { safeFromQuery } from "../../authentication/core/safe-redirect";
 import { useUserStore } from "../../stores/user-store";
 import MFASettings from "../auth/MFASettings.vue";
 import { Button } from "../ui/button";
@@ -57,6 +75,12 @@ const email = computed(() => userStore.user?.email ?? "");
 const isOtherAccount = computed(
   () => !!route.query.account && route.query.account !== userStore.user?.id
 );
+
+const from = computed(() => safeFromQuery(route.query.from));
+// A full load: what the app could not read at start is read again.
+function goOn() {
+  globalThis.location.assign(from.value);
+}
 
 const switching = ref(false);
 async function switchAccount() {

@@ -196,6 +196,15 @@
             />
           </div>
 
+          <SecondFactorCoverage
+            v-if="
+              tenantConfig.name === 'auth.mfa.required' ||
+              tenantConfig.name === 'auth.mfa.required_for_admins'
+            "
+            :key="tenantConfig.name"
+            :setting="tenantConfig.name"
+          />
+
           <!-- Action Buttons -->
           <div class="flex flex-wrap gap-2 pt-4">
             <Button
@@ -259,6 +268,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import RegistryLLMSelect from "../primitives/LLMSelect.vue";
 import LLMReasoningField from "../primitives/LLMReasoningField.vue";
 import LLMSettingsField from "../primitives/LLMSettingsField.vue";
+import SecondFactorCoverage from "./SecondFactorCoverage.vue";
 import { Save, ArrowLeft, Trash2, Info } from "lucide-vue-next";
 
 const props = withDefaults(

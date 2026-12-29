@@ -20,7 +20,11 @@
         <DialogHeader>
           <DialogTitle>{{ t("mfa.aal2.title") }}</DialogTitle>
           <DialogDescription>
-            {{ t("mfa.aal2.description") }}
+            {{
+              aal2State.mfaRequired
+                ? t("mfa.aal2.requiredDescription")
+                : t("mfa.aal2.description")
+            }}
           </DialogDescription>
         </DialogHeader>
 
@@ -77,7 +81,11 @@
               />
             </svg>
             <p class="text-sm text-warning dark:text-warning">
-              {{ t("mfa.aal2.noMfaRegistered") }}
+              {{
+                aal2State.mfaRequired
+                  ? t("mfa.aal2.requiredByOrganization")
+                  : t("mfa.aal2.noMfaRegistered")
+              }}
             </p>
           </div>
           <DialogFooter class="flex-col sm:flex-row gap-2 pt-2">
@@ -365,8 +373,14 @@ function preventClose(event: Event) {
   }
 }
 async function goToSecuritySettings() {
+  // Refused everywhere until then, they come back to this page afterwards.
+  const from = aal2State.mfaRequired ? route.fullPath : "";
   cancelAal2Verification();
-  await router.push(props.securityRoute);
+  await router.push(
+    from && typeof props.securityRoute === "object"
+      ? { ...props.securityRoute, query: { from } }
+      : props.securityRoute
+  );
 }
 async function handleSessionRefreshLogout() {
   cancelAal2Verification();

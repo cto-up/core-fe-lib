@@ -135,6 +135,14 @@ export default {
     },
   },
   tenantConfig: {
+    secondFactor: {
+      members:
+        "Tous les membres ont un second facteur. | {n} membre n'a pas de second facteur. | {n} membres n'ont pas de second facteur.",
+      administrators:
+        "Tous les administrateurs ont un second facteur. | {n} administrateur n'a pas de second facteur. | {n} administrateurs n'ont pas de second facteur.",
+      effect:
+        "Une fois ce réglage activé, qui n'en a pas en ajoute un avant de continuer.",
+    },
     name: "Configuration de l'organisation",
     adminMax:
       "{max} au plus. Seul un super administrateur peut en mettre plus.",
@@ -316,6 +324,14 @@ export default {
         confirm: "Retirer de l'organisation",
         done: "{name} a été retiré(e) de l'organisation.",
       },
+      secondFactor: {
+        action: "Réinitialiser la double authentification",
+        title: "Réinitialiser la double authentification de {name} ?",
+        body: "Pour qui a perdu son téléphone ou sa clé. Ses seconds facteurs et codes de récupération sont retirés, et ses sessions fermées partout. {name} reçoit un e-mail, se connecte avec son mot de passe, puis en ajoute un nouveau. Vérifiez que la demande vient bien de {name}.",
+        confirm: "Réinitialiser",
+        done: "{name} peut se connecter avec son mot de passe et ajouter un nouveau second facteur.",
+        failed: "Impossible de réinitialiser le second facteur.",
+      },
       close: {
         action: "Fermer son compte",
         title: "Fermer le compte de {name} ?",
@@ -340,7 +356,7 @@ export default {
           "Seul un membre retiré peut être effacé. Retirez d'abord {name} de l'organisation.",
         title: "Action non autorisée ici",
         otherTenants:
-          "{name} appartient aussi à une autre organisation ; ses données là-bas ne sont pas les vôtres à exporter ou à fermer. Un administrateur de la plateforme peut le faire, ou {name} depuis son compte.",
+          "{name} appartient aussi à une autre organisation ; cela toucherait aussi son compte là-bas, que vous ne gérez pas. Un administrateur de la plateforme peut le faire.",
         alreadyScheduled:
           "Le compte de {name} est déjà programmé pour suppression.",
       },

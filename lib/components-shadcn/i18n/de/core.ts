@@ -135,6 +135,13 @@ export default {
     },
   },
   tenantConfig: {
+    secondFactor: {
+      members:
+        "Alle Mitglieder haben einen zweiten Faktor. | {n} Mitglied hat keinen zweiten Faktor. | {n} Mitglieder haben keinen zweiten Faktor.",
+      administrators:
+        "Alle Administratoren haben einen zweiten Faktor. | {n} Administrator hat keinen zweiten Faktor. | {n} Administratoren haben keinen zweiten Faktor.",
+      effect: "Ist dies aktiv, fügt jeder ohne einen solchen erst einen hinzu.",
+    },
     name: "TenantConfig",
     adminMax: "Höchstens {max}. Nur ein Super-Admin kann mehr festlegen.",
     reasoning: "Denkaufwand",

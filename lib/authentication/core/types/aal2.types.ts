@@ -15,6 +15,8 @@ export interface Aal2VerificationState {
   identityId?: string;
   webauthnChallenge?: string;
   noMfaRegistered?: boolean;
+  /** The organization requires a second factor, and this person has none. */
+  mfaRequired?: boolean;
   /** The only second factor is a security key, and this flow cannot verify one. */
   securityKeyUnusable?: boolean;
   sessionRefreshRequired?: boolean;

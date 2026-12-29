@@ -18,7 +18,11 @@ vi.mock("../../authentication/vue", () => ({
   submitWebAuthnVerification: vi.fn(),
   useKratosAuth: () => ({ signMeOut: vi.fn() }),
 }));
-vi.mock("vue-router", () => ({ useRoute: () => ({}), useRouter: () => ({}) }));
+const push = vi.fn();
+vi.mock("vue-router", () => ({
+  useRoute: () => ({ fullPath: "/office/teams?x=1" }),
+  useRouter: () => ({ push }),
+}));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (k: string) => k }) }));
 
 import Dialog from "./Aal2VerificationDialog.vue";
@@ -62,5 +66,26 @@ describe("the second-factor dialog", () => {
     expect(document.body.textContent).toContain("mfa.methods.authenticator");
     expect(document.body.textContent).not.toContain("mfa.methods.securityKey");
     expect(document.body.textContent).not.toContain("securityKeyUnusable");
+  });
+
+  it("brings who must add one to the Security page, and back", async () => {
+    wrapper = open([], false);
+    Object.assign(state, { noMfaRegistered: true, mfaRequired: true });
+    await vi.waitFor(() =>
+      expect(document.body.textContent).toContain(
+        "mfa.aal2.requiredByOrganization"
+      )
+    );
+    const go = [...document.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "mfa.aal2.goToSecuritySettings"
+    )!;
+    go.click();
+    await vi.waitFor(() =>
+      expect(push).toHaveBeenCalledWith({
+        name: "security-settings",
+        query: { from: "/office/teams?x=1" },
+      })
+    );
+    Object.assign(state, { noMfaRegistered: false, mfaRequired: false });
   });
 });

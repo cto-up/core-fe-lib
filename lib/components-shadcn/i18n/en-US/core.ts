@@ -134,6 +134,13 @@ export default {
     },
   },
   tenantConfig: {
+    secondFactor: {
+      members:
+        "Every member has a second factor. | {n} member has no second factor. | {n} members have no second factor.",
+      administrators:
+        "Every administrator has a second factor. | {n} administrator has no second factor. | {n} administrators have no second factor.",
+      effect: "Once this is on, anyone without one adds it before going on.",
+    },
     name: "TenantConfig",
     adminMax: "At most {max}. Only a super admin can set more.",
     reasoning: "Reasoning",
@@ -312,6 +319,14 @@ export default {
         confirm: "Remove from the organization",
         done: "{name} was removed from the organization.",
       },
+      secondFactor: {
+        action: "Reset two-factor authentication",
+        title: "Reset {name}'s two-factor authentication?",
+        body: "For someone who lost their phone or key. Their second factors and recovery codes are removed and they are signed out everywhere. {name} is emailed, signs in with their password, then adds a new one. Make sure the request really comes from {name}.",
+        confirm: "Reset",
+        done: "{name} can sign in with their password and add a new second factor.",
+        failed: "Could not reset the second factor.",
+      },
       close: {
         action: "Close their account",
         title: "Close {name}'s account?",
@@ -335,7 +350,7 @@ export default {
           "Only a removed member can be erased. Remove {name} from the organization first.",
         title: "Not allowed here",
         otherTenants:
-          "{name} also belongs to another organization; their data there is not yours to export or close. A platform administrator can do it, or {name} can do it from their account.",
+          "{name} also belongs to another organization; this would reach their account there too, which is not yours to change. A platform administrator can do it.",
         alreadyScheduled: "{name}'s account is already scheduled for deletion.",
       },
     },

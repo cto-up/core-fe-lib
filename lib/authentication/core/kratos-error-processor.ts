@@ -22,6 +22,7 @@ export const KratosErrorIds = {
   SESSION_REFRESH_REQUIRED: "session_refresh_required",
   SESSION_ALREADY_AVAILABLE: "session_already_available",
   SESSION_AAL2_REQUIRED: "session_aal2_required",
+  MFA_REQUIRED: "mfa_required",
   BROWSER_LOCATION_CHANGE_REQUIRED: "browser_location_change_required",
   SELF_SERVICE_FLOW_EXPIRED: "self_service_flow_expired",
   SELF_SERVICE_FLOW_REPLACED: "self_service_flow_replaced",
@@ -46,6 +47,11 @@ export function isAal2Required(error: unknown): boolean {
     kratosError?.id === KratosErrorIds.SESSION_AAL2_REQUIRED ||
     (kratosError?.message?.includes("Authenticator Assurance Level") ?? false)
   );
+}
+
+/** The organization requires a second factor, and this person has none. */
+export function isMfaRequired(error: unknown): boolean {
+  return extractKratosError(error)?.id === KratosErrorIds.MFA_REQUIRED;
 }
 
 /** Minimal interface for the AAL2 store needed by handleAal2Error */

@@ -147,6 +147,9 @@ export default {
       "La vérification a été annulée. Réessayez quand vous le souhaitez.",
     securityKeyUnusable:
       "Votre seul second facteur est une clé de sécurité, et cette application ne peut pas l'utiliser. Ouvrez votre organisation dans un navigateur, ajoutez une application d'authentification dans les Paramètres de Sécurité, puis réessayez ici.",
+    requiredDescription: "Votre organisation demande un second facteur",
+    requiredByOrganization:
+      "Votre organisation demande la double authentification. Ajoutez une application d'authentification ou une clé de sécurité dans vos paramètres de sécurité : cela prend une minute.",
     noMfaRegistered:
       "Vous devez enregistrer un niveau d'authentification plus élevé pour accéder à cette fonctionnalité. Veuillez accéder aux Paramètres de Sécurité pour configurer l'authentification multi-facteurs.",
     goToSecuritySettings: "Ouvrir les Paramètres de Sécurité",

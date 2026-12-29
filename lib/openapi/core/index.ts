@@ -64,6 +64,7 @@ export { PendingDeletion } from './models/PendingDeletion';
 export type { PersonalDataAccess } from './models/PersonalDataAccess';
 export type { PublicTenantSchema } from './models/PublicTenantSchema';
 export { Role } from './models/Role';
+export type { SecondFactorCoverage } from './models/SecondFactorCoverage';
 export type { SettingsFlow } from './models/SettingsFlow';
 export type { SocialSignInResult } from './models/SocialSignInResult';
 export type { Tenant } from './models/Tenant';

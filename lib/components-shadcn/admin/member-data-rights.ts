@@ -40,6 +40,10 @@ export function memberDataRights(tenantId?: string) {
       tenantId
         ? DefaultService.eraseRemovedMemberFromSuperAdmin(tenantId, userId)
         : DefaultService.eraseRemovedMember(userId),
+    resetSecondFactor: (userId: string) =>
+      tenantId
+        ? DefaultService.resetMemberSecondFactorFromSuperAdmin(tenantId, userId)
+        : DefaultService.resetMemberSecondFactor(userId),
   };
 }
 

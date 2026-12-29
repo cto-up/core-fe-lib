@@ -59,9 +59,20 @@ export const useAal2Store = defineStore("aal2", () => {
     return promise;
   }
 
+  /** The organization requires a second factor: ask for one to be added. */
+  function askToAddSecondFactor() {
+    Object.assign(state.value, {
+      show: true,
+      noMfaRegistered: true,
+      mfaRequired: true,
+      loading: false,
+    });
+  }
+
   return {
     state,
     triggerVerification,
+    askToAddSecondFactor,
     resolveVerification: (success: boolean) =>
       manager.resolveVerification(success),
     updateState: (updates: Partial<Aal2VerificationState>) =>

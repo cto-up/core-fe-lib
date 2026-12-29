@@ -140,6 +140,9 @@ export default {
     webauthnReady: "Pronto para verificar com a sua chave de segurança",
     securityKeyUnusable:
       "O seu único segundo fator é uma chave de segurança e esta aplicação não a pode utilizar. Abra a sua organização num navegador, adicione uma aplicação de autenticação nas Definições de segurança e tente novamente aqui.",
+    requiredDescription: "A sua organização exige um segundo fator",
+    requiredByOrganization:
+      "A sua organização exige a autenticação de dois fatores. Adicione uma aplicação de autenticação ou uma chave de segurança nas Definições de segurança: demora um minuto.",
     noMfaRegistered:
       "Precisa de registar um nível superior de autenticação para aceder a esta funcionalidade. Aceda às Definições de segurança para configurar a autenticação multifator.",
     goToSecuritySettings: "Abrir Definições de segurança",

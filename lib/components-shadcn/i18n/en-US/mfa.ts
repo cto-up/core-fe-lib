@@ -135,6 +135,9 @@ export default {
       "Verification was cancelled. Try again when you're ready.",
     securityKeyUnusable:
       "Your only second factor is a security key, and this app can't use one. Open your organization in a browser and add an authenticator app in Security Settings, then try again here.",
+    requiredDescription: "Your organization requires a second factor",
+    requiredByOrganization:
+      "Your organization requires two-factor authentication. Add an authenticator app or a security key on your Security page: it takes a minute.",
     noMfaRegistered:
       "You need to register a higher level of authentication to access this feature. Please go to Security Settings to set up multi-factor authentication.",
     goToSecuritySettings: "Open Security Settings",

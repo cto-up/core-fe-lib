@@ -135,6 +135,14 @@ export default {
     },
   },
   tenantConfig: {
+    secondFactor: {
+      members:
+        "Todos os membros têm um segundo fator. | {n} membro não tem segundo fator. | {n} membros não têm segundo fator.",
+      administrators:
+        "Todos os administradores têm um segundo fator. | {n} administrador não tem segundo fator. | {n} administradores não têm segundo fator.",
+      effect:
+        "Depois de ativado, quem não tiver um adiciona-o antes de continuar.",
+    },
     name: "TenantConfig",
     adminMax: "No máximo {max}. Só um superadministrador pode definir mais.",
     reasoning: "Raciocínio",

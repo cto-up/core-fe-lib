@@ -237,6 +237,12 @@ export default {
     subtitle:
       "Verwalten Sie Ihre Kontosicherheit und Multi-Faktor-Authentifizierung",
     signedInAs: "Angemeldet als {email}",
+    required: {
+      title: "Fügen Sie einen zweiten Faktor hinzu, um fortzufahren",
+      message:
+        "Ihre Organisation verlangt ihn. Richten Sie unten eine Authenticator-App oder einen Sicherheitsschlüssel ein und fahren Sie dann fort.",
+      goOn: "Weiter",
+    },
     otherAccount: {
       title: "Die App verwendet ein anderes Konto",
       message:
