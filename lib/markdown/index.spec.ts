@@ -252,3 +252,50 @@ describe("formulas in a table (ADR 124)", () => {
     expect(toMarkdown(doc)).toBe("| a b |\n| --- |");
   });
 });
+
+describe("a section hint", () => {
+  const page =
+    "## News\n\n{{hint: One line, with *stars* and _bars_}}\n\n## Topics";
+
+  it("is an empty paragraph carrying its words, and comes back as written", () => {
+    expect(fromMarkdown(page).content?.[1]).toEqual({
+      type: "paragraph",
+      attrs: { hint: "One line, with *stars* and _bars_" },
+    });
+    expect(roundTrip(page)).toBe(page);
+  });
+
+  it("at the end of a page is not taken for the caret's empty line", () => {
+    expect(roundTrip("## News\n\n{{hint: A}}")).toBe("## News\n\n{{hint: A}}");
+  });
+
+  it("gives way to what is typed on its line", () => {
+    const typed = {
+      type: "paragraph",
+      attrs: { hint: "A" },
+      content: [{ type: "text", text: "We hired Ana" }],
+    };
+    expect(toMarkdown({ type: "doc", content: [typed] })).toBe("We hired Ana");
+  });
+
+  it("is a line of text for whoever writes the template", () => {
+    const doc = fromMarkdown(page, undefined, { hintsAsText: true });
+    expect(doc.content?.[1]?.content?.[0]?.text).toBe(
+      "{{hint: One line, with *stars* and _bars_}}"
+    );
+    expect(toMarkdown(doc)).toBe(page);
+  });
+
+  it("is not a quote, nor a variable, nor words in a sentence", () => {
+    for (const md of [
+      "> One line per topic",
+      "{{series}}",
+      "Write {{hint: A}} in a template",
+      "- {{hint: A}}",
+      "{{hint: }}",
+    ]) {
+      expect(JSON.stringify(fromMarkdown(md))).not.toContain('"hint"');
+      expect(roundTrip(md)).toBe(md);
+    }
+  });
+});

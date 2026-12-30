@@ -60,6 +60,8 @@ export default {
     quote: "Citation",
     codeBlock: "Bloc de code",
     divider: "Séparateur",
+    hint: "Indication",
+    hintWords: "Ce qu'il faut écrire ici",
     none: "Aucun résultat",
   },
   tips: {

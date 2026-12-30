@@ -3,6 +3,9 @@ import type Token from "markdown-it/lib/token.mjs";
 import type { JSONContent } from "@tiptap/core";
 import { formulaText, linkCells, tableRows } from "./table-doc";
 import { readFormula } from "./table-formula";
+import { hintLine, hintOf } from "./hints";
+
+export { hintLine, hintOf } from "./hints";
 
 /**
  * Markdown in and out of the Tiptap editor, for a fixed set of elements:
@@ -10,7 +13,8 @@ import { readFormula } from "./table-formula";
  * (with language), blockquote, bullet and ordered lists, horizontal rule, hard
  * break, GFM tables with inline content and, for a host that stores them,
  * images. In a table a link such as [60](=SUM(ABOVE) "en") is a formula and its
- * result (office ADR 124). Anything else has no Markdown form and is not offered by the editor
+ * result (office ADR 124). A line {{hint: words}} is an empty paragraph with
+ * that hint. Anything else has no Markdown form and is not offered by the editor
  * in Markdown mode.
  */
 
@@ -118,8 +122,14 @@ function escapeBlockStart(text: string): string {
 function block(node: JSONContent): string {
   const kids = node.content ?? [];
   switch (node.type) {
-    case "paragraph":
+    case "paragraph": {
+      const text = paragraphText(node);
+      if (!kids.length && node.attrs?.hint)
+        return hintLine(String(node.attrs.hint));
+      // A hint typed or edited as text keeps its words as typed.
+      if (text !== null && hintOf(text)) return text.trim();
       return escapeBlockStart(inline(kids));
+    }
     case "heading":
       return `${"#".repeat(Number(node.attrs?.level ?? 1))} ${inline(kids)}`;
     case "codeBlock": {
@@ -172,6 +182,14 @@ function block(node: JSONContent): string {
   }
 }
 
+/** The text of a paragraph with no mark nor anything but text, else null. */
+function paragraphText(node: JSONContent): string | null {
+  const kids = node.content ?? [];
+  return kids.every((k) => k.type === "text" && !k.marks?.length)
+    ? kids.map((k) => k.text ?? "").join("")
+    : null;
+}
+
 function blocks(nodes: JSONContent[]): string {
   return nodes.map(block).join("\n\n");
 }
@@ -198,7 +216,11 @@ export function toMarkdown(doc: JSONContent): string {
 }
 
 function isEmptyParagraph(node: JSONContent): boolean {
-  return node.type === "paragraph" && !(node.content ?? []).length;
+  return (
+    node.type === "paragraph" &&
+    !(node.content ?? []).length &&
+    !node.attrs?.hint
+  );
 }
 
 const md = markdownit({ html: false, linkify: false });
@@ -207,11 +229,13 @@ const md = markdownit({ html: false, linkify: false });
  * fromMarkdown parses Markdown into an editor document (editor.setContent).
  * ownsImage says which image addresses the host stores: those are image nodes
  * and one on another site stays a link, so reading a page never loads a third party's
- * file. Without it an image is its alt text.
+ * file. Without it an image is its alt text. hintsAsText keeps a hint a line of
+ * text, for whoever writes the template.
  */
 export function fromMarkdown(
   markdown: string,
-  ownsImage?: (url: string) => boolean
+  ownsImage?: (url: string) => boolean,
+  { hintsAsText = false }: { hintsAsText?: boolean } = {}
 ): JSONContent {
   const tokens = md.parse(markdown, {});
   const root: JSONContent = { type: "doc", content: [] };
@@ -303,6 +327,13 @@ export function fromMarkdown(
         add({ type: "horizontalRule" });
         break;
       case "inline": {
+        const hint = stack.length === 2 && !inTable && hintOf(tok.content);
+        if (hint && top().type === "paragraph") {
+          if (hintsAsText)
+            top().content = [{ type: "text", text: tok.content.trim() }];
+          else top().attrs = { hint };
+          break;
+        }
         const content = inlineNodes(tok.children ?? [], ownsImage, inTable);
         if (content.length) (top().content ??= []).push(...content);
         break;

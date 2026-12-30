@@ -342,6 +342,7 @@ import {
   Heading3,
   List,
   ListOrdered,
+  MessageSquareText,
   Pilcrow,
   Quote,
   Code,
@@ -375,7 +376,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { fromMarkdown, toMarkdown } from "../../markdown";
+import { fromMarkdown, hintLine, toMarkdown } from "../../markdown";
 import CodeBlockView from "./markdown-editor/CodeBlockView.vue";
 import RawMarkdownView from "./markdown-editor/RawMarkdownView.vue";
 import SlashMenu from "./markdown-editor/SlashMenu.vue";
@@ -393,7 +394,7 @@ import {
   type FormulaHooks,
 } from "./markdown-editor/formula";
 import { pasteTables, type PasteHooks } from "./markdown-editor/paste-table";
-import { emptyLineHint } from "./markdown-editor/hint";
+import { emptyLineHint, sectionHints } from "./markdown-editor/hint";
 import {
   BlockKeys,
   TURN_KINDS,
@@ -457,6 +458,10 @@ const props = defineProps({
   },
   // Markdown mode: a Visual | Markdown switch to edit the raw source.
   rawToggle: { type: Boolean, default: false },
+  // Markdown mode, for whoever writes a template: a {{hint: words}} line shows
+  // as written, to be edited, and "/" offers one. Elsewhere it is grey words
+  // shown while its section is empty.
+  hintsAsText: { type: Boolean, default: false },
   // A selector to render the ? and Visual | Markdown controls into, such as
   // a page's top bar; they then show as icons. Empty keeps them above the text.
   controlsTo: { type: String, default: "" },
@@ -515,6 +520,7 @@ const { t } = useI18n();
 const slashMenu = useSlashMenu(() => [
   ...(editor.value?.isActive("table") ? tableItems() : []),
   ...formatSlashItems(t, t("editor.slash.format")),
+  ...hintSlashItems.value,
   ...starterItems.value,
   ...imageSlashItems.value,
   ...props.slashItems,
@@ -550,6 +556,30 @@ function tableItems(): SlashItem[] {
   );
   return items.sort((a, b) => firstInTable(a) - firstInTable(b));
 }
+const hintSlashItems = computed<SlashItem[]>(() =>
+  props.hintsAsText
+    ? [
+        {
+          key: "hint",
+          label: t("editor.slash.hint"),
+          icon: MessageSquareText,
+          group: t("editor.slash.format"),
+          keywords: ["prompt", "note", "help"],
+          run: (e, range) => {
+            const words = t("editor.slash.hintWords");
+            const line = hintLine(words);
+            const from = range.from + line.indexOf(words);
+            e.chain()
+              .focus()
+              .deleteRange(range)
+              .insertContent({ type: "text", text: line })
+              .setTextSelection({ from, to: from + words.length })
+              .run();
+          },
+        },
+      ]
+    : []
+);
 const starterItems = computed<SlashItem[]>(() =>
   props.tableStarters.map((s) => ({
     key: s.key,
@@ -612,7 +642,8 @@ function pickImages(e: Event) {
   uploads.pick(input.files);
   input.value = "";
 }
-const parse = (text: string) => fromMarkdown(text, props.images?.owns);
+const parse = (text: string) =>
+  fromMarkdown(text, props.images?.owns, { hintsAsText: props.hintsAsText });
 // While the caret is in a table, the toolbar's Table menu changes its shape,
 // each action in words (office#181).
 const boxedTableActions = computed(() => {
@@ -934,6 +965,7 @@ onMounted(() => {
             ? [emptyLineHint(() => t("editor.slashHint"))]
             : []),
           ...(props.blockHandles ? [BlockKeys] : []),
+          sectionHints,
           linkOpening(() => props.resolveLink),
           ...(props.images ? [imageNode(props.images), uploads.extension] : []),
           Table,
@@ -1038,11 +1070,30 @@ defineExpose({ editor });
 /* An empty document shows it without focus too, so a new page says where to
    write (office#688). */
 .ProseMirror:focus .md-hint::before,
-.ProseMirror > .md-hint:only-child::before {
+.ProseMirror > .md-hint:only-child::before,
+.ProseMirror .md-section-hint::before {
   content: attr(data-hint);
   float: left;
   height: 0;
   pointer-events: none;
   color: hsl(var(--muted-foreground) / 0.6);
+}
+/* A section's hint is read, not just glimpsed: full contrast, and a long one
+   wraps. The float takes no width, so the caret stays at the line's start, and
+   the line is as tall as the words. */
+.ProseMirror .md-section-hint {
+  display: flow-root;
+}
+.ProseMirror .md-section-hint::before {
+  width: 100%;
+  margin-right: -100%;
+  height: auto;
+  color: hsl(var(--muted-foreground));
+}
+.ProseMirror .md-hint-gone {
+  display: none;
+}
+.ProseMirror .md-hint-line {
+  color: hsl(var(--muted-foreground));
 }
 </style>
