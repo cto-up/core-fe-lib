@@ -3,6 +3,7 @@
  */
 
 import { type KratosSession } from "../core/kratos-service";
+import { ssoSignOut } from "../core/sso";
 import { useUserStore } from "core-fe-lib/stores/user-store";
 import type { LoggedUser } from "core-fe-lib/models/logged-user";
 
@@ -36,6 +37,7 @@ export async function updateUserFromSession(
   }
 
   userStore.setSession(kratosSession);
+  ssoSignOut.forget();
 
   const roles = await rolesFromSession(kratosSession);
 

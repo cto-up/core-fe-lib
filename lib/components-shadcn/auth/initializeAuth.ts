@@ -18,9 +18,19 @@ import {
   isSessionRefreshRequired,
   handleAal2Error,
   useAal2Store,
+  useSsoSessionStore,
 } from "../../authentication/vue";
-import type { SessionTokenStore } from "../../authentication/core/kratos-config";
+import type {
+  AppSignIn,
+  SessionTokenStore,
+} from "../../authentication/core/kratos-config";
 import type { Router } from "vue-router";
+
+/** Sent by the API while a session has an end of its own (platform ADR 105). */
+const SESSION_ENDS_AT = "x-session-ends-at";
+
+const refusalCode = (error: AxiosError) =>
+  (error.response?.data as { code?: string } | undefined)?.code;
 
 const SECURITY_PATH = "/user/me/security";
 
@@ -39,6 +49,8 @@ export interface InitializeAuthOptions {
    * `/kratos-native`, which strips the Origin an API flow must not carry.
    */
   sessionToken?: SessionTokenStore;
+  /** Set only in a native app: a provider's sign-in, in the phone's browser. */
+  appSignIn?: AppSignIn;
   /** Set only in a native app: see `KratosConfig.securitySettingsUrl`. */
   securitySettingsUrl?: () => string;
 }
@@ -63,6 +75,7 @@ export function initializeAuth(options: InitializeAuthOptions = {}) {
     publicUrl: kratosPublicUrl,
     sessionToken: options.sessionToken,
     securitySettingsUrl: options.securitySettingsUrl,
+    appSignIn: options.appSignIn,
   });
 
   // Set axios baseURL
@@ -125,12 +138,33 @@ export function initializeAuth(options: InitializeAuthOptions = {}) {
 
   // Response interceptor for AAL2 handling and 401 errors
   axios.interceptors.response.use(
-    (response) => response,
+    (response) => {
+      const end = response.headers?.[SESSION_ENDS_AT];
+      if (end) useSsoSessionStore().noteEnd(end);
+      return response;
+    },
     async (error: AxiosError) => {
       const originalRequest = error.config as InternalAxiosRequestConfig & {
         _retry?: boolean;
         _aal2Retry?: boolean;
+        _ssoRetry?: boolean;
       };
+
+      // The company's sign-in is needed again. Asked over the page, so that
+      // what is being written stays, then the request is sent again, once.
+      if (refusalCode(error) === "sso_required") {
+        const { pathname } = globalThis.location;
+        const signingIn =
+          pathname === signinPath || pathname.startsWith("/auth/");
+        if ((native && !options.appSignIn) || signingIn) throw error;
+        const sso = useSsoSessionStore();
+        if (originalRequest._ssoRetry) sso.refuse();
+        else if (await sso.signInAgain()) {
+          originalRequest._ssoRetry = true;
+          return axios(originalRequest);
+        }
+        throw error;
+      }
 
       // Handle AAL2 errors first (before 401 handling)
       if (isAal2Required(error)) {

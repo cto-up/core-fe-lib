@@ -16,6 +16,20 @@ export interface SessionTokenStore {
   clear(): Promise<void>;
 }
 
+/**
+ * A native app signs in at a provider in the phone's own browser: it has no
+ * page to leave, and providers refuse its web view (office#1433).
+ */
+export interface AppSignIn {
+  /** Resolves once the person is back in the app, signed in or not. */
+  start(
+    provider: string,
+    opts: { ticket?: string; subdomain?: string; returnTo?: string }
+  ): Promise<void>;
+  /** Signs in again over the page that is open. */
+  again(): Promise<void>;
+}
+
 export interface KratosConfig {
   /** Kratos Public API endpoint (browser-accessible) */
   publicUrl: string;
@@ -26,6 +40,8 @@ export interface KratosConfig {
    * security key is set up (office#424). Never put the session token in it.
    */
   securitySettingsUrl?: () => string;
+  /** Set only in a native app. */
+  appSignIn?: AppSignIn;
 }
 
 let _config: KratosConfig | null = null;
@@ -50,3 +66,6 @@ export function getKratosConfig(): KratosConfig {
   }
   return _config;
 }
+
+/** How this app signs in at a provider; nothing in a browser. */
+export const appSignIn = (): AppSignIn | undefined => _config?.appSignIn;

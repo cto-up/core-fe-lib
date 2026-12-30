@@ -65,6 +65,7 @@ describe("activity wording (office#201)", () => {
       actorWords(row({ actorId: undefined, actorName: undefined }), t)
     ).toBe("Deleted user");
     expect(viaWords("api_key", t)).toBe("API key");
+    expect(viaWords("scim", t)).toBe("Company directory");
     expect(viaWords("carrier-pigeon", t)).toBe("Unknown");
   });
 });

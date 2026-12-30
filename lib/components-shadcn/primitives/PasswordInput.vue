@@ -12,6 +12,7 @@ interface Props {
   placeholder?: string;
   error?: string;
   required?: boolean;
+  autocomplete?: string;
 }
 
 withDefaults(defineProps<Props>(), {
@@ -20,6 +21,7 @@ withDefaults(defineProps<Props>(), {
   placeholder: "Enter password",
   required: false,
   error: "",
+  autocomplete: undefined,
 });
 
 const emit = defineEmits(["update:modelValue"]);
@@ -49,6 +51,7 @@ const toggleVisibility = () => {
         :model-value="modelValue"
         :required="required"
         :placeholder="placeholder"
+        :autocomplete="autocomplete"
         :class="[
           'pl-9 pr-9',
           error ? 'border-error focus-visible:ring-error' : '',

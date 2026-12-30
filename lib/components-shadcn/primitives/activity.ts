@@ -61,7 +61,16 @@ export function actorWords(e: ActivityEntry, t: Translate): string {
   return t("core.activity.deletedUser");
 }
 
-const VIAS = ["web", "api_key", "mcp", "agent", "voice", "job", "unknown"];
+const VIAS = [
+  "web",
+  "api_key",
+  "mcp",
+  "agent",
+  "voice",
+  "job",
+  "scim",
+  "unknown",
+];
 
 export function viaWords(via: string, t: Translate): string {
   return t(`core.activity.via.${VIAS.includes(via) ? via : "unknown"}`);

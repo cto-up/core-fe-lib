@@ -77,6 +77,68 @@ export default {
     linkAccount:
       "Hai già un account con {email}. Inserisci la password una volta e collegheremo {provider} — la prossima volta basterà un clic.",
   },
+  sso: {
+    changeEmail: "Modifica",
+    continue: "Continua",
+    otherWay: "Accedi in un altro modo",
+    tooMany: "Troppi tentativi dalla sua rete. Riprovi tra un minuto.",
+    unreachable:
+      "L'accesso della sua organizzazione non è raggiungibile. Riprovi.",
+    refusedTitle: "Non è stato possibile accedere",
+    reference: "Riferimento per il suo amministratore: {reference}",
+    tryAgain: "Riprova",
+    refusals: {
+      sso_start_again:
+        "Questo accesso ha richiesto troppo tempo o è iniziato in un altro browser. Riprovi.",
+      sso_no_email:
+        "L'accesso della sua organizzazione non ha inviato un indirizzo email. Il suo amministratore può correggerlo.",
+      sso_domain_not_allowed:
+        "Il suo indirizzo email è su un dominio che la sua organizzazione non ha verificato qui. Il suo amministratore può aggiungerlo.",
+      sso_disabled_in_directory:
+        "La sua organizzazione ha disattivato il suo account. Si rivolga al suo amministratore.",
+      sso_platform_account:
+        "Il suo account appartiene al team della piattaforma e non può essere usato così.",
+      sso_other_person:
+        "Questo indirizzo email apparteneva qui a un'altra persona. Il suo amministratore può risolvere in Accesso aziendale.",
+      sso_refused_by_provider:
+        "L'accesso della sua organizzazione ha rifiutato. Chieda al suo amministratore l'accesso a questa app.",
+      sso_provider_down:
+        "L'accesso della sua organizzazione non risponde. Il problema è lì, non qui. Riprovi tra qualche minuto.",
+      sso_answer_refused:
+        "La risposta dell'accesso della sua organizzazione non è stata accettata. Il suo amministratore può controllare la connessione.",
+      sso_required:
+        "La sua organizzazione le chiede di accedere con il proprio account aziendale.",
+      membership_inactive:
+        "Un amministratore ha rimosso il suo accesso. Gli chieda di ridarglielo.",
+      other:
+        "Qualcosa è andato storto. Riprovi o si rivolga al suo amministratore.",
+    },
+    administrator: {
+      sso_kept_out:
+        "La directory della sua azienda ha disattivato questa persona. La riattivi prima lì.",
+      sso_last_password_keeper:
+        "È l'ultima persona che conserva una password mentre l'accesso aziendale è obbligatorio. Ne scelga prima un'altra, in Accesso aziendale.",
+    },
+    renew: {
+      title: "Acceda di nuovo",
+      working: "Apriamo l'accesso della sua organizzazione…",
+      done: "Accesso effettuato. Può chiudere questa scheda.",
+    },
+    session: {
+      soon: "La sua sessione termina tra 1 minuto. | La sua sessione termina tra {minutes} minuti.",
+      stay: "Resta connesso",
+      hide: "Nascondi",
+      over: "La sua sessione è terminata. Ciò che fa non viene più salvato.",
+      again: "Accedi di nuovo",
+      title: "Acceda di nuovo",
+      kept: "La sua sessione è terminata. L'accesso si apre in una nuova scheda; questa pagina resta com'è e poi prosegue.",
+      later: "Non ora",
+      refusedTitle: "L'accesso non ha funzionato",
+      refused:
+        "È tornato dall'accesso della sua organizzazione, e viene ancora richiesto. Riprovi o dia questo codice al suo amministratore: sso_required.",
+      signOut: "Esci",
+    },
+  },
   publicForm: {
     addressUnreachable:
       "Non possiamo scrivere a questo indirizzo. È scritto correttamente?",

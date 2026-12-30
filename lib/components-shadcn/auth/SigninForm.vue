@@ -1,7 +1,22 @@
 <template>
   <!-- A live session makes the form unusable: Kratos rejects a new login flow
        with `session_already_available`. Offer the two real choices instead. -->
-  <Card v-if="activeSession" :class="cardClass">
+  <Card v-if="refusal" :class="cardClass">
+    <CardContent :class="cn('grid gap-4 pt-6', embedded && 'px-0')">
+      <SsoRefusal
+        :code="refusal"
+        :reference="queryText('ref')"
+        @retry="retryCompany"
+      />
+      <Button variant="ghost" class="min-h-11" @click="leaveRefusal">
+        {{
+          $t(activeSession ? "auth.sso.session.signOut" : "auth.sso.otherWay")
+        }}
+      </Button>
+    </CardContent>
+  </Card>
+
+  <Card v-else-if="activeSession" :class="cardClass">
     <CardHeader :class="cn('space-y-1 text-center', embedded && 'px-0')">
       <CardTitle class="text-2xl font-bold">
         {{ tf("title", "You're already signed in") }}
@@ -51,28 +66,43 @@
       </CardDescription>
     </CardHeader>
     <CardContent :class="cn('grid gap-4', embedded && 'px-0 pt-0')">
-      <!-- Messages Kratos attached to a flow it redirected us to. This is how
+      <template v-if="companyFirst">
+        <Button
+          class="min-h-11 w-full"
+          data-testid="sso-company"
+          :disabled="leaving"
+          @click="company({})"
+        >
+          <Loader2 v-if="leaving" class="mr-2 h-4 w-4 animate-spin" />
+          {{ continueWithLabel(host?.connectionName ?? "") }}
+        </Button>
+      </template>
+      <template v-if="!onlyCompany">
+        <!-- Messages Kratos attached to a flow it redirected us to. This is how
            account linking speaks: "that email is already used by another
            account — sign in below to add Google as another way in". Dropping
            them leaves the user staring at a bare form after a failed social
            sign-in, with no idea why. -->
-      <div class="grid gap-4 [&[hidden]]:hidden" :hidden="!flowMessages.length">
         <div
-          v-for="message in flowMessages"
-          :key="message.id"
-          class="flex gap-2 rounded-md border p-3 text-sm"
-          :class="
-            message.type === 'error'
-              ? 'border-error/40 bg-error/10 text-error'
-              : 'border-primary/30 bg-primary/5 text-foreground'
-          "
+          class="grid gap-4 [&[hidden]]:hidden"
+          :hidden="!flowMessages.length"
         >
-          <Info class="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{{ messageText(message) }}</span>
+          <div
+            v-for="message in flowMessages"
+            :key="message.id"
+            class="flex gap-2 rounded-md border p-3 text-sm"
+            :class="
+              message.type === 'error'
+                ? 'border-error/40 bg-error/10 text-error'
+                : 'border-primary/30 bg-primary/5 text-foreground'
+            "
+          >
+            <Info class="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{{ messageText(message) }}</span>
+          </div>
         </div>
-      </div>
 
-      <!-- Social sign-in. Rendered from the login flow itself, so a provider
+        <!-- Social sign-in. Rendered from the login flow itself, so a provider
            that is not configured in kratos.yml simply produces no button.
            Wrapped in an always-mounted element rather than a `<template v-if>`
            for the reason spelled out in SignupPage.vue: these arrive after
@@ -81,82 +111,129 @@
            `[&[hidden]]:hidden` because `grid` sets display and so beats the
            UA's `[hidden]` rule: without it the "OR" divider showed with no
            provider above it (lms#111). -->
-      <div
-        class="grid gap-4 [&[hidden]]:hidden"
-        :hidden="!oidcProviders.length"
-      >
-        <Button
-          v-for="provider in oidcProviders"
-          :key="provider.value"
-          variant="outline"
-          class="w-full"
-          :disabled="socialPending !== ''"
-          @click="handleProviderSignIn(provider.value)"
+        <div
+          class="grid gap-4 [&[hidden]]:hidden"
+          :hidden="!oidcProviders.length"
         >
-          <Loader2
-            v-if="socialPending === provider.value"
-            class="mr-2 h-4 w-4 animate-spin"
-          />
-          <GoogleMark
-            v-else-if="provider.value === 'google'"
-            class="mr-2 h-4 w-4"
-          />
-          <KeyRound v-else class="mr-2 h-4 w-4" />
-          {{ continueWithLabel(provider.label) }}
-        </Button>
-        <div class="relative">
-          <div class="absolute inset-0 flex items-center">
-            <span class="w-full border-t" />
+          <Button
+            v-for="provider in oidcProviders"
+            :key="provider.value"
+            variant="outline"
+            class="w-full"
+            :disabled="socialPending !== ''"
+            @click="handleProviderSignIn(provider.value)"
+          >
+            <Loader2
+              v-if="socialPending === provider.value"
+              class="mr-2 h-4 w-4 animate-spin"
+            />
+            <GoogleMark
+              v-else-if="provider.value === 'google'"
+              class="mr-2 h-4 w-4"
+            />
+            <KeyRound v-else class="mr-2 h-4 w-4" />
+            {{ continueWithLabel(provider.label) }}
+          </Button>
+          <div class="relative">
+            <div class="absolute inset-0 flex items-center">
+              <span class="w-full border-t" />
+            </div>
+            <div class="relative flex justify-center text-xs uppercase">
+              <span class="bg-card px-2 text-muted-foreground">
+                {{ tOr("auth.signIn.orContinueWith", "or") }}
+              </span>
+            </div>
           </div>
-          <div class="relative flex justify-center text-xs uppercase">
-            <span class="bg-card px-2 text-muted-foreground">
-              {{ tOr("auth.signIn.orContinueWith", "or") }}
+        </div>
+
+        <div class="grid gap-2">
+          <Label for="email">{{ $t("auth.signIn.emailLabel") }}</Label>
+          <div class="relative">
+            <Mail
+              class="pointer-events-none absolute left-2.5 top-2.5 z-10 h-4 w-4 text-muted-foreground"
+            />
+            <Input
+              id="email"
+              v-model="email"
+              type="email"
+              class="pl-9"
+              :autocomplete="emailFirst ? 'username' : undefined"
+              :readonly="emailFirst && step === 'password' && !allWays"
+              @blur="v$.email.$touch()"
+              @keydown.enter="step === 'email' && askCompany()"
+            />
+          </div>
+          <div v-if="v$.email.$errors.length" class="text-sm text-error">
+            <span v-for="error of v$.email.$errors" :key="error.$uid">
+              {{ error.$message }}
+            </span>
+          </div>
+          <Button
+            v-if="emailFirst && step === 'password' && !allWays"
+            variant="link"
+            class="h-auto min-h-6 justify-self-start p-0"
+            data-testid="sso-change-email"
+            @click="changeEmail"
+          >
+            {{ $t("auth.sso.changeEmail") }}
+          </Button>
+        </div>
+        <Button
+          v-if="step === 'email'"
+          class="min-h-11 w-full"
+          data-testid="sso-continue"
+          :disabled="v$.email.$invalid || leaving"
+          @click="askCompany"
+        >
+          <Loader2 v-if="leaving" class="mr-2 h-4 w-4 animate-spin" />
+          {{ $t("auth.sso.continue") }}
+        </Button>
+        <div v-if="step === 'password'">
+          <PasswordInput
+            id="password"
+            v-model="password"
+            :label="$t('auth.signIn.passwordLabel')"
+            placeholder="Your password"
+            :autocomplete="emailFirst ? 'current-password' : undefined"
+            required
+            @blur="v$.password.$touch()"
+            @keydown.enter="handleSignIn"
+          />
+          <div
+            v-if="v$.password.$errors.length"
+            class="text-sm text-error mt-1"
+          >
+            <span v-for="error of v$.password.$errors" :key="error.$uid">
+              {{ error.$message }}
             </span>
           </div>
         </div>
-      </div>
-
-      <div class="grid gap-2">
-        <Label for="email">{{ $t("auth.signIn.emailLabel") }}</Label>
-        <div class="relative">
-          <Mail
-            class="pointer-events-none absolute left-2.5 top-2.5 z-10 h-4 w-4 text-muted-foreground"
-          />
-          <Input
-            id="email"
-            v-model="email"
-            type="email"
-            class="pl-9"
-            @blur="v$.email.$touch()"
-          />
-        </div>
-        <div v-if="v$.email.$errors.length" class="text-sm text-error">
-          <span v-for="error of v$.email.$errors" :key="error.$uid">
-            {{ error.$message }}
-          </span>
-        </div>
-      </div>
-      <div>
-        <PasswordInput
-          id="password"
-          v-model="password"
-          :label="$t('auth.signIn.passwordLabel')"
-          placeholder="Your password"
-          required
-          @blur="v$.password.$touch()"
-          @keydown.enter="handleSignIn"
-        />
-        <div v-if="v$.password.$errors.length" class="text-sm text-error mt-1">
-          <span v-for="error of v$.password.$errors" :key="error.$uid">
-            {{ error.$message }}
-          </span>
-        </div>
-      </div>
-      <Button class="w-full" :disabled="v$.$invalid" @click="handleSignIn">
-        {{ $t("auth.signIn.loginButton") }}
+        <Button
+          v-if="step === 'password'"
+          class="w-full"
+          :disabled="v$.$invalid"
+          @click="handleSignIn"
+        >
+          {{ $t("auth.signIn.loginButton") }}
+        </Button>
+      </template>
+      <p v-if="problem" role="alert" class="text-sm text-error">
+        {{ problem }}
+      </p>
+      <Button
+        v-if="emailFirst && !allWays && step === 'email'"
+        variant="ghost"
+        class="min-h-11 w-full"
+        data-testid="sso-other-way"
+        @click="showAllWays"
+      >
+        {{ $t("auth.sso.otherWay") }}
       </Button>
     </CardContent>
-    <CardFooter :class="cn('flex flex-col gap-4', embedded && 'px-0')">
+    <CardFooter
+      v-if="!onlyCompany"
+      :class="cn('flex flex-col gap-4', embedded && 'px-0')"
+    >
       <Button variant="link" class="text-xs text-muted-foreground" as-child>
         <router-link :to="recoveryPath">
           {{ $t("auth.signIn.forgotPassword") }}
@@ -175,7 +252,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useVuelidate } from "@vuelidate/core";
@@ -213,6 +290,14 @@ import { cn } from "../utils";
 import { Info, KeyRound, Loader2, Mail, UserRound } from "lucide-vue-next";
 import PasswordInput from "../primitives/PasswordInput.vue";
 import GoogleMark from "../primitives/GoogleMark.vue";
+import {
+  SSO_PROVIDER,
+  ssoSignOut,
+  type SsoDiscover,
+  type SsoFound,
+} from "../../authentication/core/sso";
+import { appSignIn } from "../../authentication/core/kratos-config";
+import SsoRefusal from "./SsoRefusal.vue";
 
 const props = withDefaults(
   defineProps<{
@@ -245,6 +330,11 @@ const props = withDefaults(
      * says what this is (the tenant welcome page).
      */
     embedded?: boolean;
+    /**
+     * Company sign-in (platform ADR 105): the email is asked first, and this
+     * says whether a company signs it in. Absent, the form asks for both.
+     */
+    discover?: SsoDiscover;
   }>(),
   {
     recoveryPath: "/user/me/password-reset-request",
@@ -253,6 +343,7 @@ const props = withDefaults(
     socialReturnPath: "/",
     socialPrompt: "select_account",
     embedded: false,
+    discover: undefined,
   }
 );
 
@@ -336,10 +427,114 @@ const sessionEmail = computed(
   () => activeSession.value?.identity?.traits?.email ?? ""
 );
 
+// --- company sign-in ---
+const emailFirst = computed(() => !!props.discover);
+const queryText = (key: string) =>
+  typeof route.query[key] === "string" ? (route.query[key] as string) : "";
+const inApp = !!appSignIn();
+const refusal = ref(props.discover ? queryText("sso_error") : "");
+const step = ref<"email" | "password">(props.discover ? "email" : "password");
+const host = ref<SsoFound | null>(null);
+const allWays = ref(false);
+const leaving = ref(false);
+const problem = ref("");
+const companyFirst = computed(() => !!host.value?.sso && !allWays.value);
+const onlyCompany = computed(
+  () => companyFirst.value && !!host.value?.required
+);
+
+/** Leaves for the company's provider; false when no company signs this in. */
+async function company(ask: Parameters<SsoDiscover>[0]): Promise<boolean> {
+  if (!props.discover) return false;
+  leaving.value = true;
+  problem.value = "";
+  try {
+    const found = await props.discover({
+      ...ask,
+      fresh: ssoSignOut.happened(),
+      ...(inApp ? { app: true } : {}),
+    });
+    if (!found.sso) {
+      leaving.value = false;
+      return false;
+    }
+    await signInWithProvider(SSO_PROVIDER, {
+      returnTo: returnAddress(),
+      ticket: found.ticket,
+      subdomain: found.subdomain,
+    });
+    // In the app the page is still here: they may have closed the browser.
+    if (inApp) leaving.value = false;
+    return true;
+  } catch (e) {
+    leaving.value = false;
+    problem.value = t(
+      (e as { status?: number }).status === 429
+        ? "auth.sso.tooMany"
+        : "auth.sso.unreachable"
+    );
+    return true;
+  }
+}
+
+async function askCompany() {
+  if (leaving.value || !(await v$.value.email.$validate())) return;
+  if (await company({ email: email.value.trim() })) return;
+  await toPassword();
+}
+
+async function toPassword() {
+  step.value = "password";
+  await nextTick();
+  document.getElementById(email.value ? "password" : "email")?.focus();
+}
+
+async function changeEmail() {
+  step.value = "email";
+  password.value = "";
+  await nextTick();
+  document.getElementById("email")?.focus();
+}
+
+async function showAllWays() {
+  allWays.value = true;
+  problem.value = "";
+  await toPassword();
+}
+
+async function retryCompany() {
+  const known = queryText("email");
+  if (!(await company(known ? { email: known } : {}))) await leaveRefusal();
+  else if (problem.value) refusal.value = "sso_provider_down";
+}
+
+async function leaveRefusal() {
+  if (activeSession.value) await useAnotherAccount();
+  refusal.value = "";
+  allWays.value = true;
+  await toPassword();
+}
+
+async function startCompany() {
+  if (!props.discover) return;
+  email.value = queryText("email");
+  if (refusal.value) return;
+  // An app tile at the provider opens this address, and names its connection.
+  const tile = queryText("sso");
+  if (tile && !activeSession.value && (await company({ connectionId: tile })))
+    return;
+  try {
+    host.value = await props.discover({});
+  } catch {
+    // The page still works: the email finds the company.
+  }
+}
+
 // The host app's router guard normally redirects a signed-in visitor before we
 // mount. This covers the cases it cannot: a consumer with no such guard, and a
 // session that only becomes observable after the page has rendered.
 onMounted(async () => {
+  void startCompany();
   // Kratos sends the browser here with `?flow=` when it needs the UI to finish
   // something it started — account linking above all. Adopt that flow instead
   // of starting a fresh one.
@@ -364,6 +559,9 @@ onMounted(async () => {
       }
 
       pendingFlow.value = flow;
+      // Kratos asks for a password here, to link the two.
+      allWays.value = true;
+      step.value = "password";
       oidcProviders.value = socialSignInEnabled.value
         ? getOidcProviders(flow)
         : [];
@@ -414,14 +612,18 @@ async function loadOidcProviders(): Promise<void> {
   }
 }
 
-async function handleProviderSignIn(provider: string): Promise<void> {
-  socialPending.value = provider;
+function returnAddress(): string {
   const from = safeFromQuery(route.query.from);
   const returnTo = new URL(props.socialReturnPath, globalThis.location.origin);
   if (from) returnTo.searchParams.set("from", from);
+  return returnTo.toString();
+}
+
+async function handleProviderSignIn(provider: string): Promise<void> {
+  socialPending.value = provider;
   try {
     await signInWithProvider(provider, {
-      returnTo: returnTo.toString(),
+      returnTo: returnAddress(),
       flow: pendingFlow.value,
       prompt: props.socialPrompt || undefined,
     });

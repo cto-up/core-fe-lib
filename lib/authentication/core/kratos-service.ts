@@ -21,6 +21,7 @@ import axios, {
   type AxiosError,
   type AxiosResponse,
 } from "axios";
+import { SSO_PROVIDER } from "./sso";
 import { getKratosConfig, type SessionTokenStore } from "./kratos-config";
 
 /** Extensible traits object for identity */
@@ -210,6 +211,9 @@ export function providerDisplayName(id: string): string {
  * The social providers a flow offers, derived from the flow itself rather than
  * from app config: a provider that is not configured in kratos.yml produces no
  * node, so no button appears and nothing has to be kept in sync.
+ *
+ * `sso` stands for every company at once and works only with a ticket: it is
+ * never a button of its own.
  */
 export function getOidcProviders(flow: KratosFlow): KratosOidcProvider[] {
   return flow.ui.nodes
@@ -220,7 +224,7 @@ export function getOidcProviders(flow: KratosFlow): KratosOidcProvider[] {
       const value = String(node.attributes?.value ?? "");
       return { value, label: providerDisplayName(value) };
     })
-    .filter((provider) => provider.value !== "");
+    .filter(({ value }) => value !== "" && value !== SSO_PROVIDER);
 }
 
 export interface KratosIdentity {

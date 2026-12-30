@@ -77,6 +77,66 @@ export default {
     linkAccount:
       "You already have an account with {email}. Enter your password once and we'll connect {provider} to it — next time, one click is enough.",
   },
+  sso: {
+    changeEmail: "Change",
+    continue: "Continue",
+    otherWay: "Sign in another way",
+    tooMany: "Too many attempts from your network. Try again in a minute.",
+    unreachable: "We could not reach your organization's sign-in. Try again.",
+    refusedTitle: "We could not sign you in",
+    reference: "Reference for your administrator: {reference}",
+    tryAgain: "Try again",
+    refusals: {
+      sso_start_again:
+        "This sign-in took too long, or was started in another browser. Try again.",
+      sso_no_email:
+        "Your organization's sign-in sent no email address. Your administrator can fix it.",
+      sso_domain_not_allowed:
+        "Your email address is on a domain that your organization has not verified here. Your administrator can add it.",
+      sso_disabled_in_directory:
+        "Your organization has disabled your account. Ask your administrator.",
+      sso_platform_account:
+        "Your account belongs to the platform's own team, and cannot be used this way.",
+      sso_other_person:
+        "This email address belonged to somebody else here. Your administrator can settle it in Single sign-on.",
+      sso_refused_by_provider:
+        "Your organization's sign-in refused. Ask your administrator to give you access to this app.",
+      sso_provider_down:
+        "Your organization's sign-in does not answer. The problem is there, not here. Try again in a few minutes.",
+      sso_answer_refused:
+        "The answer of your organization's sign-in could not be accepted. Your administrator can check the connection.",
+      sso_required:
+        "Your organization asks you to sign in with its own account.",
+      membership_inactive:
+        "An administrator removed your access. Ask them to give it back.",
+      other: "Something went wrong. Try again, or ask your administrator.",
+    },
+    administrator: {
+      sso_kept_out:
+        "Your company directory has this person disabled. Enable them there first.",
+      sso_last_password_keeper:
+        "This is the last person who keeps a password while single sign-on is required. Choose another one first, in Single sign-on.",
+    },
+    renew: {
+      title: "Sign in again",
+      working: "Taking you to your organization's sign-in…",
+      done: "You are signed in. You can close this tab.",
+    },
+    session: {
+      soon: "Your sign-in ends in 1 minute. | Your sign-in ends in {minutes} minutes.",
+      stay: "Stay signed in",
+      hide: "Hide",
+      over: "Your sign-in has ended. What you do is no longer saved.",
+      again: "Sign in again",
+      title: "Sign in again",
+      kept: "Your sign-in has ended. It opens in a new tab; this page stays as it is, and goes on afterwards.",
+      later: "Not now",
+      refusedTitle: "The sign-in did not work",
+      refused:
+        "You came back from your organization's sign-in, and it is still asked for. Try again, or give your administrator this code: sso_required.",
+      signOut: "Sign out",
+    },
+  },
   publicForm: {
     addressUnreachable: "We can't write to this address. Is it spelled right?",
     checkFailed:

@@ -4,7 +4,11 @@
 
 // Configuration
 export { configureKratos } from "./core/kratos-config";
-export type { KratosConfig, SessionTokenStore } from "./core/kratos-config";
+export type {
+  AppSignIn,
+  KratosConfig,
+  SessionTokenStore,
+} from "./core/kratos-config";
 
 // Kratos service
 export {

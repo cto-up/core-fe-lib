@@ -69,6 +69,10 @@ export default {
         title: "E-mail da organização",
         caption: "O endereço de onde saem os seus e-mails",
       },
+      sso: {
+        title: "Início de sessão da empresa",
+        caption: "As contas de empresa da sua equipa",
+      },
       mailSender: {
         title: "Remetente de e-mail",
         caption: "Devoluções e denúncias de spam",

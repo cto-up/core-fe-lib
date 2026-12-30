@@ -78,6 +78,69 @@ export default {
     linkAccount:
       "Sie haben bereits ein Konto mit {email}. Geben Sie einmal Ihr Passwort ein, dann verknüpfen wir {provider} damit — beim nächsten Mal genügt ein Klick.",
   },
+  sso: {
+    changeEmail: "Ändern",
+    continue: "Weiter",
+    otherWay: "Anders anmelden",
+    tooMany:
+      "Zu viele Versuche aus Ihrem Netzwerk. Versuchen Sie es in einer Minute erneut.",
+    unreachable:
+      "Die Anmeldung Ihrer Organisation ist nicht erreichbar. Versuchen Sie es erneut.",
+    refusedTitle: "Die Anmeldung war nicht möglich",
+    reference: "Referenz für Ihren Administrator: {reference}",
+    tryAgain: "Erneut versuchen",
+    refusals: {
+      sso_start_again:
+        "Diese Anmeldung hat zu lange gedauert oder wurde in einem anderen Browser begonnen. Versuchen Sie es erneut.",
+      sso_no_email:
+        "Die Anmeldung Ihrer Organisation hat keine E-Mail-Adresse gesendet. Ihr Administrator kann das beheben.",
+      sso_domain_not_allowed:
+        "Ihre E-Mail-Adresse gehört zu einer Domain, die Ihre Organisation hier nicht bestätigt hat. Ihr Administrator kann sie hinzufügen.",
+      sso_disabled_in_directory:
+        "Ihre Organisation hat Ihr Konto deaktiviert. Wenden Sie sich an Ihren Administrator.",
+      sso_platform_account:
+        "Ihr Konto gehört zum Team der Plattform und kann so nicht verwendet werden.",
+      sso_other_person:
+        "Diese E-Mail-Adresse gehörte hier einer anderen Person. Ihr Administrator kann das unter Unternehmensanmeldung klären.",
+      sso_refused_by_provider:
+        "Die Anmeldung Ihrer Organisation hat abgelehnt. Bitten Sie Ihren Administrator um Zugang zu dieser App.",
+      sso_provider_down:
+        "Die Anmeldung Ihrer Organisation antwortet nicht. Das Problem liegt dort, nicht hier. Versuchen Sie es in einigen Minuten erneut.",
+      sso_answer_refused:
+        "Die Antwort der Anmeldung Ihrer Organisation konnte nicht angenommen werden. Ihr Administrator kann die Verbindung prüfen.",
+      sso_required:
+        "Ihre Organisation verlangt die Anmeldung mit ihrem eigenen Konto.",
+      membership_inactive:
+        "Ein Administrator hat Ihren Zugang entfernt. Bitten Sie ihn, ihn wiederherzustellen.",
+      other:
+        "Etwas ist schiefgelaufen. Versuchen Sie es erneut oder fragen Sie Ihren Administrator.",
+    },
+    administrator: {
+      sso_kept_out:
+        "Das Verzeichnis Ihres Unternehmens hat diese Person deaktiviert. Aktivieren Sie sie zuerst dort.",
+      sso_last_password_keeper:
+        "Das ist die letzte Person mit Passwort, während die Unternehmensanmeldung verlangt wird. Wählen Sie zuerst eine andere, unter Unternehmensanmeldung.",
+    },
+    renew: {
+      title: "Erneut anmelden",
+      working: "Wir öffnen die Anmeldung Ihrer Organisation…",
+      done: "Sie sind angemeldet. Sie können diesen Tab schließen.",
+    },
+    session: {
+      soon: "Ihre Anmeldung endet in 1 Minute. | Ihre Anmeldung endet in {minutes} Minuten.",
+      stay: "Angemeldet bleiben",
+      hide: "Ausblenden",
+      over: "Ihre Anmeldung ist beendet. Was Sie tun, wird nicht mehr gespeichert.",
+      again: "Erneut anmelden",
+      title: "Erneut anmelden",
+      kept: "Ihre Anmeldung ist beendet. Sie öffnet sich in einem neuen Tab; diese Seite bleibt, wie sie ist, und läuft danach weiter.",
+      later: "Nicht jetzt",
+      refusedTitle: "Die Anmeldung hat nicht funktioniert",
+      refused:
+        "Sie sind von der Anmeldung Ihrer Organisation zurück, und sie wird weiterhin verlangt. Versuchen Sie es erneut oder geben Sie Ihrem Administrator diesen Code: sso_required.",
+      signOut: "Abmelden",
+    },
+  },
   publicForm: {
     addressUnreachable:
       "An diese Adresse können wir nicht schreiben. Ist sie richtig geschrieben?",

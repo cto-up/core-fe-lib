@@ -582,6 +582,7 @@ export default {
       agent: "Agent",
       voice: "Voix",
       job: "Tâche",
+      scim: "Annuaire de l'entreprise",
       unknown: "Inconnu",
     },
   },

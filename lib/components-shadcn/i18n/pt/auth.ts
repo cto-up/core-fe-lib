@@ -77,6 +77,68 @@ export default {
     linkAccount:
       "Já tem uma conta com {email}. Introduza a sua palavra-passe uma vez e ligaremos o {provider} — da próxima vez basta um clique.",
   },
+  sso: {
+    changeEmail: "Alterar",
+    continue: "Continuar",
+    otherWay: "Iniciar sessão de outra forma",
+    tooMany:
+      "Demasiadas tentativas a partir da sua rede. Tente de novo dentro de um minuto.",
+    unreachable:
+      "Não foi possível contactar o início de sessão da sua organização. Tente de novo.",
+    refusedTitle: "Não foi possível iniciar a sua sessão",
+    reference: "Referência para o seu administrador: {reference}",
+    tryAgain: "Tentar de novo",
+    refusals: {
+      sso_start_again:
+        "Este início de sessão demorou demasiado ou começou noutro navegador. Tente de novo.",
+      sso_no_email:
+        "O início de sessão da sua organização não enviou nenhum endereço de email. O seu administrador pode corrigi-lo.",
+      sso_domain_not_allowed:
+        "O seu endereço de email está num domínio que a sua organização não verificou aqui. O seu administrador pode adicioná-lo.",
+      sso_disabled_in_directory:
+        "A sua organização desativou a sua conta. Fale com o seu administrador.",
+      sso_platform_account:
+        "A sua conta pertence à equipa da plataforma e não pode ser usada assim.",
+      sso_other_person:
+        "Este endereço de email pertencia aqui a outra pessoa. O seu administrador pode resolver em Início de sessão da empresa.",
+      sso_refused_by_provider:
+        "O início de sessão da sua organização recusou. Peça ao seu administrador acesso a esta aplicação.",
+      sso_provider_down:
+        "O início de sessão da sua organização não responde. O problema está lá, não aqui. Tente de novo dentro de alguns minutos.",
+      sso_answer_refused:
+        "A resposta do início de sessão da sua organização não pôde ser aceite. O seu administrador pode verificar a ligação.",
+      sso_required:
+        "A sua organização pede que inicie sessão com a conta dela.",
+      membership_inactive:
+        "Um administrador retirou o seu acesso. Peça-lhe que o devolva.",
+      other: "Algo correu mal. Tente de novo ou fale com o seu administrador.",
+    },
+    administrator: {
+      sso_kept_out:
+        "O diretório da sua empresa desativou esta pessoa. Ative-a primeiro lá.",
+      sso_last_password_keeper:
+        "É a última pessoa que mantém uma palavra-passe enquanto o início de sessão da empresa é obrigatório. Escolha primeiro outra, em Início de sessão da empresa.",
+    },
+    renew: {
+      title: "Inicie sessão de novo",
+      working: "A abrir o início de sessão da sua organização…",
+      done: "Sessão iniciada. Pode fechar este separador.",
+    },
+    session: {
+      soon: "A sua sessão termina dentro de 1 minuto. | A sua sessão termina dentro de {minutes} minutos.",
+      stay: "Continuar com sessão iniciada",
+      hide: "Ocultar",
+      over: "A sua sessão terminou. O que fizer já não é guardado.",
+      again: "Iniciar sessão de novo",
+      title: "Inicie sessão de novo",
+      kept: "A sua sessão terminou. O início de sessão abre num novo separador; esta página fica como está e continua depois.",
+      later: "Agora não",
+      refusedTitle: "O início de sessão não funcionou",
+      refused:
+        "Voltou do início de sessão da sua organização, e este continua a ser pedido. Tente de novo ou dê este código ao seu administrador: sso_required.",
+      signOut: "Terminar sessão",
+    },
+  },
   publicForm: {
     addressUnreachable:
       "Não podemos escrever para este endereço. Está escrito corretamente?",

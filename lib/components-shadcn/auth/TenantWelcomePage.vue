@@ -63,6 +63,7 @@
           :continue-path="continuePath"
           :social-return-path="socialReturnPath"
           :social-prompt="socialPrompt"
+          :discover="discover"
         />
 
         <p
@@ -121,6 +122,7 @@ import { useAppStore } from "../stores/app-store";
 import { useTenant } from "../../authentication/vue";
 import LanguageSwitcher from "../primitives/LanguageSwitcher.vue";
 import ThemeSwitch from "../primitives/ThemeSwitch.vue";
+import type { SsoDiscover } from "../../authentication/core/sso";
 import SigninForm from "./SigninForm.vue";
 
 /**
@@ -143,6 +145,8 @@ const props = defineProps<{
   /** Linked under the form when set; OAuth app verification wants both on the home page. */
   privacyPath?: string;
   termsPath?: string;
+  /** See SigninForm's prop of the same name. */
+  discover?: SsoDiscover;
 }>();
 
 const { t, te } = useI18n();

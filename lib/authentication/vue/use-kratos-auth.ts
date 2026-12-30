@@ -12,6 +12,7 @@ import { useUserStore } from "core-fe-lib/stores/user-store";
 import { updateUserFromSession } from "./kratos-update-user";
 import { classifyAuthResponse } from "../core/auth-outcome";
 import { safeRedirectTarget } from "../core/safe-redirect";
+import { ssoSignOut } from "../core/sso";
 import {
   kratosService,
   type KratosSession,
@@ -19,6 +20,7 @@ import {
   type KratosFlowNode,
   type PasswordLoginFlowData,
 } from "../core/kratos-service";
+import { appSignIn } from "../core/kratos-config";
 import {
   isKratosErrorId,
   KratosErrorIds,
@@ -41,6 +43,12 @@ export interface SignInWithProviderOptions {
    * re-authentication.
    */
   prompt?: string;
+  /** The ticket of a company sign-in: which connection, for this browser. */
+  ticket?: string;
+  /** Sign in again while a session is live, without signing out first. */
+  refresh?: boolean;
+  /** The organization that signs in, for a native app not yet on it. */
+  subdomain?: string;
 }
 
 /** POST a set of fields as a top-level navigation, the way a `<form>` would. */
@@ -292,8 +300,25 @@ export const useKratosAuth = () => {
     provider: string,
     options: SignInWithProviderOptions = {}
   ): Promise<void> {
-    const { returnTo, flow: existingFlow, prompt } = options;
+    const {
+      returnTo,
+      flow: existingFlow,
+      prompt,
+      ticket,
+      refresh = false,
+      subdomain,
+    } = options;
     try {
+      const app = appSignIn();
+      if (app) {
+        const page = returnTo ? new URL(returnTo) : null;
+        await app.start(provider, {
+          ticket,
+          subdomain,
+          returnTo: page ? page.pathname + page.search : undefined,
+        });
+        return;
+      }
       userStore.setIsLoading(true);
 
       let flow: KratosFlow;
@@ -303,7 +328,7 @@ export const useKratosAuth = () => {
         flow = existingFlow;
       } else {
         try {
-          flow = await kratosService.initLoginFlow(false, returnTo);
+          flow = await kratosService.initLoginFlow(refresh, returnTo);
         } catch (error: unknown) {
           if (
             !isKratosErrorId(error, KratosErrorIds.SESSION_ALREADY_AVAILABLE)
@@ -330,9 +355,10 @@ export const useKratosAuth = () => {
         provider,
         // Dotted name on purpose: Kratos decodes form fields into the nested
         // `upstream_parameters` object its schema declares, the same way
-        // `traits.email` works. It allows only login_hint / hd / prompt /
-        // auth_type and drops anything else.
+        // `traits.email` works. It allows login_hint / hd / prompt /
+        // auth_type / acr_values and drops anything else.
         ...(prompt ? { "upstream_parameters.prompt": prompt } : {}),
+        ...(ticket ? { "upstream_parameters.acr_values": ticket } : {}),
       });
     } catch (error: unknown) {
       userStore.setIsLoading(false);
@@ -423,6 +449,7 @@ export const useKratosAuth = () => {
       console.warn("Logout failed while switching account:", error);
     }
     await updateUserFromSession(null);
+    ssoSignOut.note();
   }
 
   async function signMeOut(
@@ -432,6 +459,7 @@ export const useKratosAuth = () => {
       userStore.setIsLoading(true);
       await kratosService.logout();
       await updateUserFromSession(null);
+      ssoSignOut.note();
       void router.push(
         redirectQuery
           ? { name: "signin", query: redirectQuery }

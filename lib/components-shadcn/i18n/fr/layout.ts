@@ -80,6 +80,10 @@ export default {
         title: "E-mail de l’organisation",
         caption: "L’adresse d’où partent vos e-mails",
       },
+      sso: {
+        title: "Connexion d’entreprise",
+        caption: "Les comptes d’entreprise de vos équipes",
+      },
       mailSender: {
         title: "Expéditeur des e-mails",
         caption: "Adresses refusées et signalements",

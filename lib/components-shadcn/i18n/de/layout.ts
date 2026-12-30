@@ -69,6 +69,10 @@ export default {
         title: "E-Mail der Organisation",
         caption: "Die Adresse, von der Ihre E-Mails gesendet werden",
       },
+      sso: {
+        title: "Unternehmensanmeldung",
+        caption: "Die Firmenkonten Ihrer Leute",
+      },
       mailSender: {
         title: "E-Mail-Absender",
         caption: "Unzustellbare und als Spam gemeldete E-Mails",

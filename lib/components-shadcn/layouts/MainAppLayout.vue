@@ -426,6 +426,16 @@ const defaultTrailingSections = (): SidebarMenuSection[] => {
           },
         ]
       : []),
+    ...(router.hasRoute("sso-settings")
+      ? [
+          {
+            title: t("layout.navigation.admin.sso.title"),
+            caption: t("layout.navigation.admin.sso.caption"),
+            icon: "key",
+            link: "/admin/sso",
+          },
+        ]
+      : []),
     {
       title: t("layout.navigation.admin.dataProtection.title"),
       caption: t("layout.navigation.admin.dataProtection.caption"),

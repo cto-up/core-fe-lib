@@ -80,6 +80,10 @@ export default {
         title: "Organization email",
         caption: "The address your email leaves from",
       },
+      sso: {
+        title: "Single sign-on",
+        caption: "Your people's company accounts",
+      },
       mailSender: {
         title: "Email sender",
         caption: "Bounces and spam reports",

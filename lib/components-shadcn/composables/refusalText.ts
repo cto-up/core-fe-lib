@@ -54,6 +54,9 @@ export function refusalText(error: unknown, i18n: RefusalI18n): string | null {
       });
     case "invalid_text":
       return t("common.errors.hiddenCharacter");
+    case "sso_kept_out":
+    case "sso_last_password_keeper":
+      return t(`auth.sso.administrator.${body.code}`);
     default:
       return null;
   }

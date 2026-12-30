@@ -573,6 +573,7 @@ export default {
       agent: "Agent",
       voice: "Voice",
       job: "Job",
+      scim: "Company directory",
       unknown: "Unknown",
     },
   },

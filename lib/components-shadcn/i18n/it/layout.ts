@@ -69,6 +69,10 @@ export default {
         title: "Email dell’organizzazione",
         caption: "L’indirizzo da cui partono le email",
       },
+      sso: {
+        title: "Accesso aziendale",
+        caption: "Gli account aziendali del suo team",
+      },
       mailSender: {
         title: "Mittente email",
         caption: "Indirizzi respinti e segnalazioni di spam",

@@ -64,26 +64,36 @@ const { getCurrentSession, clearSession } = useKratosAuth();
 
 type State = "working" | "denied" | "failed";
 const state = ref<State>("working");
+/** Why the company's sign-in was refused (platform ADR 105). */
+const refusal = ref("");
+const refusalText = computed(() => {
+  const key = `auth.sso.refusals.${refusal.value}`;
+  return refusal.value && te(key) ? t(key) : "";
+});
 
 const heading = computed(() =>
   state.value === "working"
     ? tf("working.title", "Finishing sign-in")
-    : state.value === "denied"
-      ? tf("denied.title", "This space is invite-only")
-      : tf("failed.title", "We couldn't finish signing you in")
+    : refusalText.value
+      ? t("auth.sso.refusedTitle")
+      : state.value === "denied"
+        ? tf("denied.title", "This space is invite-only")
+        : tf("failed.title", "We couldn't finish signing you in")
 );
 const message = computed(() =>
   state.value === "working"
     ? tf("working.body", "Setting up your account…")
-    : state.value === "denied"
-      ? tf(
-          "denied.body",
-          "Your account signed in, but this space doesn't accept self-service sign-ups. Ask an administrator for an invitation."
-        )
-      : tf(
-          "failed.body",
-          "Your account was created, but we couldn't connect it to this space. Please try again in a moment."
-        )
+    : refusalText.value
+      ? refusalText.value
+      : state.value === "denied"
+        ? tf(
+            "denied.body",
+            "Your account signed in, but this space doesn't accept self-service sign-ups. Ask an administrator for an invitation."
+          )
+        : tf(
+            "failed.body",
+            "Your account was created, but we couldn't connect it to this space. Please try again in a moment."
+          )
 );
 
 function safeDestination(): string {
@@ -101,6 +111,7 @@ onMounted(async () => {
     await AuthService.completeSocialSignIn();
   } catch (error) {
     const status = error instanceof ApiError ? error.status : 0;
+    refusal.value = error instanceof ApiError ? String(error.body?.code) : "";
     // 403 is the tenant saying "no self-service signup here" — a decision, not
     // a fault. Anything else is ours, and leaving the user on a page that says
     // so beats bouncing them into an app that will 401 on every call.

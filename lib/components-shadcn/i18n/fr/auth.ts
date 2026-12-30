@@ -80,6 +80,69 @@ export default {
     linkAccount:
       "Vous avez déjà un compte avec {email}. Saisissez votre mot de passe une fois et nous y rattacherons {provider} — la prochaine fois, un clic suffira.",
   },
+  sso: {
+    changeEmail: "Modifier",
+    continue: "Continuer",
+    otherWay: "Se connecter autrement",
+    tooMany:
+      "Trop de tentatives depuis votre réseau. Réessayez dans une minute.",
+    unreachable:
+      "La connexion de votre organisation est injoignable. Réessayez.",
+    refusedTitle: "Nous n'avons pas pu vous connecter",
+    reference: "Référence pour votre administrateur : {reference}",
+    tryAgain: "Réessayer",
+    refusals: {
+      sso_start_again:
+        "Cette connexion a pris trop de temps, ou a commencé dans un autre navigateur. Réessayez.",
+      sso_no_email:
+        "La connexion de votre organisation n'a envoyé aucune adresse e-mail. Votre administrateur peut corriger cela.",
+      sso_domain_not_allowed:
+        "Votre adresse e-mail est sur un domaine que votre organisation n'a pas vérifié ici. Votre administrateur peut l'ajouter.",
+      sso_disabled_in_directory:
+        "Votre organisation a désactivé votre compte. Contactez votre administrateur.",
+      sso_platform_account:
+        "Votre compte est celui d'un membre de l'équipe de la plateforme, et ne peut pas servir ainsi.",
+      sso_other_person:
+        "Cette adresse e-mail appartenait à quelqu'un d'autre ici. Votre administrateur peut régler cela dans Connexion d'entreprise.",
+      sso_refused_by_provider:
+        "La connexion de votre organisation a refusé. Demandez à votre administrateur l'accès à cette application.",
+      sso_provider_down:
+        "La connexion de votre organisation ne répond pas. Le problème est là-bas, pas ici. Réessayez dans quelques minutes.",
+      sso_answer_refused:
+        "La réponse de la connexion de votre organisation n'a pas pu être acceptée. Votre administrateur peut vérifier la connexion.",
+      sso_required:
+        "Votre organisation vous demande de vous connecter avec son propre compte.",
+      membership_inactive:
+        "Un administrateur a retiré votre accès. Demandez-lui de le rendre.",
+      other:
+        "Un problème est survenu. Réessayez, ou contactez votre administrateur.",
+    },
+    administrator: {
+      sso_kept_out:
+        "L'annuaire de votre entreprise a désactivé cette personne. Réactivez-la d'abord là-bas.",
+      sso_last_password_keeper:
+        "C'est la dernière personne qui garde un mot de passe alors que la connexion d'entreprise est obligatoire. Choisissez-en une autre d'abord, dans Connexion d'entreprise.",
+    },
+    renew: {
+      title: "Reconnectez-vous",
+      working: "Nous ouvrons la connexion de votre organisation…",
+      done: "Vous êtes connecté. Vous pouvez fermer cet onglet.",
+    },
+    session: {
+      soon: "Votre connexion se termine dans 1 minute. | Votre connexion se termine dans {minutes} minutes.",
+      stay: "Rester connecté",
+      hide: "Masquer",
+      over: "Votre connexion est terminée. Ce que vous faites n'est plus enregistré.",
+      again: "Se reconnecter",
+      title: "Reconnectez-vous",
+      kept: "Votre connexion est terminée. Elle s'ouvre dans un nouvel onglet ; cette page reste telle quelle, et reprend ensuite.",
+      later: "Plus tard",
+      refusedTitle: "La connexion n'a pas fonctionné",
+      refused:
+        "Vous êtes revenu de la connexion de votre organisation, et elle est toujours demandée. Réessayez, ou donnez ce code à votre administrateur : sso_required.",
+      signOut: "Se déconnecter",
+    },
+  },
   publicForm: {
     addressUnreachable:
       "Nous ne pouvons pas écrire à cette adresse. Est-elle bien écrite ?",
