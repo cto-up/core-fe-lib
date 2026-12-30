@@ -37,6 +37,14 @@ describe("Markdown round trip", () => {
   });
 });
 
+it("keeps a template's variable in a link", () => {
+  const md = "Last time: [the page](/kb/p/{{previous-page}})";
+  expect(roundTrip(md)).toBe(md);
+  expect(roundTrip("[a](/kb/p/%7B%7Bprevious-page%7D%7D)")).toBe(
+    "[a](/kb/p/{{previous-page}})"
+  );
+});
+
 describe("toMarkdown", () => {
   it("keeps one marker across neighbouring text and puts spaces outside it", () => {
     expect(

@@ -225,6 +225,11 @@ function isEmptyParagraph(node: JSONContent): boolean {
 
 const md = markdownit({ html: false, linkify: false });
 
+// markdown-it encodes a link's braces: a template's {{variable}} would no longer
+// be one.
+const keepVariables = (href: string) =>
+  href.replace(/%7B%7B([a-z][a-z-]*)%7D%7D/gi, "{{$1}}");
+
 /**
  * fromMarkdown parses Markdown into an editor document (editor.setContent).
  * ownsImage says which image addresses the host stores: those are image nodes
@@ -413,7 +418,7 @@ function inlineNodes(
       case "link_open":
         marks.push({
           type: "link",
-          attrs: { href: tok.attrGet("href") ?? "" },
+          attrs: { href: keepVariables(tok.attrGet("href") ?? "") },
         });
         break;
       case "strong_close":
