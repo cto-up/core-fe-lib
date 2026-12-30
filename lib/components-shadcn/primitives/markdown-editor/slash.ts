@@ -218,7 +218,7 @@ export function useSlashMenu(items: () => SlashItem[]) {
       "￼"
     );
     const q =
-      empty && $from.parent.type.name !== "codeBlock"
+      empty && !["codeBlock", "templateHint"].includes($from.parent.type.name)
         ? slashQuery(before)
         : null;
     if (q === null) {

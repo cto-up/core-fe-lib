@@ -338,6 +338,7 @@ import {
   Check,
   CircleHelp,
   Code2,
+  Heading,
   Heading2,
   Heading3,
   List,
@@ -355,6 +356,7 @@ import {
   Image as ImageIcon,
   Plus,
   Rows3,
+  Sparkles,
   Table as TableIcon,
   Trash2,
 } from "lucide-vue-next";
@@ -376,7 +378,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { fromMarkdown, hintLine, toMarkdown } from "../../markdown";
+import { fromMarkdown, toMarkdown } from "../../markdown";
 import CodeBlockView from "./markdown-editor/CodeBlockView.vue";
 import RawMarkdownView from "./markdown-editor/RawMarkdownView.vue";
 import SlashMenu from "./markdown-editor/SlashMenu.vue";
@@ -395,6 +397,11 @@ import {
 } from "./markdown-editor/formula";
 import { pasteTables, type PasteHooks } from "./markdown-editor/paste-table";
 import { emptyLineHint, sectionHints } from "./markdown-editor/hint";
+import {
+  templateExtensions,
+  toggleSectionAi,
+  type TemplateVariable,
+} from "./markdown-editor/template";
 import {
   BlockKeys,
   TURN_KINDS,
@@ -458,10 +465,13 @@ const props = defineProps({
   },
   // Markdown mode: a Visual | Markdown switch to edit the raw source.
   rawToggle: { type: Boolean, default: false },
-  // Markdown mode, for whoever writes a template: a {{hint: words}} line shows
-  // as written, to be edited, and "/" offers one. Elsewhere it is grey words
-  // shown while its section is empty.
-  hintsAsText: { type: Boolean, default: false },
+  // Markdown mode, for whoever writes a page template: its hints, the values
+  // its pages are filled with and what AI notes may write show as objects, and
+  // "/" offers them. The Markdown keeps their codes.
+  template: {
+    type: Object as PropType<{ variables: TemplateVariable[] } | null>,
+    default: null,
+  },
   // A selector to render the ? and Visual | Markdown controls into, such as
   // a page's top bar; they then show as icons. Empty keeps them above the text.
   controlsTo: { type: String, default: "" },
@@ -520,7 +530,7 @@ const { t } = useI18n();
 const slashMenu = useSlashMenu(() => [
   ...(editor.value?.isActive("table") ? tableItems() : []),
   ...formatSlashItems(t, t("editor.slash.format")),
-  ...hintSlashItems.value,
+  ...templateSlashItems.value,
   ...starterItems.value,
   ...imageSlashItems.value,
   ...props.slashItems,
@@ -556,30 +566,37 @@ function tableItems(): SlashItem[] {
   );
   return items.sort((a, b) => firstInTable(a) - firstInTable(b));
 }
-const hintSlashItems = computed<SlashItem[]>(() =>
-  props.hintsAsText
-    ? [
-        {
-          key: "hint",
-          label: t("editor.slash.hint"),
-          icon: MessageSquareText,
-          group: t("editor.slash.format"),
-          keywords: ["prompt", "note", "help"],
-          run: (e, range) => {
-            const words = t("editor.slash.hintWords");
-            const line = hintLine(words);
-            const from = range.from + line.indexOf(words);
-            e.chain()
-              .focus()
-              .deleteRange(range)
-              .insertContent({ type: "text", text: line })
-              .setTextSelection({ from, to: from + words.length })
-              .run();
-          },
-        },
-      ]
-    : []
-);
+// In a template: a hint, and what AI notes may do. The host's slashItems add
+// what a page is filled with.
+const templateSlashItems = computed<SlashItem[]>(() => {
+  if (!props.template) return [];
+  const item = (
+    key: string,
+    icon: Component,
+    keywords: string[],
+    run: (e: Editor) => void
+  ): SlashItem => ({
+    key,
+    label: t(`editor.template.menu.${key}`),
+    icon,
+    group: t("editor.template.group"),
+    keywords,
+    run: (e, range) => {
+      e.chain().focus().deleteRange(range).run();
+      run(e as Editor);
+    },
+  });
+  return [
+    item("hint", MessageSquareText, ["prompt", "note", "help"], (e) =>
+      e.chain().focus().setNode("templateHint").run()
+    ),
+    item("aiSwitch", Sparkles, ["ai", "notes"], (e) => toggleSectionAi(e)),
+    item("noHeadings", Heading, ["ai", "notes"], (e) => {
+      if (e.state.doc.firstChild?.type.name !== "templateNoHeadings")
+        e.commands.insertContentAt(0, { type: "templateNoHeadings" });
+    }),
+  ];
+});
 const starterItems = computed<SlashItem[]>(() =>
   props.tableStarters.map((s) => ({
     key: s.key,
@@ -642,8 +659,22 @@ function pickImages(e: Event) {
   uploads.pick(input.files);
   input.value = "";
 }
+const templateWords = () => ({
+  hint: t("editor.template.hint"),
+  hintPlaceholder: t("editor.template.hintPlaceholder"),
+  addHint: t("editor.template.addHint"),
+  aiOn: t("editor.template.aiOn"),
+  aiOff: t("editor.template.aiOff"),
+  aiSwitch: (heading: string) => t("editor.template.aiSwitch", { heading }),
+  aiAbout: t("editor.template.aiAbout"),
+  noHeadings: t("editor.template.noHeadings"),
+  remove: t("editor.template.remove"),
+  unknown: t("editor.template.unknown"),
+});
 const parse = (text: string) =>
-  fromMarkdown(text, props.images?.owns, { hintsAsText: props.hintsAsText });
+  fromMarkdown(text, props.images?.owns, {
+    variables: props.template?.variables.map((v) => v.name),
+  });
 // While the caret is in a table, the toolbar's Table menu changes its shape,
 // each action in words (office#181).
 const boxedTableActions = computed(() => {
@@ -965,7 +996,12 @@ onMounted(() => {
             ? [emptyLineHint(() => t("editor.slashHint"))]
             : []),
           ...(props.blockHandles ? [BlockKeys] : []),
-          sectionHints,
+          ...(props.template
+            ? templateExtensions(
+                () => props.template?.variables ?? [],
+                templateWords
+              )
+            : [sectionHints]),
           linkOpening(() => props.resolveLink),
           ...(props.images ? [imageNode(props.images), uploads.extension] : []),
           Table,
@@ -1093,7 +1129,89 @@ defineExpose({ editor });
 .ProseMirror .md-hint-gone {
   display: none;
 }
-.ProseMirror .md-hint-line {
+/* A page template's objects: hints, values, AI notes' switches. */
+.ProseMirror .md-template-hint {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.25rem 0.625rem;
+  border: 1px dashed hsl(var(--border));
+  border-radius: 0.375rem;
+  color: hsl(var(--muted-foreground));
+}
+.ProseMirror .md-template-hint::before {
+  content: attr(data-label);
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.ProseMirror .md-template-hint[data-placeholder]::after {
+  content: attr(data-placeholder);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.md-variable {
+  border-radius: 0.375rem;
+  padding: 0.05em 0.4em;
+  background: hsl(var(--primary) / 0.1);
+  white-space: nowrap;
+}
+.md-variable.ProseMirror-selectednode,
+.md-template-rule.ProseMirror-selectednode {
+  outline: 2px solid hsl(var(--ring));
+}
+.md-variable-link {
+  border-radius: 0.375rem;
+  background: hsl(var(--primary) / 0.1);
+}
+.md-variable-unknown {
+  text-decoration: underline wavy hsl(var(--error));
+  text-underline-offset: 3px;
+}
+.md-section-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0.5rem;
+}
+.md-section-tools button,
+.md-template-rule button {
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: hsl(var(--muted-foreground));
+}
+.md-section-tools button {
+  border: 1px solid hsl(var(--border));
+}
+.md-ai-switch[aria-checked="false"] {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+.md-section-tools button:hover,
+.md-template-rule button:hover {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+.md-section-tools button:focus-visible,
+.md-template-rule button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+}
+@media (pointer: coarse) {
+  .md-section-tools button,
+  .md-template-rule button {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+  }
+}
+.md-template-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
   color: hsl(var(--muted-foreground));
 }
 </style>

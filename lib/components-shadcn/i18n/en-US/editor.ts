@@ -60,9 +60,27 @@ export default {
     quote: "Quote",
     codeBlock: "Code block",
     divider: "Divider",
-    hint: "Hint",
-    hintWords: "What to write here",
     none: "No match",
+  },
+  template: {
+    group: "In a template",
+    menu: {
+      hint: "Hint",
+      aiSwitch: "AI notes write in this section: on or off",
+      noHeadings: "AI notes add no heading",
+    },
+    hint: "Hint",
+    hintPlaceholder: "What to write here",
+    addHint: "+ Add a hint",
+    aiOn: "✦ AI notes write here",
+    aiOff: "People only",
+    aiSwitch: "AI notes write in “{heading}”",
+    aiAbout:
+      "Turn it off to keep this section for people: AI notes never write in it.",
+    noHeadings: "AI notes add no heading of their own to this page.",
+    remove: "Remove",
+    unknown:
+      "Not known here: the page will show it as written. Type / to pick one.",
   },
   tips: {
     title: "How to write",

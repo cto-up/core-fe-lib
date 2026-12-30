@@ -60,9 +60,27 @@ export default {
     quote: "Citation",
     codeBlock: "Bloc de code",
     divider: "Séparateur",
-    hint: "Indication",
-    hintWords: "Ce qu'il faut écrire ici",
     none: "Aucun résultat",
+  },
+  template: {
+    group: "Dans un modèle",
+    menu: {
+      hint: "Indication",
+      aiSwitch: "Les notes IA écrivent dans cette section : oui ou non",
+      noHeadings: "Les notes IA n'ajoutent pas de titre",
+    },
+    hint: "Indication",
+    hintPlaceholder: "Ce qu'il faut écrire ici",
+    addHint: "+ Ajouter une indication",
+    aiOn: "✦ Les notes IA écrivent ici",
+    aiOff: "Réservé aux personnes",
+    aiSwitch: "Les notes IA écrivent dans « {heading} »",
+    aiAbout:
+      "Désactivez pour réserver cette section aux personnes : les notes IA n'y écrivent jamais.",
+    noHeadings: "Les notes IA n'ajoutent aucun titre à cette page.",
+    remove: "Retirer",
+    unknown:
+      "Inconnu ici : la page l'affichera tel quel. Tapez / pour en choisir un.",
   },
   tips: {
     title: "Comment écrire",

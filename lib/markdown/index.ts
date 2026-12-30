@@ -4,6 +4,14 @@ import type { JSONContent } from "@tiptap/core";
 import { formulaText, linkCells, tableRows } from "./table-doc";
 import { readFormula } from "./table-formula";
 import { hintLine, hintOf } from "./hints";
+import {
+  AI_NO_HEADINGS,
+  AI_OFF,
+  isolateMarks,
+  placeMark,
+  variableText,
+  withVariables,
+} from "./template";
 
 export { hintLine, hintOf } from "./hints";
 
@@ -88,7 +96,9 @@ function inline(nodes: JSONContent[] = [], inTable = false): string {
       out += OPEN[m.type](m);
       open.push(m);
     }
-    if (image) {
+    if (node.type === "templateVariable")
+      out += variableText(String(node.attrs?.name));
+    else if (image) {
       const alt = String(node.attrs?.alt ?? "").replace(/\s+/g, " ");
       out += `![${escapeText(alt, inTable)}](${String(node.attrs?.src ?? "")})`;
     } else if (formula) out += formulaText(node);
@@ -130,8 +140,16 @@ function block(node: JSONContent): string {
       if (text !== null && hintOf(text)) return text.trim();
       return escapeBlockStart(inline(kids));
     }
-    case "heading":
-      return `${"#".repeat(Number(node.attrs?.level ?? 1))} ${inline(kids)}`;
+    case "heading": {
+      const line = `${"#".repeat(Number(node.attrs?.level ?? 1))} ${inline(kids)}`;
+      return node.attrs?.aiOff ? `${line}\n${AI_OFF}` : line;
+    }
+    case "templateHint": {
+      const words = (paragraphText(node) ?? "").trim();
+      return words ? hintLine(words) : "";
+    }
+    case "templateNoHeadings":
+      return AI_NO_HEADINGS;
     case "codeBlock": {
       const text = kids.map((k) => k.text ?? "").join("");
       return `\`\`\`${String(node.attrs?.language ?? "")}\n${text}\n\`\`\``;
@@ -234,15 +252,16 @@ const keepVariables = (href: string) =>
  * fromMarkdown parses Markdown into an editor document (editor.setContent).
  * ownsImage says which image addresses the host stores: those are image nodes
  * and one on another site stays a link, so reading a page never loads a third party's
- * file. Without it an image is its alt text. hintsAsText keeps a hint a line of
- * text, for whoever writes the template.
+ * file. Without it an image is its alt text. variables are those of a page
+ * template: given, what only a template holds is what its editor shows
+ * (template.ts).
  */
 export function fromMarkdown(
   markdown: string,
   ownsImage?: (url: string) => boolean,
-  { hintsAsText = false }: { hintsAsText?: boolean } = {}
+  { variables }: { variables?: readonly string[] } = {}
 ): JSONContent {
-  const tokens = md.parse(markdown, {});
+  const tokens = md.parse(variables ? isolateMarks(markdown) : markdown, {});
   const root: JSONContent = { type: "doc", content: [] };
   const stack: JSONContent[] = [root];
   const top = () => stack[stack.length - 1];
@@ -332,14 +351,27 @@ export function fromMarkdown(
         add({ type: "horizontalRule" });
         break;
       case "inline": {
-        const hint = stack.length === 2 && !inTable && hintOf(tok.content);
-        if (hint && top().type === "paragraph") {
-          if (hintsAsText)
-            top().content = [{ type: "text", text: tok.content.trim() }];
+        const line =
+          stack.length === 2 && top().type === "paragraph" ? tok.content : "";
+        const hint = hintOf(line);
+        if (hint) {
+          if (variables)
+            Object.assign(top(), {
+              type: "templateHint",
+              content: [{ type: "text", text: hint }],
+            });
           else top().attrs = { hint };
           break;
         }
-        const content = inlineNodes(tok.children ?? [], ownsImage, inTable);
+        if (variables && line && placeMark(root, line)) break;
+        const inlines = inlineNodes(tok.children ?? [], ownsImage, inTable);
+        const content = variables
+          ? inlines.flatMap((n) =>
+              n.type === "text" && !n.marks?.some((m) => m.type === "code")
+                ? withVariables(n, variables)
+                : [n]
+            )
+          : inlines;
         if (content.length) (top().content ??= []).push(...content);
         break;
       }

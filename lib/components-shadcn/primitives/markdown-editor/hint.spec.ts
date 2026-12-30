@@ -11,10 +11,10 @@ afterEach(() => {
   editor = undefined;
 });
 
-function open(markdown: string, hintsAsText = false) {
+function open(markdown: string) {
   editor = new Editor({
     extensions: [StarterKit, emptyLineHint(() => "Type /"), sectionHints],
-    content: fromMarkdown(markdown, undefined, { hintsAsText }),
+    content: fromMarkdown(markdown),
   });
   return editor;
 }
@@ -81,11 +81,5 @@ describe("section hints", () => {
       expect(
         words(open(`## News\n\n{{hint: N}}\n\n${more}\n\n## Topics`))
       ).toEqual([]);
-  });
-
-  it("are text to edit in a template", () => {
-    const e = open(PAGE, true);
-    expect(words(e)).toEqual([]);
-    expect(e.view.dom.querySelectorAll(".md-hint-line")).toHaveLength(2);
   });
 });

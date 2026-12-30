@@ -2,7 +2,6 @@ import { Extension } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PMNode } from "@tiptap/pm/model";
-import { hintOf } from "../../../markdown/hints";
 
 // The empty top-level paragraph holding the caret carries a hint, which CSS
 // shows (data-hint) while the editor has focus, or always when it is the only line.
@@ -84,8 +83,7 @@ export function shownHints(doc: PMNode): Set<number> {
 /**
  * A paragraph's hint (Markdown {{hint: words}}): grey words on its empty line,
  * gone with the first text in its section, whoever writes it. Typing on the
- * line replaces it. Asking for hintsAsText, a template's editor shows the line
- * itself, in grey, to be edited.
+ * line replaces it. A template's own editor shows it otherwise (template.ts).
  */
 export const sectionHints = Extension.create({
   name: "sectionHints",
@@ -114,9 +112,7 @@ export const sectionHints = Extension.create({
             if (node.type.name !== "paragraph") return;
             const mark = (attrs: Record<string, string>) =>
               out.push(Decoration.node(pos, pos + node.nodeSize, attrs));
-            if (node.content.size) {
-              if (hintOf(node.textContent)) mark({ class: "md-hint-line" });
-            } else if (shown.has(pos))
+            if (shown.has(pos))
               mark({
                 class: "md-section-hint",
                 "data-hint": node.attrs.hint as string,

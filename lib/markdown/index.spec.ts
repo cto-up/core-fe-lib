@@ -286,14 +286,6 @@ describe("a section hint", () => {
     expect(toMarkdown({ type: "doc", content: [typed] })).toBe("We hired Ana");
   });
 
-  it("is a line of text for whoever writes the template", () => {
-    const doc = fromMarkdown(page, undefined, { hintsAsText: true });
-    expect(doc.content?.[1]?.content?.[0]?.text).toBe(
-      "{{hint: One line, with *stars* and _bars_}}"
-    );
-    expect(toMarkdown(doc)).toBe(page);
-  });
-
   it("is not a quote, nor a variable, nor words in a sentence", () => {
     for (const md of [
       "> One line per topic",
@@ -305,5 +297,71 @@ describe("a section hint", () => {
       expect(JSON.stringify(fromMarkdown(md))).not.toContain('"hint"');
       expect(roundTrip(md)).toBe(md);
     }
+  });
+});
+
+describe("a page template", () => {
+  const variables = ["team", "previous-page"];
+  const template = [
+    "<!-- ai: no-added-headings -->",
+    "Last time: [the page](/kb/p/{{previous-page}})",
+    "## Since last time\n<!-- ai: off -->",
+    "```tasks\nboard: {{team}}\n```",
+    "## News",
+    "{{hint: One line, with *stars* and a /card}}",
+    "For **{{team}}**, not `{{team}}` nor {{taem}}",
+  ].join("\n\n");
+  const parse = (md: string) => fromMarkdown(md, undefined, { variables });
+
+  it("comes back as written", () => {
+    expect(toMarkdown(parse(template))).toBe(template);
+  });
+
+  it("holds objects where a page holds codes", () => {
+    const [rule, , since, tasks, news, hint, words] = parse(template).content!;
+    expect(rule).toEqual({ type: "templateNoHeadings" });
+    expect(since!.attrs).toEqual({ level: 2, aiOff: true });
+    expect(tasks!.content![0]!.text).toBe("board: {{team}}");
+    expect(news!.attrs).toEqual({ level: 2 });
+    expect(hint).toEqual({
+      type: "templateHint",
+      content: [{ type: "text", text: "One line, with *stars* and a /card" }],
+    });
+    expect(words!.content!.map((n) => n.type)).toEqual([
+      "text",
+      "templateVariable",
+      "text",
+      "text",
+      "text",
+    ]);
+  });
+
+  it("finds the mark of a section wherever people left it, and writes it under the heading", () => {
+    const md = "## A\n\nWords\n\n<!-- ai: off -->\nMore";
+    expect(toMarkdown(parse(md))).toBe(
+      "## A\n<!-- ai: off -->\n\nWords\n\nMore"
+    );
+  });
+
+  it("keeps as text a mark that marks nothing, or is shown as code", () => {
+    for (const md of [
+      "<!-- ai: off -->\n\n## A",
+      "## A\n\n<!-- ai: no-added-headings -->",
+      "## A\n\n```\n<!-- ai: off -->\n```",
+    ])
+      expect(toMarkdown(parse(md))).toBe(md);
+  });
+
+  it("drops a hint with no words", () => {
+    expect(
+      toMarkdown({
+        type: "doc",
+        content: [{ type: "templateHint" }],
+      })
+    ).toBe("");
+  });
+
+  it("is read as codes by a page's editor", () => {
+    expect(JSON.stringify(fromMarkdown(template))).not.toContain("template");
   });
 });
