@@ -35,7 +35,7 @@ describe("useErrors network failures (office#352)", () => {
     expect(toasts.value).toHaveLength(0);
   });
 
-  it("shows one short-lived 'offline' toast for failed saves while offline", () => {
+  it("shows one 'offline' toast that stays for failed saves while offline", () => {
     setOnline(false);
     const { handleError } = useErrors();
     handleError(networkError("POST", "/api/v1/a"));
@@ -43,11 +43,11 @@ describe("useErrors network failures (office#352)", () => {
     expect(toasts.value).toHaveLength(1);
     expect(toasts.value[0].title).toBe("You're offline");
     expect(toasts.value[0].action).toBeUndefined();
-    vi.advanceTimersByTime(7000);
-    expect(toasts.value).toHaveLength(0);
+    vi.advanceTimersByTime(60_000);
+    expect(toasts.value).toHaveLength(1);
   });
 
-  it("collapses failures on several endpoints into one short-lived toast while online", () => {
+  it("collapses failures on several endpoints into one toast that stays while online", () => {
     setOnline(true);
     const { handleError } = useErrors();
     for (const url of ["/api/v1/a", "/api/v1/b", "/api/v1/c"])
@@ -55,8 +55,8 @@ describe("useErrors network failures (office#352)", () => {
     expect(toasts.value).toHaveLength(1);
     expect(toasts.value[0].title).toBe("Connection problem");
     expect(toasts.value[0].action).toBeUndefined();
-    vi.advanceTimersByTime(7000);
-    expect(toasts.value).toHaveLength(0);
+    vi.advanceTimersByTime(60_000);
+    expect(toasts.value).toHaveLength(1);
   });
 
   it("treats a raw axios error's config.method as the method", () => {

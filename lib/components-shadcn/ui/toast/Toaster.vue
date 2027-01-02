@@ -1,15 +1,43 @@
 <!-- eslint-disable vue/multi-word-component-names -- shadcn primitive name -->
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, onUnmounted, ref, watch } from "vue";
 import { useEventListener } from "@vueuse/core";
 import { Check, CircleAlert, TriangleAlert } from "lucide-vue-next";
-import { useToast } from "./use-toast";
+import { MAX_TOASTS, pauseToasts, resumeToasts, useToast } from "./use-toast";
 import Toast from "./Toast.vue";
 import ToastTitle from "./ToastTitle.vue";
 import ToastDescription from "./ToastDescription.vue";
 import ToastClose from "./ToastClose.vue";
 
 const { toasts, dismiss } = useToast();
+
+// The newest show; an older one that waits for the person comes back as they
+// are closed.
+const visible = computed(() => toasts.value.slice(-MAX_TOASTS));
+const waiting = computed(() => toasts.value.length - visible.value.length);
+
+const keyOf = (toast: { id: string; shown: number }) =>
+  `${toast.id}-${toast.shown}`;
+// A toast taken away from under the pointer sends no "pointer left".
+watch(
+  () => visible.value.map(keyOf),
+  (now, before) => {
+    for (const key of before.filter((k) => !now.includes(k))) release(key);
+  }
+);
+function release(key: string) {
+  resumeToasts(`pointer:${key}`);
+  resumeToasts(`focus:${key}`);
+}
+
+const onTab = () =>
+  document.hidden ? pauseToasts("tab") : resumeToasts("tab");
+useEventListener(document, "visibilitychange", onTab);
+onTab();
+onUnmounted(() => {
+  resumeToasts("tab");
+  visible.value.map(keyOf).forEach(release);
+});
 
 // Only the full-screen element's subtree is drawn while one is full screen.
 const target = ref<string | Element>(document.fullscreenElement ?? "body");
@@ -57,13 +85,22 @@ async function copyReference(id: string, reference: string) {
       <TransitionGroup
         name="toast"
         tag="div"
+        aria-live="polite"
+        aria-relevant="additions"
         class="flex flex-col-reverse gap-2 sm:flex-col"
       >
         <Toast
-          v-for="toast in toasts"
-          :key="toast.id"
+          v-for="toast in visible"
+          :key="keyOf(toast)"
           :variant="toast.variant"
+          :role="
+            toast.variant && toast.variant !== 'default' ? 'alert' : undefined
+          "
           :class="toast.action || toast.reference ? 'items-start' : undefined"
+          @pointerenter="pauseToasts(`pointer:${keyOf(toast)}`)"
+          @pointerleave="resumeToasts(`pointer:${keyOf(toast)}`)"
+          @focusin="pauseToasts(`focus:${keyOf(toast)}`)"
+          @focusout="resumeToasts(`focus:${keyOf(toast)}`)"
         >
           <component
             :is="ICONS[toast.variant as keyof typeof ICONS]"
@@ -107,16 +144,41 @@ async function copyReference(id: string, reference: string) {
             </div>
           </div>
           <ToastClose @close="dismiss(toast.id)" />
+          <span
+            v-if="toast.deadline"
+            class="toast-countdown !ml-0 absolute inset-x-0 bottom-0 h-1 origin-left bg-current opacity-40"
+            :style="{ animationDuration: `${toast.deadline}ms` }"
+            aria-hidden="true"
+          />
         </Toast>
       </TransitionGroup>
+      <span
+        v-if="waiting"
+        class="m-1 self-end rounded-full border bg-background px-2 py-0.5 text-xs text-foreground shadow"
+        >+{{ waiting }}</span
+      >
     </div>
   </Teleport>
 </template>
 
 <style scoped>
+.toast-countdown {
+  animation: toast-countdown linear forwards;
+}
+
+@keyframes toast-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
 .toast-enter-active,
 .toast-leave-active {
   transition: all 0.3s ease;
+}
+
+.toast-leave-active {
+  pointer-events: none;
 }
 
 .toast-enter-from {

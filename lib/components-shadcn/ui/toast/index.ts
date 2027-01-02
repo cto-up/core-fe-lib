@@ -8,4 +8,5 @@ export type {
   Toast as ToastType,
   ToastVariant,
   ToastAction,
+  ToastOptions,
 } from "./use-toast";

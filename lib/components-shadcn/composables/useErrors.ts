@@ -115,10 +115,6 @@ export function useErrors() {
       title,
       description,
       variant,
-      // Reportable errors stay until dismissed. At the default 7s the Report
-      // button disappears while the user is still reading the message it
-      // belongs to, which is worse than not offering it at all.
-      duration: 0,
       // Same failure, same endpoint → one toast. Without this a page whose
       // parallel requests all fail stacks a column of identical, permanent
       // toasts over the content the user is trying to get back to.
@@ -142,7 +138,7 @@ export function useErrors() {
     // A request that never got a response: no HTTP status, and axios' own
     // English `message` ("Network Error") would otherwise become the toast body.
     // A page fires many requests, so every one of these shares a single
-    // short-lived toast; a user cannot usefully report their own connection.
+    // toast; a user cannot usefully report their own connection.
     if (
       error?.status === undefined &&
       (error?.code === "ERR_NETWORK" ||

@@ -151,7 +151,6 @@ function refused(e: unknown): boolean {
     title: t("core.user.dataRights.refused.title"),
     description: text,
     variant: "warning",
-    duration: 0,
   });
   return true;
 }

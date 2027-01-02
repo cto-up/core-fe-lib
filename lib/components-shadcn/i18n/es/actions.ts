@@ -30,6 +30,7 @@ export default {
   search: "Buscar",
   close: "Cerrar",
   continue: "Continuar",
+  undo: "Deshacer",
   retry: "Reintentar",
   refresh: "Actualizar",
   reset: "Restablecer",

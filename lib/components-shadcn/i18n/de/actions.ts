@@ -27,6 +27,7 @@ export default {
   search: "Suchen",
   close: "Schließen",
   continue: "Fortfahren",
+  undo: "Rückgängig",
   retry: "Erneut versuchen",
   refresh: "Aktualisieren",
   reset: "Zurücksetzen",
