@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { serverMessageOf } from "../../utils/server-message";
 
 export interface DialogOptions {
   message: string;
@@ -10,10 +11,22 @@ export interface DialogOptions {
   persistent?: boolean;
   /** The OK button destroys something: render it red (`destructive`). */
   destructive?: boolean;
+  /**
+   * What OK does. The dialog stays open until it is done; when it fails, the
+   * dialog says why and the person can press OK again or cancel.
+   */
+  run?: () => Promise<unknown>;
+  /** What OK says while `run` works ("Deleting…"). Defaults to `ok`. */
+  running?: string;
+  /** What to say when `run` fails ("Could not delete agent"), above the cause. */
+  failed?: string;
 }
 
 interface DialogState extends DialogOptions {
   show: boolean;
+  busy: boolean;
+  /** Why `run` failed. */
+  error: string;
 }
 
 const dialogState = ref<DialogState>({
@@ -24,14 +37,14 @@ const dialogState = ref<DialogState>({
   ok: "",
   persistent: false,
   destructive: false,
+  busy: false,
+  error: "",
 });
 
 let currentResolve: ((value: boolean) => void) | null = null;
-let isResolving = false;
 
 const dialog = (options: DialogOptions): Promise<boolean> => {
   return new Promise((resolve) => {
-    isResolving = false;
     currentResolve = resolve;
     dialogState.value = {
       ...options,
@@ -40,26 +53,40 @@ const dialog = (options: DialogOptions): Promise<boolean> => {
       ok: options.ok || "",
       persistent: options.persistent || false,
       destructive: options.destructive || false,
+      busy: false,
+      error: "",
     };
   });
 };
 
-const confirm = () => {
-  if (!currentResolve || isResolving) return;
-  isResolving = true;
+const close = (value: boolean) => {
   const resolve = currentResolve;
   currentResolve = null;
   dialogState.value.show = false;
-  resolve(true);
+  resolve?.(value);
+};
+
+const confirm = async () => {
+  const state = dialogState.value;
+  if (!currentResolve || state.busy) return;
+  if (state.run) {
+    state.busy = true;
+    state.error = "";
+    try {
+      await state.run();
+    } catch (e) {
+      state.error =
+        serverMessageOf(e) || (e as Error | undefined)?.message || String(e);
+      return;
+    } finally {
+      state.busy = false;
+    }
+  }
+  close(true);
 };
 
 const cancel = () => {
-  if (!currentResolve || isResolving) return;
-  isResolving = true;
-  const resolve = currentResolve;
-  currentResolve = null;
-  dialogState.value.show = false;
-  resolve(false);
+  if (currentResolve && !dialogState.value.busy) close(false);
 };
 
 export function useDialog() {

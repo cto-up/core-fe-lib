@@ -18,6 +18,7 @@ export default {
   delete: "Elimina",
   remove: "Rimuovi",
   deleted: "Eliminato",
+  deleting: "Eliminazione…",
   edit: "Modifica",
   update: "Aggiorna",
   editInformation: "Modifica le informazioni",

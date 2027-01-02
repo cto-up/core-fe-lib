@@ -15,15 +15,39 @@
           {{ dialogState.message }}
         </AlertDialogDescription>
       </AlertDialogHeader>
+      <div
+        v-if="dialogState.error"
+        role="alert"
+        class="text-sm text-error [overflow-wrap:anywhere]"
+      >
+        <p v-if="dialogState.failed" class="font-medium">
+          {{ dialogState.failed }}
+        </p>
+        <p>{{ dialogState.error }}</p>
+      </div>
       <AlertDialogFooter>
-        <AlertDialogCancel @click.stop.prevent="cancel">
+        <AlertDialogCancel
+          :disabled="dialogState.busy"
+          @click.stop.prevent="cancel"
+        >
           {{ dialogState.cancel || t("actions.cancel") }}
         </AlertDialogCancel>
         <AlertDialogAction
           :variant="dialogState.destructive ? 'destructive' : 'default'"
+          :disabled="dialogState.busy"
+          :aria-busy="dialogState.busy"
           @click.stop.prevent="confirm"
         >
-          {{ dialogState.ok || t("actions.confirm") }}
+          <Loader2
+            v-if="dialogState.busy"
+            class="mr-2 h-4 w-4 animate-spin"
+            aria-hidden="true"
+          />
+          {{
+            (dialogState.busy && dialogState.running) ||
+            dialogState.ok ||
+            t("actions.confirm")
+          }}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -31,6 +55,7 @@
 </template>
 
 <script lang="ts" setup>
+import { Loader2 } from "lucide-vue-next";
 import { useI18n } from "vue-i18n";
 import { useDialog } from "../composables/useDialog";
 import {
@@ -48,7 +73,7 @@ const { t } = useI18n();
 const { dialogState, confirm, cancel } = useDialog();
 
 const dismiss = (event: Event) => {
-  if (dialogState.value.persistent) {
+  if (dialogState.value.persistent || dialogState.value.busy) {
     event.preventDefault();
   } else {
     cancel();

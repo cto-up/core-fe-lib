@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { mount, type VueWrapper } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { nextTick } from "vue";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "vue-i18n";
 import GlobalDialog from "./GlobalDialog.vue";
 import { useDialog } from "../composables/useDialog";
@@ -130,5 +130,73 @@ describe("GlobalDialog", () => {
     await nextTick();
     escape();
     expect(useDialog().dialogState.value.show).toBe(true);
+  });
+
+  const button = (label: string) =>
+    [...document.body.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === label
+    );
+
+  const deleting = async (run: () => Promise<unknown>) => {
+    wrapper = mountDialog();
+    const answer = useDialog().confirmDialog({
+      message: "Gone for good.",
+      ok: "Delete",
+      running: "Deleting…",
+      failed: "Could not delete agent",
+      run,
+    });
+    await flushPromises();
+    button("Delete")!.click();
+    await flushPromises();
+    return answer;
+  };
+
+  it("stays open and says it is working until the work is done", async () => {
+    let done!: () => void;
+    const run = vi.fn(() => new Promise<void>((r) => (done = r)));
+    const answer = deleting(run);
+    await flushPromises();
+    await vi.waitFor(() => expect(button("Deleting…")).toBeTruthy());
+
+    expect(button("Deleting…")!.disabled).toBe(true);
+    expect((button("Cancel") as HTMLButtonElement).disabled).toBe(true);
+    button("Deleting…")!.click();
+    escape();
+    expect(useDialog().dialogState.value.show).toBe(true);
+    expect(run).toHaveBeenCalledTimes(1);
+
+    done();
+    expect(await answer).toBe(true);
+    expect(useDialog().dialogState.value.show).toBe(false);
+  });
+
+  it("says why the work failed, and OK tries again", async () => {
+    const run = vi
+      .fn()
+      .mockRejectedValueOnce({ body: { message: "The server is busy" } })
+      .mockResolvedValueOnce(undefined);
+    const answer = deleting(run);
+    await vi.waitFor(() =>
+      expect(document.querySelector('[role="alert"]')).toBeTruthy()
+    );
+    const alert = document.querySelector('[role="alert"]')!.textContent;
+    expect(alert).toContain("Could not delete agent");
+    expect(alert).toContain("The server is busy");
+
+    button("Delete")!.click();
+    expect(await answer).toBe(true);
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("can be cancelled after a failure", async () => {
+    const answer = deleting(() => Promise.reject(new Error("Network Error")));
+    await vi.waitFor(() =>
+      expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+        "Network Error"
+      )
+    );
+    button("Cancel")!.click();
+    expect(await answer).toBe(false);
   });
 });
